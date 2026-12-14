@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Icon from './components/Icons';
 import { chapterGroups } from './content/chapters';
+const SortPage = lazy(() => import('./pages/SortPage'));
+const ComparePage = lazy(() => import('./pages/ComparePage'));
 const BubbleSortPage = lazy(() => import('./pages/BubbleSortPage'));
 import HomePage from './pages/HomePage';
 
@@ -53,6 +55,8 @@ export default function App() {
       <main className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-8">
         <Suspense fallback={<p>در حال بارگذاری…</p>}><Routes>
           <Route path="/bubble-sort" element={<BubbleSortPage />} />
+          {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
+          <Route path="/compare-sorts" element={<ComparePage />} />
           <Route path="*" element={<HomePage />} />
         </Routes></Suspense>
       </main>

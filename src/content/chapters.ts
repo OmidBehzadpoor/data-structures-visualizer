@@ -4,9 +4,10 @@ export type ChapterGroup = { title: string; chapters: Chapter[] };
 export const chapterGroups: ChapterGroup[] = [
   { title: 'مرتب‌سازی', chapters: [
     { title: 'مرتب‌سازی حبابی', path: '/bubble-sort' },
-    { title: 'مرتب‌سازی شمارشی' },
-    { title: 'مرتب‌سازی درجی' },
-    { title: 'مرتب‌سازی انتخابی' },
+    { title: 'مرتب‌سازی شمارشی', path: '/counting-sort' },
+    { title: 'مرتب‌سازی درجی', path: '/insertion-sort' },
+    { title: 'مرتب‌سازی انتخابی', path: '/selection-sort' },
+    { title: 'مقایسه‌ی مرتب‌سازی‌ها', path: '/compare-sorts' },
   ] },
   { title: 'تحلیل الگوریتم', chapters: [
     { title: 'تحلیل مرتب‌سازی درجی' },
