@@ -21,10 +21,10 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'درهم‌سازی' },
   ] },
   { title: 'درخت و گراف', chapters: [
-    { title: 'درخت' },
+    { title: 'درخت', path: '/tree' },
     { title: 'درخت جستجوی دودویی' },
     { title: 'هرم و صف اولویت' },
-    { title: 'گراف' },
+    { title: 'گراف', path: '/graph' },
     { title: 'درخت قرمز-سیاه' },
   ] },
 ];

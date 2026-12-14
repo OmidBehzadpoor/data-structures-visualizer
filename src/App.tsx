@@ -4,6 +4,7 @@ import Icon from './components/Icons';
 import { chapterGroups } from './content/chapters';
 const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
 const BubbleSortPage = lazy(() => import('./pages/BubbleSortPage'));
 import HomePage from './pages/HomePage';
 
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/bubble-sort" element={<BubbleSortPage />} />
           {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
           <Route path="/compare-sorts" element={<ComparePage />} />
+          {(['tree', 'graph'] as const).map((k) => <Route key={k} path={`/${k}`} element={<SearchPage key={k} kind={k} />} />)}
           <Route path="*" element={<HomePage />} />
         </Routes></Suspense>
       </main>
