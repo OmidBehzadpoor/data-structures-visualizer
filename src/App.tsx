@@ -1,21 +1,61 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
-import BubbleSortPage from './pages/BubbleSortPage';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import Icon from './components/Icons';
+import { chapterGroups } from './content/chapters';
+const BubbleSortPage = lazy(() => import('./pages/BubbleSortPage'));
+import HomePage from './pages/HomePage';
 
-const chapters = ['مرتب‌سازی حبابی', 'مرتب‌سازی شمارشی', 'مرتب‌سازی درجی', 'مرتب‌سازی انتخابی', 'رشد توابع', 'الگوریتم‌های بازگشتی', 'آرایه و لیست پیوندی', 'پشته و صف', 'درخت', 'درخت جستجوی دودویی', 'هرم و صف اولویت', 'درهم‌سازی', 'گراف', 'درخت قرمز-سیاه'];
-
-function Sidebar({ dark, onToggle }: { dark: boolean; onToggle: () => void }) {
-  return <aside className="sidebar">
-    <NavLink to="/" className="brand"><span className="brand-mark">λ</span><span><b>الگوریتم</b><small>آزمایشگاه تعاملی</small></span></NavLink>
-    <div className="side-label">مسیر یادگیری</div>
-    <nav className="chapter-list">{chapters.map((chapter, index) => <NavLink key={chapter} to={index === 0 ? '/bubble-sort' : '#'} className="nav-item"><span className="chapter-number">{String(index + 1).padStart(2, '0')}</span><span>{chapter}</span>{index === 0 && <i>●</i>}</NavLink>)}</nav>
-    <div className="sidebar-footer"><div className="progress-ring"><span>۱</span></div><div><b>پیشرفت مسیر</b><small>۱ از ۱۴ فصل فعال</small></div></div>
-    <button className="theme-toggle" onClick={onToggle} aria-label={dark ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تاریک'}><span>{dark ? '☀' : '◐'}</span>{dark ? 'حالت روشن' : 'حالت تاریک'}</button>
-  </aside>;
-}
+const iconButton = 'grid size-10 place-items-center rounded-full border border-line hover:bg-soft';
 
 export default function App() {
-  const [dark, setDark] = useState(() => localStorage.getItem('algo-theme') === 'dark');
-  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; localStorage.setItem('algo-theme', dark ? 'dark' : 'light'); }, [dark]);
-  return <div className="app-shell"><Sidebar dark={dark} onToggle={() => setDark((value) => !value)} /><div className="main-shell"><header className="topbar"><div className="breadcrumbs">ساختمان داده <span>/</span> مرتب‌سازی <span>/</span> <b>حبابی</b></div><div className="top-actions"><button className="icon-button" aria-label="جست‌وجو">⌕</button><button className="icon-button" onClick={() => setDark((value) => !value)} aria-label="تغییر حالت">{dark ? '☀' : '◐'}</button><div className="avatar">ا</div></div></header><Routes><Route path="/bubble-sort" element={<BubbleSortPage />} /><Route path="*" element={<main className="home"><div className="home-icon">λ</div><p className="eyebrow">یادگیری تعاملی</p><h1>ساختمان داده و الگوریتم</h1><p>الگوریتم‌ها را ببین، اجرا کن و با هر مرحله عمیق‌تر یاد بگیر.</p><NavLink className="primary" to="/bubble-sort">شروع مسیر یادگیری <span>←</span></NavLink></main>} /></Routes></div></div>;
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('theme', theme); } catch { /* ذخیره اختیاری است */ }
+  }, [theme]);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
+        <Link to="/" className="font-black text-brand">آزمایشگاه الگوریتم</Link>
+        <button className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="منوی فصل‌ها">
+          <Icon name={open ? 'close' : 'menu'} />
+        </button>
+      </header>
+
+      <aside className={`${open ? 'fixed inset-x-0 bottom-0 top-[57px] z-20 block' : 'hidden'} overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
+        <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
+        <button className="mb-4 flex items-center gap-2 text-sm text-muted" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          <Icon name="theme" />{theme === 'dark' ? 'حالت روشن' : 'حالت تیره'}
+        </button>
+        <nav aria-label="فصل‌ها">
+          {chapterGroups.map((group) => (
+            <div key={group.title} className="mb-4">
+              <h2 className="text-sm font-black">{group.title}</h2>
+              <ul>
+                {group.chapters.map((c) => (
+                  <li key={c.title}>
+                    {c.path
+                      ? <NavLink to={c.path} className={({ isActive }) => `block rounded-xl px-3 py-1 text-sm ${isActive ? 'bg-brand font-bold text-bg' : 'text-brand hover:bg-soft'}`}>{c.title}</NavLink>
+                      : <span className="block px-3 py-1 text-sm text-muted opacity-70" title="به‌زودی">{c.title}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
+
+      <main className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-8">
+        <Suspense fallback={<p>در حال بارگذاری…</p>}><Routes>
+          <Route path="/bubble-sort" element={<BubbleSortPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes></Suspense>
+      </main>
+    </div>
+  );
 }

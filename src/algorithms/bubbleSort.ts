@@ -1,37 +1,71 @@
 import type { Item, Step } from './types';
 
-const snapshot = (items: Item[]): Item[] => items.map((item) => ({ ...item }));
-const makeItems = (values: number[]): Item[] => values.map((value, index) => ({ id: `item-${index}`, value }));
+export type BubbleState = {
+  items: Item[];
+  action: 'start' | 'pass' | 'compare' | 'swap' | 'passEnd' | 'done';
+  sorted: number; // چند خانه‌ی ابتدایی در جای نهایی‌اند
+  pass: number;
+  comparisons: number;
+  swaps: number;
+  printed: number[][]; // خروجی‌های print(A) تا این لحظه
+};
 
-export function bubbleSortSteps(values: number[], improved: boolean): Step<Item[]>[] {
-  const items = makeItems(values);
-  const steps: Step<Item[]>[] = [{ state: snapshot(items), highlight: [], codeLine: 1, message: 'آرایه برای مرتب‌سازی آماده است.' }];
+export function bubbleSortSteps(values: number[], improved: boolean): Step<BubbleState>[] {
+  const items: Item[] = values.map((value, i) => ({ id: `item-${i}`, value }));
   const n = items.length;
+  const line = improved
+    ? { start: 1, pass: 4, compare: 7, swap: 8, stop: 11, print: 12 }
+    : { start: 1, pass: 3, compare: 5, swap: 6, stop: 7, print: 7 };
+  const steps: Step<BubbleState>[] = [];
+  const printed: number[][] = improved ? [[...values]] : [];
+  let sorted = 0;
+  let pass = 0;
+  let comparisons = 0;
+  let swaps = 0;
+
+  const push = (action: BubbleState['action'], codeLine: number, message: string, highlight: string[] = []) => {
+    steps.push({
+      state: {
+        items: items.map((item) => ({ ...item })),
+        action, sorted, pass, comparisons, swaps,
+        printed: printed.map((row) => [...row]),
+      },
+      highlight, codeLine, message,
+    });
+  };
+
+  push('start', line.start, 'آرایه آماده است. دکمه‌ی پخش را بزنید.');
+  let last = line.print;
+
   for (let i = 0; i < n - 1; i += 1) {
-    let bubbleFound = false;
+    pass = i + 1;
+    let found = false;
+    push('pass', line.pass, `دور ${pass}: حباب‌گیری از انتهای لیست شروع می‌شود.`);
     for (let j = n - 1; j > i; j -= 1) {
-      const left = items[j - 1];
-      const right = items[j];
-      steps.push({ state: snapshot(items), highlight: [left.id, right.id], codeLine: improved ? 5 : 4, message: `دو عنصر ${left.value} و ${right.value} مقایسه می‌شوند.` });
-      if (right.value < left.value) {
-        items[j] = left;
-        items[j - 1] = right;
-        bubbleFound = true;
-        steps.push({ state: snapshot(items), highlight: [right.id, left.id], codeLine: improved ? 7 : 5, message: `${right.value} از ${left.value} کوچک‌تر است؛ جای آن‌ها عوض شد.` });
+      const prev = items[j - 1]!;
+      const curr = items[j]!;
+      comparisons += 1;
+      push('compare', line.compare, `آیا ${curr.value} از عدد قبل خود (${prev.value}) کوچک‌تر است؟`, [prev.id, curr.id]);
+      if (curr.value < prev.value) {
+        items[j - 1] = curr;
+        items[j] = prev;
+        found = true;
+        swaps += 1;
+        push('swap', line.swap, `بله؛ جای ${curr.value} و ${prev.value} عوض شد.`, [curr.id, prev.id]);
       }
     }
-    if (improved && !bubbleFound) {
-      steps.push({ state: snapshot(items), highlight: [], codeLine: 9, message: 'در این دور جابه‌جایی‌ای انجام نشد؛ آرایه مرتب است و الگوریتم متوقف می‌شود.' });
+    if (improved && !found) {
+      sorted = n;
+      last = line.stop;
+      push('passEnd', line.stop, 'در این دور حبابی پیدا نشد؛ اجرای الگوریتم متوقف می‌شود.');
       break;
     }
+    sorted = i + 1 === n - 1 ? n : i + 1;
+    printed.push(items.map((item) => item.value));
+    push('passEnd', line.print, `پایان دور ${pass}.`);
   }
-  steps.push({ state: snapshot(items), highlight: [], codeLine: improved ? 11 : 7, message: 'مرتب‌سازی به پایان رسید.' });
-  return steps;
-}
 
-export function parseInput(input: string): number[] | null {
-  const tokens = input.trim().split(/[\s,،]+/).filter(Boolean);
-  if (!tokens.length || tokens.length > 30) return null;
-  const numbers = tokens.map(Number);
-  return numbers.every(Number.isInteger) ? numbers : null;
+  sorted = n;
+  push('done', last, 'مرتب‌سازی تمام شد.');
+  return steps;
 }

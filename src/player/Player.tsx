@@ -1,14 +1,35 @@
-import { useEffect, useState } from 'react';
-import type { Step } from '../algorithms/types';
+import Icon from '../components/Icons';
+import type { usePlayer } from './usePlayer';
 
-type Props<T> = { steps: Step<T>[]; onStep: (step: Step<T>) => void };
-export default function Player<T>({ steps, onStep }: Props<T>) {
-  const [index, setIndex] = useState(0); const [playing, setPlaying] = useState(false); const [speed, setSpeed] = useState(700);
-  useEffect(() => { onStep(steps[index]); }, [index, steps, onStep]);
-  useEffect(() => { if (!playing) return; const timer = window.setInterval(() => setIndex((current) => { if (current >= steps.length - 1) { setPlaying(false); return current; } return current + 1; }), speed); return () => window.clearInterval(timer); }, [playing, speed, steps.length]);
-  const reset = () => { setPlaying(false); setIndex(0); };
-  return <div className="player" aria-label="پخش‌کننده مراحل">
-    <div className="player-buttons"><button className="play-button" onClick={() => setPlaying((value) => !value)}>{playing ? 'Ⅱ' : '▶'}</button><button className="secondary-control" onClick={() => setIndex((value) => Math.min(value + 1, steps.length - 1))}>قدم بعد <span>→</span></button><button className="secondary-control" onClick={() => setIndex((value) => Math.max(value - 1, 0))}>قدم قبل <span>←</span></button><button className="reset-control" onClick={reset}>↻</button></div>
-    <label className="speed-control"><span>سرعت</span><select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}><option value={1100}>آرام</option><option value={700}>معمولی</option><option value={350}>سریع</option></select></label><span className="step-count">مرحله <b>{index + 1}</b> از {steps.length}</span>
-  </div>;
+const round = 'grid size-11 place-items-center rounded-full border border-line bg-panel hover:bg-soft';
+
+export default function Player({ player }: { player: ReturnType<typeof usePlayer> }) {
+  const { index, length, playing, speed } = player;
+  return (
+    <div aria-label="پخش‌کننده‌ی مراحل">
+      <div dir="ltr">
+        <input type="range" aria-label="مرحله" className="w-full accent-(--brand)" min={0} max={length - 1} value={index}
+          onChange={(e) => player.seek(Number(e.target.value))} />
+        <div className="mt-2 flex items-center justify-center gap-2">
+          <button className={round} onClick={() => player.seek(0)} disabled={index === 0} aria-label="شروع دوباره" title="شروع دوباره"><Icon name="restart" /></button>
+          <button className={round} onClick={() => player.seek(index - 1)} disabled={index === 0} aria-label="قدم قبل" title="قدم قبل"><Icon name="prev" /></button>
+          <button onClick={player.toggle} aria-label={playing ? 'توقف' : 'پخش'} title={playing ? 'توقف' : 'پخش'}
+            className="grid size-14 place-items-center rounded-full bg-brand text-bg shadow-lg shadow-brand/30 hover:brightness-110">
+            <Icon name={playing ? 'pause' : 'play'} />
+          </button>
+          <button className={round} onClick={() => player.seek(index + 1)} disabled={index === length - 1} aria-label="قدم بعد" title="قدم بعد"><Icon name="next" /></button>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        <span>مرحله {(index + 1).toLocaleString('fa-IR')} از {length.toLocaleString('fa-IR')}</span>
+        <div className="flex items-center gap-1" role="group" aria-label="سرعت">
+          سرعت
+          {[0.5, 1, 2, 4].map((s) => (
+            <button key={s} dir="ltr" aria-pressed={speed === s} onClick={() => player.setSpeed(s)}
+              className={`rounded-lg px-2 ${speed === s ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{s}×</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }

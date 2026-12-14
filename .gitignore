@@ -1,7 +1,3 @@
-node_modules/
-dist/
-*.rar
-*.zip
-*.pdf
-*.png
+node_modules
+dist
 *.tsbuildinfo
