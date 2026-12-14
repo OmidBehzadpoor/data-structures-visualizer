@@ -5,6 +5,10 @@ import { chapterGroups } from './content/chapters';
 const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const BubbleSortPage = lazy(() => import('./pages/BubbleSortPage'));
+const StackPage = lazy(() => import('./pages/StackPage'));
+const QueuePage = lazy(() => import('./pages/QueuePage'));
+const LinkedListPage = lazy(() => import('./pages/LinkedListPage'));
+const BracketPage = lazy(() => import('./pages/BracketPage'));
 import HomePage from './pages/HomePage';
 
 const iconButton = 'grid size-10 place-items-center rounded-full border border-line hover:bg-soft';
@@ -57,6 +61,10 @@ export default function App() {
           <Route path="/bubble-sort" element={<BubbleSortPage />} />
           {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
           <Route path="/compare-sorts" element={<ComparePage />} />
+          <Route path="/stack" element={<StackPage />} />
+          <Route path="/queue" element={<QueuePage />} />
+          <Route path="/linked-list" element={<LinkedListPage />} />
+          <Route path="/bracket-matching" element={<BracketPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes></Suspense>
       </main>
