@@ -62,18 +62,23 @@ export default function ComparePage() {
       <section className="space-y-3 rounded-3xl border border-line bg-panel p-4">
         <h2 className="text-xl font-bold">تعداد مقایسه‌ها بر حسب اندازه‌ی آرایه</h2>
         <p className="text-sm text-muted">تعداد مقایسه‌های حبابی (ساده) و انتخابی همیشه برابر است: n(n−1)/2</p>
-        <svg style={{ direction: 'ltr' }} viewBox="0 0 660 300" className="stage w-full rounded-2xl" role="img" aria-label="نمودار تعداد مقایسه‌ها">
-          {lines.map((l, i) => l.map((v, j) => {
-            const h = (v / max) * 230, x = 24 + j * 108 + i * 28;
-            return (
-              <g key={`${i}-${j}`}>
-                <rect x={x} y={260 - h} width="24" height={h} rx="4" fill={algorithms[i]!.color} />
-                <text x={x + 12} y={253 - h - (i === 1 ? 12 : 0)} textAnchor="middle" fill="#fff" fontSize="10">{v}</text>
-              </g>
-            );
-          }))}
-          {sizes.map((n, j) => <text key={n} x={64 + j * 108} y="285" textAnchor="middle" fill="#cbd5f5" fontSize="13">n={n}</text>)}
-        </svg>
+        <div className="grid gap-3 md:grid-cols-3">
+          {lines.map((l, i) => (
+            <figure key={i} className="stage rounded-2xl p-2 text-center text-slate-100">
+              <figcaption className="font-bold" style={{ color: algorithms[i]!.color }}>{algorithms[i]!.name}</figcaption>
+              <svg style={{ direction: 'ltr' }} viewBox="0 0 300 240" className="w-full" role="img" aria-label={`${algorithms[i]!.name}: ${l.join('، ')}`}>
+                <polyline fill="none" stroke={algorithms[i]!.color} strokeWidth="4" points={l.map((v, j) => `${30 + j * 48},${200 - (v / max) * 170}`).join(' ')} />
+                {l.map((v, j) => (
+                  <g key={j} fill="#fff" fontSize="11" textAnchor="middle">
+                    <circle cx={30 + j * 48} cy={200 - (v / max) * 170} r="4" />
+                    <text x={30 + j * 48} y={190 - (v / max) * 170}>{v}</text>
+                    <text x={30 + j * 48} y="228">{sizes[j]}</text>
+                  </g>
+                ))}
+              </svg>
+            </figure>
+          ))}
+        </div>
         <table dir="ltr" className="w-full text-center">
           <thead><tr><th>n</th>{sizes.map((n) => <th key={n}>{n}</th>)}</tr></thead>
           <tbody>{lines.map((l, i) => (

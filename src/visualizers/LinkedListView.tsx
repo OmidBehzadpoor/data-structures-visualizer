@@ -1,7 +1,7 @@
 import type { LNode, ListState } from '../algorithms/linkedList';
 import type { Step } from '../algorithms/types';
 
-const W = 96, H = 44, GAP = 52, TOP = 90, ROW = 130;
+const W = 96, H = 44, GAP = 52, TOP = 90, ROW = 150;
 
 type Pos = { x: number; y: number };
 
@@ -15,17 +15,18 @@ function layout(nodes: Record<string, LNode>) {
   return { pos, cols: Math.max(col, free) };
 }
 
-function arc(a: Pos, b: Pos, kind: 'next' | 'prev'): { d: string; label: Pos } {
-  const dir = kind === 'next' ? -1 : 1;
-  const ya = a.y + (dir === -1 ? 0 : H), yb = b.y + (dir === -1 ? 0 : H);
-  const xa = a.x + W / 2 + (kind === 'next' ? 12 : -12), xb = b.x + W / 2 + (kind === 'next' ? 12 : -12);
-  if (a === b) {
-    const d = `M ${xa} ${ya} C ${xa + 40} ${ya + dir * 60}, ${xa - 40} ${ya + dir * 60}, ${xa - 2} ${ya}`;
-    return { d, label: { x: xa, y: ya + dir * 46 } };
+function route(a: Pos, b: Pos, kind: 'next' | 'prev') {
+  const next = kind === 'next';
+  if (a.y !== b.y) {
+    const dx = next ? 14 : -14, down = b.y > a.y;
+    return `M ${a.x + W / 2 + dx} ${down ? a.y + H : a.y} L ${b.x + W / 2 + dx} ${down ? b.y : b.y + H}`;
   }
-  const lift = dir * (26 + Math.min(70, Math.abs(xb - xa) / 8) + (Math.abs(yb - ya) > 0 ? 14 : 0));
-  const cx = (xa + xb) / 2, cy = (ya + yb) / 2 + lift;
-  return { d: `M ${xa} ${ya} Q ${cx} ${cy} ${xb} ${yb}`, label: { x: cx, y: (ya + yb) / 4 + cy / 2 } };
+  const y = a.y + (next ? 14 : 30);
+  if (next && b.x - a.x === W + GAP) return `M ${a.x + W} ${y} H ${b.x}`;
+  if (!next && a.x - b.x === W + GAP) return `M ${a.x} ${y} H ${b.x + W}`;
+  return next
+    ? `M ${a.x + W / 2 + 20} ${a.y} V ${a.y - 36} H ${b.x + W / 2 - 20} V ${b.y}`
+    : `M ${a.x + W / 2 - 20} ${a.y + H} V ${a.y + H + 44} H ${b.x + W / 2 + 20} V ${b.y + H}`;
 }
 
 export default function LinkedListView({ step }: { step: Step<ListState> }) {
@@ -46,13 +47,9 @@ export default function LinkedListView({ step }: { step: Step<ListState> }) {
           {Object.values(nodes).flatMap((node) => (['next', 'prev'] as const).map((kind) => {
             const target = node[kind];
             if (!target || !pos[target]) return null;
-            const { d, label } = arc(pos[node.id]!, pos[target]!, kind);
-            const color = kind === 'next' ? '#ffc247' : '#35d6a4';
             return (
-              <g key={`${node.id}-${kind}`}>
-                <path d={d} fill="none" stroke={color} strokeWidth={2} strokeDasharray={kind === 'prev' ? '6 4' : undefined} markerEnd={`url(#arrow-${kind})`} />
-                <text x={label.x} y={label.y} textAnchor="middle" fontSize="11" fill={color}>{kind}</text>
-              </g>
+              <path key={`${node.id}-${kind}`} d={route(pos[node.id]!, pos[target]!, kind)} fill="none" strokeWidth={2} strokeLinejoin="round"
+                stroke={kind === 'next' ? '#ffc247' : '#35d6a4'} strokeDasharray={kind === 'prev' ? '6 4' : undefined} markerEnd={`url(#arrow-${kind})`} />
             );
           }))}
           {Object.values(nodes).map((node) => {
@@ -66,8 +63,7 @@ export default function LinkedListView({ step }: { step: Step<ListState> }) {
                 <text x={p.x + W / 2} y={p.y + H / 2 + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill={active ? '#111a45' : '#fff'}>
                   {node.id === 'head' ? 'head' : (node.data ?? '').slice(0, 9)}
                 </text>
-                {node.id === 'head' && <text x={p.x + W / 2} y={p.y + H + 16} textAnchor="middle" fontSize="11" fill="#cbd5e1">data = None</text>}
-                {tags && <text x={p.x + W / 2} y={p.y + H + (node.id === 'head' ? 32 : 18)} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">▲ {tags}</text>}
+                {tags && <text x={p.x + W / 2} y={p.y + H + 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">▲ {tags}</text>}
               </g>
             );
           })}
