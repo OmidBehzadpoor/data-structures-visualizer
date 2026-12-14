@@ -11,9 +11,9 @@ export default function Network({ adj, pos, directed, current, marked, waiting }
   };
   return (
     <svg style={{ direction: 'ltr' }} viewBox="0 0 600 400" className="stage w-full rounded-2xl" role="img" aria-label={`رأس‌ها: ${ids.join('، ')}`}>
-      <defs><marker id="arrow" viewBox="0 0 10 10" refX="28" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#aab4e8" /></marker></defs>
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="24" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#aab4e8" /></marker></defs>
       {ids.flatMap((u) => adj[u]!.filter((v) => directed || u < v).map((v) => (
-        <line key={`${u}-${v}`} x1={at(u)[0]} y1={at(u)[1]} x2={at(v)[0]} y2={at(v)[1]} stroke="#aab4e8" strokeWidth="2" markerEnd={directed ? 'url(#arrow)' : undefined} />
+        <line key={`${u}-${v}`} x1={at(u)[0]} y1={at(u)[1]} x2={at(v)[0] - ((at(v)[0] - at(u)[0]) * (directed ? 8 : 0)) / Math.hypot(at(v)[0] - at(u)[0], at(v)[1] - at(u)[1] || 1)} y2={at(v)[1] - ((at(v)[1] - at(u)[1]) * (directed ? 8 : 0)) / Math.hypot(at(v)[0] - at(u)[0], at(v)[1] - at(u)[1] || 1)} stroke="#aab4e8" strokeWidth="2" markerEnd={directed ? 'url(#arrow)' : undefined} />
       )))}
       {ids.map((id) => {
         const [x, y] = at(id);

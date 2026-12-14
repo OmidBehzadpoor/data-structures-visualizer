@@ -11,6 +11,16 @@ describe('جستجو', () => {
     expect(last(g, 'a', '', 'dfs').order.join('')).toBe('abdcefgh');
     expect(last(g, 'a', '', 'bfs').order.join('')).toBe('abcdefgh');
   });
+  it('درخت درس خوانده می‌شود', () => {
+    expect(last(adj(lessons.tree.edges, true), 'C', '', 'bfs').order).toHaveLength(16);
+  });
+  it('هر شروع و هر مقصد', () => {
+    const g = adj(lessons.graph.edges);
+    for (const s of Object.keys(g)) for (const m of ['bfs', 'dfs'] as const) {
+      expect(new Set(last(g, s, '', m).order).size).toBe(8);
+      for (const e of Object.keys(g)) expect(last(g, s, e, m).found).toBe(true);
+    }
+  });
   it('تک‌رأس، تکراری، بدون مسیر، دور', () => {
     expect(last(adj('a'), 'a', '', 'bfs').order).toEqual(['a']);
     expect(adj('a-b a-b').a).toEqual(['b']);
