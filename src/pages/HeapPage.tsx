@@ -1,0 +1,87 @@
+import { useMemo, useState } from 'react';
+import { heapCode, heapSteps, type Op } from '../algorithms/heap';
+import { parseInput } from '../algorithms/parseInput';
+import CodeBlock from '../components/CodeBlock';
+import Player from '../player/Player';
+import { usePlayer } from '../player/usePlayer';
+
+const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
+const field = 'rounded-xl border border-line bg-bg px-3 py-2';
+const ops: [Op, string][] = [['build', 'ساخت هرم (Build)'], ['insert', 'درج (Insert)'], ['extract', 'حذف بیشینه (Extract-Max)'], ['increase', 'افزایش کلید (Increase-Key)'], ['sort', 'مرتب‌سازی هرمی (Heapsort)']];
+const show = (v: number) => (v === -Infinity ? '−∞' : String(v));
+const lesson = [
+  'صف اولویت (Priority Queue) مجموعه‌ای است که هر عنصر آن اولویتی دارد؛ عنصر با بالاترین اولویت زودتر خارج می‌شود و «اولین ورودی، اولین خروجی» برقرار نیست.',
+  'هرم (Heap) یک درخت دودویی کامل (Complete Binary Tree) است: همه‌ی سطح‌ها پرند، جز احتمالاً پایین‌ترین سطح که از چپ پر می‌شود.',
+  'در هرم بیشینه (Max Heap) هر گره بزرگ‌تر یا مساوی فرزندانش است و در هرم کمینه (Min Heap) کوچک‌تر یا مساوی آن‌ها.',
+  'در آرایه: ریشه A[1]، فرزند چپ A[2i]، فرزند راست A[2i+1] و پدر A[⌊i/2⌋] است.',
+  'MAX-HEAPIFY از مرتبه‌ی O(lg n)، ساخت هرم O(n) و مرتب‌سازی هرمی O(n lg n) است.',
+];
+const exercises = [['تمرین: آرایه را مرحله‌به‌مرحله به Max Heap تبدیل کنید.', '3 6 1 9 7 18 9 18 5 8', 'build'], ['تمرین: آرایه را با مرتب‌سازی هرمی صعودی مرتب کنید.', '18 9 18 6 7 1 9 3 5 7', 'sort']] as const;
+
+function Simulator({ values, op, k, at }: { values: number[]; op: Op; k: number; at: number }) {
+  const steps = useMemo(() => heapSteps(values, op, k, at), [values, op, k, at]);
+  const player = usePlayer(steps.length);
+  const step = steps[player.index]!;
+  const { a, size } = step.state;
+  const xy = (i: number): [number, number] => {
+    const d = Math.floor(Math.log2(i));
+    return [((i - 2 ** d + 0.5) / 2 ** d) * 640, 30 + d * 70];
+  };
+  const fill = (i: number) => (step.highlight.includes(String(i)) ? '#ffc247' : i > size ? '#35d6a4' : '#6f86ff');
+  return (
+    <div className="grid items-start gap-5 xl:grid-cols-2">
+      <section className={panel} aria-label="شبیه‌ساز">
+        <svg style={{ direction: 'ltr' }} viewBox="0 0 640 330" className="stage w-full rounded-2xl" role="img" aria-label={`هرم: ${a.map(show).join('، ')}`}>
+          {a.slice(0, size).map((v, n) => {
+            const i = n + 1, [x, y] = xy(i), up = i > 1 ? xy(i >> 1) : null;
+            return (
+              <g key={i}>
+                {up && <line x1={up[0]} y1={up[1] + 18} x2={x} y2={y - 18} stroke="#aab4e8" strokeWidth="2" />}
+                <circle cx={x} cy={y} r="18" fill={fill(i)} />
+                <text x={x} y={y + 5} textAnchor="middle" fill="#0d1436" fontWeight="bold">{show(v)}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <div dir="ltr" className="flex flex-wrap gap-1">
+          {a.map((v, n) => (
+            <div key={n} className="min-w-10 rounded-lg text-center text-slate-900" style={{ background: fill(n + 1) }}>
+              <b>{show(v)}{step.highlight.includes(String(n + 1)) ? '؟' : n >= size ? '✓' : ''}</b><div className="text-xs">{n + 1}</div>
+            </div>
+          ))}
+        </div>
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
+        <Player player={player} />
+      </section>
+      <section className={panel}><CodeBlock code={heapCode[op]} activeLine={step.codeLine} /></section>
+    </div>
+  );
+}
+
+export default function HeapPage() {
+  const [text, setText] = useState('3 6 1 9 7 18 9 18 5 8');
+  const [op, setOp] = useState<Op>('build');
+  const [k, setK] = useState('15');
+  const [at, setAt] = useState('9');
+  const r = parseInput(text);
+  const error = !r.ok ? r.error : !Number.isFinite(Number(k)) || !Number.isInteger(Number(at)) ? 'کلید و اندیس باید عدد باشند.' : '';
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-black sm:text-5xl">هرم و صف اولویت (Heap)</h1>
+      <section className={panel}>{lesson.map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}</section>
+      <section className={panel}>
+        <label className="block">آرایه<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <div className="flex flex-wrap gap-3">
+          <label>عمل <select className={field} value={op} onChange={(e) => setOp(e.target.value as Op)}>{ops.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
+          {(op === 'insert' || op === 'increase') && <label>کلید <input dir="ltr" className={`${field} w-24`} value={k} onChange={(e) => setK(e.target.value)} /></label>}
+          {op === 'increase' && <label>اندیس <input dir="ltr" className={`${field} w-20`} value={at} onChange={(e) => setAt(e.target.value)} /></label>}
+        </div>
+        {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
+      </section>
+      {r.ok && !error && <Simulator key={`${text}|${op}|${k}|${at}`} values={r.values} op={op} k={Number(k)} at={Number(at)} />}
+      <section className={panel}>
+        {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => { setText(v); setOp(o); }}><span dir="ltr">{v}</span></button></p>)}
+      </section>
+    </div>
+  );
+}
