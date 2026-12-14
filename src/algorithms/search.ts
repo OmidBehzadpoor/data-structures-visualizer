@@ -3,7 +3,7 @@ export type Adj = Record<string, string[]>;
 export type Mode = 'bfs' | 'dfs';
 export type SearchState = { current?: string; marked: string[]; frontier: string[]; order: string[]; found: boolean };
 
-export function parseEdges(text: string, directed: boolean): { adj: Adj } | { error: string } {
+export function parseEdges(text: string, directed: boolean, max = 16): { adj: Adj } | { error: string } {
   const parts = text.trim().split(/[\s,،]+/).filter(Boolean);
   if (!parts.length) return { error: 'دست‌کم یک یال یا رأس وارد کنید.' };
   const adj: Adj = Object.create(null);
@@ -18,7 +18,7 @@ export function parseEdges(text: string, directed: boolean): { adj: Adj } | { er
   }
   // در گراف، همسایه‌ها به ترتیب الفبا؛ در درخت ترتیب ورودی (چپ به راست) حفظ می‌شود
   if (!directed) for (const list of Object.values(adj)) list.sort();
-  return Object.keys(adj).length > 16 ? { error: 'حداکثر ۱۶ رأس مجاز است.' } : { adj };
+  return Object.keys(adj).length > max ? { error: `حداکثر ${max.toLocaleString('fa-IR')} رأس مجاز است.` } : { adj };
 }
 
 /** همان شبه‌کد درس: علامت‌گذاری پس از برداشتن؛ ترتیب adj ترتیب ملاقات است. end خالی یعنی پیمایش کامل. */

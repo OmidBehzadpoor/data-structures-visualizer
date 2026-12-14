@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { heapCode, heapSteps, type Op } from '../algorithms/heap';
 import { parseInput } from '../algorithms/parseInput';
 import CodeBlock from '../components/CodeBlock';
+import { useHistory } from '../player/useHistory';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 
@@ -58,29 +59,61 @@ function Simulator({ values, op, k, at }: { values: number[]; op: Op; k: number;
   );
 }
 
+const start = [3, 6, 1, 9, 7, 18, 9, 18, 5, 8];
+const isArray = (v: unknown) => Array.isArray(v) && v.length <= 30 && v.every(Number.isFinite);
+
 export default function HeapPage() {
-  const [text, setText] = useState('3 6 1 9 7 18 9 18 5 8');
+  const heap = useHistory<number[]>('ds-heap', start, isArray);
+  const [text, setText] = useState(heap.value.join(' '));
   const [op, setOp] = useState<Op>('build');
   const [k, setK] = useState('15');
-  const [at, setAt] = useState('9');
-  const r = parseInput(text);
-  const error = !r.ok ? r.error : !Number.isFinite(Number(k)) || !Number.isInteger(Number(at)) ? 'کلید و اندیس باید عدد باشند.' : '';
+  const [at, setAt] = useState('1');
+  const [run, setRun] = useState({ values: heap.value, op: 'build' as Op, k: 0, at: 1, id: 0 });
+  const [error, setError] = useState('');
+  const show_ = (values: number[], o: Op = 'build') => setRun((r) => ({ values, op: o, k: Number(k), at: Number(at), id: r.id + 1 }));
+
+  const load = (input: string, o: Op = 'build') => {
+    const r = parseInput(input);
+    if (!r.ok) return setError(r.error);
+    setError('');
+    setText(input);
+    setOp(o);
+    heap.push(r.values);
+    show_(r.values);
+  };
+  const execute = () => {
+    const needsKey = op === 'insert' || op === 'increase';
+    if (needsKey && !/^-?\d{1,3}$/.test(k.trim())) return setError('کلید را به صورت عدد صحیح (تا سه رقم) وارد کنید.');
+    if (op === 'insert' && heap.value.length >= 30) return setError('هرم حداکثر ۳۰ عنصر دارد.');
+    if (op === 'extract' && !heap.value.length) return setError('هرم خالی است (heap underflow).');
+    setError('');
+    show_(heap.value, op);
+    const result = heapSteps(heap.value, op, Number(k), Number(at)).at(-1)!.state.a;
+    if (result.join() !== heap.value.join()) heap.push(result);
+  };
+  const button = `${field} hover:bg-soft`;
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">هرم و صف اولویت (Heap)</h1>
       <section className={panel}>{lesson.map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}</section>
       <section className={panel}>
-        <label className="block">آرایه<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <div className="flex gap-2">
+          <input aria-label="آرایه‌ی جدید" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={text} onChange={(e) => setText(e.target.value)} />
+          <button className={button} onClick={() => load(text)}>ساخت هرم جدید</button>
+        </div>
+        <p>وضعیت فعلی (هر عمل روی همین اجرا می‌شود): <bdi dir="ltr" className="font-mono font-bold">[{heap.value.join(', ')}]</bdi></p>
         <div className="flex flex-wrap gap-3">
           <label>عمل <select className={field} value={op} onChange={(e) => setOp(e.target.value as Op)}>{ops.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
           {(op === 'insert' || op === 'increase') && <label>کلید <input dir="ltr" className={`${field} w-24`} value={k} onChange={(e) => setK(e.target.value)} /></label>}
           {op === 'increase' && <label>اندیس <input dir="ltr" className={`${field} w-20`} value={at} onChange={(e) => setAt(e.target.value)} /></label>}
+          <button className="rounded-xl bg-brand px-5 font-bold text-bg" onClick={execute}>اجرا</button>
+          <button className={button} disabled={!heap.canUndo} onClick={() => { heap.undo(); setRun((r) => ({ ...r, values: [], id: -1 })); }}>↶ برگشت</button>
         </div>
         {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
       </section>
-      {r.ok && !error && <Simulator key={`${text}|${op}|${k}|${at}`} values={r.values} op={op} k={Number(k)} at={Number(at)} />}
+      <Simulator key={run.id < 0 ? `undo-${heap.value}` : run.id} values={run.id < 0 ? heap.value : run.values} op={run.id < 0 ? 'build' : run.op} k={run.k} at={run.at} />
       <section className={panel}>
-        {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => { setText(v); setOp(o); }}><span dir="ltr">{v}</span></button></p>)}
+        {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => load(v, o)}><span dir="ltr">{v}</span></button></p>)}
       </section>
     </div>
   );

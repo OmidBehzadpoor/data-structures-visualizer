@@ -32,7 +32,7 @@ export default function HomePage() {
           <h1 className="text-4xl font-black leading-snug sm:text-5xl">ساختمان داده و الگوریتم</h1>
           <p className="mt-3 text-lg text-slate-200">مطالب درس را بخوانید، الگوریتم را قدم‌به‌قدم ببینید و داده‌ی خودتان را امتحان کنید.</p>
           <Link to="/bubble-sort" className="mt-6 inline-block rounded-full bg-compare px-7 py-3 font-bold text-deep hover:brightness-105">
-            شروع مرتب‌سازی حبابی
+            شروع کنید؛ قدم اول را ببینید ←
           </Link>
         </div>
         <Demo />

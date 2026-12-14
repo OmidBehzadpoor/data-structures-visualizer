@@ -17,6 +17,9 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
   const span = Math.max(...values) - min || 1;
   const slot = n ? 100 / n : 100;
   const first = items.findIndex((i) => highlight.includes(i.id));
+  const marks = items.flatMap((it, i) => (highlight.includes(it.id) ? [i] : []));
+  const adjacent = marks.length === 2 && marks[1]! - marks[0]! === 1;
+  const lenses = adjacent ? [[marks[0]!, 2]] : marks.slice(0, 2).map((i) => [i, 1]);
   // ترتیب ثابت در DOM تا انیمیشن جابه‌جایی نرم بماند
   const stable = [...items].sort((a, b) => Number(a.id.slice(5)) - Number(b.id.slice(5)));
 
@@ -32,11 +35,11 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
     <div ref={box} dir="ltr" className="overflow-x-auto pb-1" role="img" aria-label={`آرایه: ${values.join(', ')}`}>
       <div className={`relative mx-auto ${compact ? 'h-44' : 'h-64 sm:h-80'}`}
         style={{ minWidth: n * (compact ? 18 : 26), maxWidth: n * 68 }}>
-        {first >= 0 && (
-          <motion.div className="lens pointer-events-none absolute inset-y-0 z-10 rounded-full" initial={false}
-            animate={{ left: `${first * slot}%`, width: `${highlight.length * slot}%` }}
+        {lenses.map(([at, w], k) => (
+          <motion.div key={k} className="lens pointer-events-none absolute inset-y-0 z-10 rounded-full" initial={false}
+            animate={{ left: `${at! * slot}%`, width: `${w! * slot}%` }}
             transition={{ type: 'spring', stiffness: 260, damping: 28 }} />
-        )}
+        ))}
         {stable.map((item) => {
           const index = items.findIndex((x) => x.id === item.id);
           const active = highlight.includes(item.id);

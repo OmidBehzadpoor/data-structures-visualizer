@@ -1,21 +1,80 @@
-import average from '../assets/compare-18.png';
-import sorted from '../assets/compare-19.png';
-import reversed from '../assets/compare-20.png';
+import { useMemo, useState } from 'react';
+import { bubbleSortSteps } from '../algorithms/bubbleSort';
+import { insertionSteps, selectionSteps } from '../algorithms/sorts';
+import Player from '../player/Player';
+import { usePlayer } from '../player/usePlayer';
+import ArrayBars from '../visualizers/ArrayBars';
 
-const charts = [['حالت میانگین', average], ['حالت مرتب', sorted], ['حالت مرتب معکوس‌شده', reversed]] as const;
+const cases = { average: 'حالت میانگین', sorted: 'حالت مرتب', reversed: 'حالت مرتب معکوس' };
+type Case = keyof typeof cases;
+const data = (n: number, c: Case) => {
+  // ترتیب شبه‌تصادفی ثابت تا نمودار هر بار یکسان باشد
+  const a = Array.from({ length: n }, (_, i) => ((i * 37 + 11) % 101) + 1);
+  if (c === 'average') return a;
+  a.sort((x, y) => x - y);
+  return c === 'sorted' ? a : a.reverse();
+};
+const algorithms = [
+  { name: 'حبابی', color: '#35d6a4', dash: '', run: (v: number[]) => bubbleSortSteps(v, false).map((s) => ({ ...s, count: s.state.comparisons })) },
+  { name: 'درجی', color: '#ff6b81', dash: '8 5', run: (v: number[]) => insertionSteps(v).map((s) => ({ ...s, count: s.state.stats[0]![1] })) },
+  { name: 'انتخابی', color: '#6f86ff', dash: '2 4', run: (v: number[]) => selectionSteps(v).map((s) => ({ ...s, count: s.state.stats[0]![1] })) },
+];
+const sizes = [10, 20, 30, 40, 50, 60];
+
+function Race({ kind }: { kind: Case }) {
+  const runs = useMemo(() => algorithms.map((a) => a.run(data(12, kind))), [kind]);
+  const player = usePlayer(Math.max(...runs.map((r) => r.length)));
+  return (
+    <>
+      <div className="grid gap-3 lg:grid-cols-3">
+        {runs.map((r, i) => {
+          const step = r[Math.min(player.index, r.length - 1)]!;
+          return (
+            <div key={i} className="stage min-w-0 rounded-2xl p-3 text-center text-slate-100">
+              <b>{algorithms[i]!.name}</b>
+              <p className="text-sm">مقایسه: {step.count.toLocaleString('fa-IR')} {player.index >= r.length - 1 && '· تمام شد ✓'}</p>
+              <ArrayBars compact items={step.state.items} highlight={step.highlight} sorted={step.state.sorted} />
+            </div>
+          );
+        })}
+      </div>
+      <Player player={player} />
+    </>
+  );
+}
 
 export default function ComparePage() {
+  const [kind, setKind] = useState<Case>('average');
+  const lines = useMemo(() => algorithms.map((a) => sizes.map((n) => a.run(data(n, kind)).at(-1)!.count)), [kind]);
+  const max = (60 * 59) / 2;
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">مقایسه‌ی الگوریتم‌های مرتب‌سازی</h1>
-      {charts.map(([title, src]) => (
-        <figure key={title} className="rounded-3xl border border-line bg-panel p-4">
-          <figcaption className="mb-2 text-xl font-bold">{title}</figcaption>
-          <a href={src} target="_blank" rel="noreferrer">
-            <img src={src} alt={`نمودار زمان بر حسب اندازه‌ی آرایه در ${title}`} className="w-full rounded-xl bg-white" />
-          </a>
-        </figure>
-      ))}
+      <div className="flex flex-wrap gap-2">
+        {(Object.keys(cases) as Case[]).map((c) => (
+          <button key={c} aria-pressed={kind === c} onClick={() => setKind(c)} className={`rounded-full border border-line px-4 py-1 ${kind === c ? 'bg-brand font-bold text-bg' : 'bg-panel'}`}>{cases[c]}</button>
+        ))}
+      </div>
+      <section className="space-y-4 rounded-3xl border border-line bg-panel p-4">
+        <h2 className="text-xl font-bold">مسابقه‌ی زنده</h2>
+        <Race key={kind} kind={kind} />
+      </section>
+      <section className="space-y-3 rounded-3xl border border-line bg-panel p-4">
+        <h2 className="text-xl font-bold">تعداد مقایسه‌ها بر حسب اندازه‌ی آرایه</h2>
+        <svg style={{ direction: 'ltr' }} viewBox="0 0 660 300" className="stage w-full rounded-2xl" role="img" aria-label="نمودار تعداد مقایسه‌ها">
+          {lines.map((l, i) => (
+            <polyline key={i} fill="none" stroke={algorithms[i]!.color} strokeWidth={6 - i * 1.5} strokeDasharray={algorithms[i]!.dash}
+              points={l.map((v, j) => `${50 + j * 112},${260 - (v / max) * 230}`).join(' ')} />
+          ))}
+          {sizes.map((n, j) => <text key={n} x={50 + j * 112} y="285" textAnchor="middle" fill="#cbd5f5" fontSize="13">n={n}</text>)}
+        </svg>
+        <table className="w-full text-center">
+          <thead><tr><th>n</th>{sizes.map((n) => <th key={n}>{n}</th>)}</tr></thead>
+          <tbody>{lines.map((l, i) => (
+            <tr key={i}><th style={{ color: algorithms[i]!.color }}>{algorithms[i]!.name}</th>{l.map((v, j) => <td key={j}>{v}</td>)}</tr>
+          ))}</tbody>
+        </table>
+      </section>
     </div>
   );
 }

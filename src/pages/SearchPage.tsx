@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { parseEdges, search, type Adj, type Mode } from '../algorithms/search';
 import CodeBlock from '../components/CodeBlock';
+import { findRoot, layout, subtree } from '../algorithms/tree';
+import { useHistory } from '../player/useHistory';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 import { lessons } from '../content/treeGraph';
@@ -36,16 +38,48 @@ function Simulator(p: { adj: Adj; pos?: Pos; directed: boolean; start: string; e
 export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
   const lesson = lessons[kind];
   const isTree = kind === 'tree';
-  const [text, setText] = useState(lesson.edges);
-  const [directed, setDirected] = useState(isTree);
+  const history = useHistory<string>(`ds-${kind}`, lesson.edges, (v) => typeof v === 'string');
+  const text = history.value;
+  const [draft, setDraft] = useState(text);
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const [message, setMessage] = useState('');
+  useEffect(() => setDraft(text), [text]);
+  const savedDirected = useHistory<boolean>(`ds-${kind}-directed`, isTree, (v) => typeof v === 'boolean');
+  const directed = savedDirected.value;
   const [mode, setMode] = useState<Mode>(isTree ? 'bfs' : 'dfs');
   const [start, setStart] = useState(lesson.start);
   const [end, setEnd] = useState(isTree ? 'B' : '');
-  const parsed = useMemo(() => parseEdges(text, directed), [text, directed]);
+  const parsed = useMemo(() => parseEdges(text, directed, isTree ? 24 : 16), [text, directed, isTree]);
   const adj = 'adj' in parsed ? parsed.adj : undefined;
   const nodes = adj ? Object.keys(adj) : [];
-  const from = nodes.includes(start) ? start : nodes[0]!;
+  const from = isTree && adj ? findRoot(adj) ?? nodes[0]! : nodes.includes(start) ? start : nodes[0]!;
   const to = nodes.includes(end) ? end : '';
+  const root = isTree && adj ? findRoot(adj) : undefined;
+  const save = (next: string) => {
+    const r = parseEdges(next, directed, isTree ? 24 : 16);
+    if ('error' in r) return setMessage(r.error);
+    if (isTree && !findRoot(r.adj)) return setMessage('این یال‌ها یک درخت نمی‌سازند.');
+    setMessage('');
+    history.push(next);
+  };
+  const add = () => {
+    const from = isTree ? (nodes.includes(a) ? a : root!) : a.trim();
+    const name = b.trim();
+    if (!from || !name) return setMessage('هر دو کادر را پر کنید.');
+    if (isTree && nodes.includes(name)) return setMessage('این گره در درخت هست.');
+    save(`${text} ${from}-${name}`);
+    setB('');
+  };
+  const remove = (node: string) => {
+    if (node === root) return setMessage('ریشه حذف نمی‌شود.');
+    const gone = isTree ? subtree(adj!, node) : [node];
+    // رأس‌های باقیمانده حتی بدون یال هم می‌مانند
+    const edges = text.trim().split(/[\s,،]+/).filter((t) => t.includes('-') && !t.split('-').some((n) => gone.includes(n)));
+    const alone = nodes.filter((n) => !gone.includes(n) && !edges.some((e) => e.split('-').includes(n)));
+    save([...alone, ...edges].join(' '));
+  };
+  const button = `${field} hover:bg-soft`;
   const select = (label: string, value: string, set: (v: string) => void, empty?: string) => (
     <label>{label} <select dir="ltr" className={field} value={value} onChange={(e) => set(e.target.value)}>
       {empty && <option value="">{empty}</option>}
@@ -59,10 +93,27 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
         {lesson.text.map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}
       </section>
       <section className={panel}>
-        {!isTree && <>
-          <label className="block">یال‌ها (با فاصله)<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>
-          <label className="block"><input type="checkbox" checked={directed} onChange={(e) => setDirected(e.target.checked)} /> گراف جهت‌دار (Directed)</label>
-        </>}
+        <h2 className="text-lg font-bold">{isTree ? 'درخت خودتان را بسازید' : 'گراف خودتان را بسازید'}</h2>
+        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          {isTree
+            ? select('پدر', a || root || '', setA)
+            : <input aria-label="رأس اول" placeholder="رأس اول" className={`${field} w-28`} value={a} onChange={(e) => setA(e.target.value)} />}
+          <input aria-label="گره جدید" placeholder={isTree ? 'نام فرزند' : 'رأس دوم'} className={`${field} w-28`} value={b} onChange={(e) => setB(e.target.value)} />
+          <button className="rounded-xl bg-brand px-4 font-bold text-bg">{isTree ? '＋ افزودن فرزند' : '＋ افزودن یال'}</button>
+          <select aria-label="حذف" className={field} value="" onChange={(e) => remove(e.target.value)}>
+            <option value="">{isTree ? 'حذف گره و زیردرختش…' : 'حذف رأس…'}</option>
+            {nodes.map((n) => <option key={n}>{n}</option>)}
+          </select>
+          <button type="button" className={button} disabled={!history.canUndo} onClick={history.undo}>↶ برگشت</button>
+          <button type="button" className={button} onClick={history.reset}>مثال درس</button>
+          <button type="button" className={button} onClick={() => save(isTree ? root ?? 'A' : 'a')}>از نو</button>
+        </form>
+        <div className="flex gap-2">
+          <input aria-label="یال‌ها" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <button type="button" className={button} onClick={() => save(draft)}>اعمال یال‌ها</button>
+        </div>
+        {!isTree && <label className="block"><input type="checkbox" checked={directed} onChange={(e) => savedDirected.push(e.target.checked)} /> گراف جهت‌دار (Directed)</label>}
+        {message && <p role="alert" className="font-bold text-swap">⚠ {message}</p>}
         <div className="flex flex-wrap gap-3">
           <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
             <option value="bfs">سطحی (BFS)</option><option value="dfs">عمقی (DFS)</option>
@@ -73,7 +124,7 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
         {'error' in parsed && <p role="alert" className="font-bold text-swap">⚠ {parsed.error}</p>}
       </section>
       {adj && <Simulator key={`${text}|${directed}|${from}|${to}|${mode}`} adj={adj} directed={directed} start={from} end={to} mode={mode}
-        pos={text === lesson.edges ? lesson.pos : undefined} code={isTree ? undefined : lesson.code?.(mode)} />}
+        pos={isTree ? (root ? layout(adj, root) : undefined) : text === lesson.edges ? lesson.pos : undefined} code={isTree ? undefined : lesson.code?.(mode)} />}
       {lesson.quiz && <details className={panel}><summary>{lesson.quiz[0]}</summary><p dir="ltr" className="font-mono">{lesson.quiz[1]}</p></details>}
     </div>
   );

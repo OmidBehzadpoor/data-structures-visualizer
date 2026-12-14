@@ -33,8 +33,11 @@ export default function App() {
 
       <aside className={`${open ? 'fixed inset-x-0 bottom-0 top-[57px] z-20 block' : 'hidden'} overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
-        <button className="mb-4 flex items-center gap-2 text-sm text-muted" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-          <Icon name="theme" />{theme === 'dark' ? 'حالت روشن' : 'حالت تیره'}
+        <NavLink to="/" end className={({ isActive }) => `mb-3 block rounded-xl px-3 py-2 font-bold ${isActive ? 'bg-brand text-bg' : 'bg-soft'}`}>⌂ صفحه‌ی اصلی</NavLink>
+        <button role="switch" aria-checked={theme === 'dark'} aria-label="حالت تیره" dir="ltr" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className={`relative mb-4 block h-9 w-20 rounded-full border border-line shadow-inner transition-colors ${theme === 'dark' ? 'bg-deep' : 'bg-sky-300'}`}>
+          <span className={`absolute top-1 grid size-6 place-items-center rounded-full text-sm shadow-md transition-all duration-300 ${theme === 'dark' ? 'left-12 bg-slate-200' : 'left-1 bg-amber-300'}`}>{theme === 'dark' ? '🌙' : '☀️'}</span>
+          <span className={`absolute top-1.5 text-xs ${theme === 'dark' ? 'left-3 text-white' : 'right-3 text-slate-900'}`}>{theme === 'dark' ? '✦ ✧' : '☁'}</span>
         </button>
         <nav aria-label="فصل‌ها">
           {chapterGroups.map((group) => (
