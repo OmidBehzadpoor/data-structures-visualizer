@@ -1,3 +1,4 @@
+import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
 import { parseInput } from '../algorithms/parseInput';
 import CodeBlock from '../components/CodeBlock';
@@ -60,6 +61,7 @@ export default function SortPage({ kind }: { kind: SortKey }) {
     setValues(r.values);
     setRunId((n) => n + 1);
   };
+  const split = { counting: sort.lesson.length, insertion: 2, selection: 1 }[kind];
   const sortedExample = [...sort.example].sort((a, b) => a - b);
 
   return (
@@ -68,11 +70,8 @@ export default function SortPage({ kind }: { kind: SortKey }) {
         <h1 className="text-3xl font-black sm:text-5xl">{sort.title}</h1>
         <p dir="ltr" className="text-right text-muted">({sort.en})</p>
       </header>
-      <section className={panel}>
-        {sort.lesson.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}
-        {sort.formula && <Formula tex={sort.formula} />}
-        {sort.pseudo && <CodeBlock code={sort.pseudo} />}
-      </section>
+      <Tabs
+        sim={<>
       <form className={panel} onSubmit={(e) => { e.preventDefault(); apply(text); }}>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input aria-label="داده‌ی ورودی" dir="ltr" value={text} onChange={(e) => setText(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2 font-mono" />
@@ -86,6 +85,16 @@ export default function SortPage({ kind }: { kind: SortKey }) {
         {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
       </form>
       <Simulator key={runId} kind={kind} values={values} />
+        </>}
+        lesson={<section className={panel}>
+          {sort.lesson.slice(0, split).map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}
+          {sort.pseudo && <CodeBlock code={sort.pseudo} />}
+        </section>}
+        analysis={(split < sort.lesson.length && kind !== 'counting') && <section className={panel}>
+          {sort.lesson.slice(split).map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}
+          {sort.formula && <Formula tex={sort.formula} />}
+        </section>}
+      />
     </div>
   );
 }

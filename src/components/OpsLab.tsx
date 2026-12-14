@@ -1,3 +1,4 @@
+import Tabs from '../components/Tabs';
 import { useCallback, useState, type ComponentType, type ReactNode } from 'react';
 import { parseOps, type Op } from '../algorithms/parseOps';
 import type { Step } from '../algorithms/types';
@@ -57,6 +58,7 @@ export default function OpsLab<S extends object>(p: Props<S>) {
         <h1 className="text-3xl font-black sm:text-5xl">{p.title}</h1>
         <p dir="ltr" className="text-right text-muted">({p.en})</p>
       </header>
+      <Tabs lesson={p.lesson} sim={<>
       <form className={panel} onSubmit={(e) => { e.preventDefault(); apply(text, size); }}>
         <p className="text-sm text-muted">{p.help}</p>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -76,7 +78,7 @@ export default function OpsLab<S extends object>(p: Props<S>) {
         {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
       </form>
       <StepLab key={`${text}|${capacity}|${ops.length}|${JSON.stringify(ops)}`} build={build} View={p.View} code={p.code} codeNote="" />
-      {p.lesson}
+      </>} />
     </div>
   );
 }

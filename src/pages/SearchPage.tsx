@@ -1,3 +1,4 @@
+import Tabs from '../components/Tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { parseEdges, search, type Adj, type Mode } from '../algorithms/search';
 import CodeBlock from '../components/CodeBlock';
@@ -89,9 +90,8 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">{lesson.title}</h1>
-      <section className={panel}>
-        {lesson.text.map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}
-      </section>
+      <Tabs
+        sim={<>
       <section className={panel}>
         <h2 className="text-lg font-bold">{isTree ? 'درخت خودتان را بسازید' : 'گراف خودتان را بسازید'}</h2>
         <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
@@ -125,7 +125,14 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
       </section>
       {adj && <Simulator key={`${text}|${directed}|${from}|${to}|${mode}`} adj={adj} directed={directed} start={from} end={to} mode={mode}
         pos={isTree ? (root ? layout(adj, root) : undefined) : text === lesson.edges ? lesson.pos : undefined} code={isTree ? undefined : lesson.code?.(mode)} />}
+        </>}
+        lesson={<>
+      <section className={panel}>
+        {lesson.text.map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}
+      </section>
       {lesson.quiz && <details className={panel}><summary>{lesson.quiz[0]}</summary><p dir="ltr" className="font-mono">{lesson.quiz[1]}</p></details>}
+        </>}
+      />
     </div>
   );
 }

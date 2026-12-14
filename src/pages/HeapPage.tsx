@@ -1,3 +1,4 @@
+import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
 import { heapCode, heapSteps, type Op } from '../algorithms/heap';
 import { parseInput } from '../algorithms/parseInput';
@@ -95,7 +96,8 @@ export default function HeapPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">هرم و صف اولویت (Heap)</h1>
-      <section className={panel}>{lesson.map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}</section>
+      <Tabs
+        sim={<>
       <section className={panel}>
         <div className="flex gap-2">
           <input aria-label="آرایه‌ی جدید" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={text} onChange={(e) => setText(e.target.value)} />
@@ -115,6 +117,12 @@ export default function HeapPage() {
       <section className={panel}>
         {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => load(v, o)}><span dir="ltr">{v}</span></button></p>)}
       </section>
+        </>}
+        lesson={<>
+      <section className={panel}>{lesson.slice(0, -1).map((t) => <p key={t} className="border-s-4 border-brand ps-3">{t}</p>)}</section>
+        </>}
+        analysis={<section className={panel}><p className="leading-8">{lesson.at(-1)}</p></section>}
+      />
     </div>
   );
 }

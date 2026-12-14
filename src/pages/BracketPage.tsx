@@ -1,3 +1,4 @@
+import Tabs from '../components/Tabs';
 import { useCallback, useState } from 'react';
 import { bracketSteps, parseExpression } from '../algorithms/brackets';
 import CodeBlock from '../components/CodeBlock';
@@ -29,6 +30,21 @@ export default function BracketPage() {
         <h1 className="text-3xl font-black sm:text-5xl">تطبیق پرانتزها</h1>
         <p dir="ltr" className="text-right text-muted">(Parenthesis Matching)</p>
       </header>
+      <Tabs
+        sim={<>
+      <form className={panel} onSubmit={(e) => { e.preventDefault(); apply(text); }}>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input aria-label="عبارت" name="expression" autoComplete="off" spellCheck={false} dir="ltr" value={text} onChange={(e) => setText(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2 font-mono" />
+          <button className="rounded-xl bg-brand px-6 py-2 font-bold text-bg">بررسی این عبارت</button>
+        </div>
+        <div className="flex flex-wrap gap-2 text-sm">
+          {presets.map((x) => <button type="button" key={x.label} onClick={() => apply(x.value)} className="rounded-full border border-line px-3 py-1 hover:bg-soft">{x.label}</button>)}
+        </div>
+        {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
+      </form>
+      <StepLab key={expr} build={build} View={BracketView} />
+        </>}
+        lesson={<>
       <section className={panel}>
         {bracketLesson.intro.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}
         <CodeBlock code={bracketLesson.expression} />
@@ -41,17 +57,8 @@ export default function BracketPage() {
           </ul>
         </div>
       </section>
-      <form className={panel} onSubmit={(e) => { e.preventDefault(); apply(text); }}>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input aria-label="عبارت" name="expression" autoComplete="off" spellCheck={false} dir="ltr" value={text} onChange={(e) => setText(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2 font-mono" />
-          <button className="rounded-xl bg-brand px-6 py-2 font-bold text-bg">بررسی این عبارت</button>
-        </div>
-        <div className="flex flex-wrap gap-2 text-sm">
-          {presets.map((x) => <button type="button" key={x.label} onClick={() => apply(x.value)} className="rounded-full border border-line px-3 py-1 hover:bg-soft">{x.label}</button>)}
-        </div>
-        {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
-      </form>
-      <StepLab key={expr} build={build} View={BracketView} />
+        </>}
+      />
     </div>
   );
 }
