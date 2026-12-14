@@ -1,0 +1,117 @@
+// کدها عیناً مطابق درس‌اند. شماره‌ی خط‌ها در algorithms/stack.ts و queue.ts و linkedList.ts به همین متن وابسته است.
+export const stackCode = `class Stack:
+    def __init__(self, max_size):
+        self.max_size = max_size  # Size of stack
+        self.S = [0] * max_size  # Stack array
+        self.num = 0  # Number of elements in Stack
+
+    def push(self, item):
+        if self.num >= self.max_size:
+            raise Exception("Stack overflow")
+        self.S[self.num] = item
+        self.num += 1
+
+    def pop(self):
+        if self.num == 0:
+            raise Exception("Stack empty")
+        self.num -= 1
+        return self.S[self.num]
+
+    def top(self):
+        if self.num == 0:
+            raise Exception("Stack empty")
+        return self.S[self.num-1]
+
+    def size(self):
+        return self.num
+
+    def is_full(self):
+        return self.num >= self.max_size
+
+    def is_empty(self):
+        return self.num == 0`;
+
+export const queueCode = `class Queue:
+    def __init__(self, max_size):
+        self.max_size = max_size
+        self.Q = [0] * max_size
+        self.num = 0
+        self.first = 0
+
+    def enqueue(self, item):  # اضافه کردن عنصر به انتهای صف
+        if self.num >= self.max_size:
+            raise Exception("Queue overflow")
+        self.Q[(self.num + self.first) % self.max_size] = item
+        self.num += 1
+
+    def dequeue(self):  # حذف و بازگشت عنصر از ابتدای صف
+        if self.num == 0:
+            raise Exception("Queue empty")
+        item = self.Q[self.first]
+        self.first = (self.first + 1) % self.max_size
+        self.num -= 1
+        return item
+
+    def front(self):  # مشاهده عنصر در ابتدای صف
+        if self.num == 0:
+            raise Exception("Queue empty")
+        return self.Q[self.first]
+
+    def is_empty(self):
+        return self.num == 0
+
+    def size(self):
+        return self.num
+
+    def is_full(self):
+        return self.num >= self.max_size`;
+
+export const listCode = `class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+        self.prev = None
+
+class List:
+    def __init__(self):
+        self.head = Node(None)
+        self.head.next = self.head
+        self.head.prev = self.head
+        self.n = 0
+
+    def get(self,ind):
+        if ind >= self.size() :
+            raise Exception("Out of list")
+        x = self.head.next
+        for i in range(ind) :
+            x = x.next
+        return x
+
+    def insert_after(self, x, data):
+        y = Node(data)
+        self.n += 1
+        y.prev = x
+        y.next = x.next
+        x.next = y
+        y.next.prev = y
+        return y
+
+    def delete(self, x):
+        self.n -= 1
+        x.prev.next = x.next
+        x.next.prev = x.prev
+        return x
+
+    def find(self, val):
+        x = self.head.next
+        for i in range(self.size()) :
+            if x.data == val :
+                return x
+            x = x.next
+        return None
+
+    def size(self):
+        return self.n
+
+    def is_empty(self):
+        return self.n==0`;
