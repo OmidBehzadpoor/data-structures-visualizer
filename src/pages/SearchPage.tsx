@@ -1,3 +1,4 @@
+import Block from '../components/Block';
 import Tabs from '../components/Tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { parseEdges, search, type Adj, type Mode } from '../algorithms/search';
@@ -92,37 +93,44 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
       <h1 className="text-3xl font-black sm:text-5xl">{lesson.title}</h1>
       <Tabs
         sim={<>
-      <section className={panel}>
-        <h2 className="text-lg font-bold">{isTree ? 'درخت خودتان را بسازید' : 'گراف خودتان را بسازید'}</h2>
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
+      <Block n="۱" title={isTree ? 'درخت را بسازید' : 'گراف را بسازید'} hint={isTree ? 'پدر را انتخاب کنید، نام فرزند را بنویسید (یک یا دو حرف انگلیسی) و دکمه را بزنید.' : 'نام دو رأس را بنویسید (مثلاً a و d) تا بینشان یال کشیده شود.'}>
+        <form className="flex flex-wrap items-center gap-3" onSubmit={(e) => { e.preventDefault(); add(); }}>
           {isTree
             ? select('پدر', a || root || '', setA)
-            : <input aria-label="رأس اول" placeholder="رأس اول" className={`${field} w-28`} value={a} onChange={(e) => setA(e.target.value)} />}
-          <input aria-label="گره جدید" placeholder={isTree ? 'نام فرزند' : 'رأس دوم'} className={`${field} w-28`} value={b} onChange={(e) => setB(e.target.value)} />
-          <button className="rounded-xl bg-brand px-4 font-bold text-bg">{isTree ? '＋ افزودن فرزند' : '＋ افزودن یال'}</button>
+            : <input aria-label="رأس اول" placeholder="رأس اول" className={`${field} w-32`} value={a} onChange={(e) => setA(e.target.value)} />}
+          <input aria-label="گره جدید" placeholder={isTree ? 'نام فرزند' : 'رأس دوم'} className={`${field} w-32`} value={b} onChange={(e) => setB(e.target.value)} />
+          <button className="rounded-xl bg-brand px-5 py-2 font-bold text-bg">{isTree ? '＋ افزودن فرزند' : '＋ افزودن یال'}</button>
+        </form>
+        {!isTree && <label className="block"><input type="checkbox" checked={directed} onChange={(e) => savedDirected.push(e.target.checked)} /> گراف جهت‌دار (Directed)</label>}
+        {message && <p role="alert" className="font-bold text-swap">⚠ {message}</p>}
+        <div className="flex flex-wrap gap-2 border-t border-line pt-3 text-sm">
           <select aria-label="حذف" className={field} value="" onChange={(e) => remove(e.target.value)}>
-            <option value="">{isTree ? 'حذف گره و زیردرختش…' : 'حذف رأس…'}</option>
+            <option value="">{isTree ? 'حذف یک گره…' : 'حذف یک رأس…'}</option>
             {nodes.map((n) => <option key={n}>{n}</option>)}
           </select>
           <button type="button" className={button} disabled={!history.canUndo} onClick={history.undo}>↶ برگشت</button>
+          <button type="button" className={button} onClick={() => save(isTree ? root ?? 'A' : 'a')}>پاک‌کردن همه</button>
           <button type="button" className={button} onClick={history.reset}>مثال درس</button>
-          <button type="button" className={button} onClick={() => save(isTree ? root ?? 'A' : 'a')}>از نو</button>
-        </form>
-        <div className="flex gap-2">
-          <input aria-label="یال‌ها" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <button type="button" className={button} onClick={() => save(draft)}>اعمال یال‌ها</button>
         </div>
-        {!isTree && <label className="block"><input type="checkbox" checked={directed} onChange={(e) => savedDirected.push(e.target.checked)} /> گراف جهت‌دار (Directed)</label>}
-        {message && <p role="alert" className="font-bold text-swap">⚠ {message}</p>}
-        <div className="flex flex-wrap gap-3">
+        <details>
+          <summary className="cursor-pointer text-sm text-muted">ویرایش همه‌ی یال‌ها به صورت متن</summary>
+          <p className="mt-2 text-sm text-muted">هر «a-b» یک یال است؛ یال‌ها را با فاصله جدا کنید.</p>
+          <div className="mt-2 flex gap-2">
+            <input aria-label="یال‌ها" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={draft} onChange={(e) => setDraft(e.target.value)} />
+            <button type="button" className={button} onClick={() => save(draft)}>اعمال</button>
+          </div>
+        </details>
+        {'error' in parsed && <p role="alert" className="font-bold text-swap">⚠ {parsed.error}</p>}
+      </Block>
+      <Block n="۲" title="پیمایش را تنظیم کنید و پخش را بزنید">
+        <div className="flex flex-wrap gap-4">
           <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
             <option value="bfs">سطحی (BFS)</option><option value="dfs">عمقی (DFS)</option>
           </select></label>
           {!isTree && select('شروع', from, setStart)}
           {select('مقصد', to, setEnd, 'پیمایش کامل')}
         </div>
-        {'error' in parsed && <p role="alert" className="font-bold text-swap">⚠ {parsed.error}</p>}
-      </section>
+      </Block>
       {adj && <Simulator key={`${text}|${directed}|${from}|${to}|${mode}`} adj={adj} directed={directed} start={from} end={to} mode={mode}
         pos={isTree ? (root ? layout(adj, root) : undefined) : text === lesson.edges ? lesson.pos : undefined} code={isTree ? undefined : lesson.code?.(mode)} />}
         </>}

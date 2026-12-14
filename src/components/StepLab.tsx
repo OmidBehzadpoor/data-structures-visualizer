@@ -10,12 +10,13 @@ type Props<S extends object> = {
   View: ComponentType<{ step: Step<S> }>;
   code?: string;
   codeNote?: string;
+  start?: number;
 };
 
 // شبیه‌ساز مشترک: صحنه + توضیح + پخش‌کننده در یک ستون، کد و خروجی در ستون دیگر
-export default function StepLab<S extends object>({ build, View, code, codeNote }: Props<S>) {
+export default function StepLab<S extends object>({ build, View, code, codeNote, start = 0 }: Props<S>) {
   const steps = useMemo(build, [build]);
-  const player = usePlayer(steps.length);
+  const player = usePlayer(steps.length, start);
   const step = steps[player.index]!;
   const output = (step.state as { output?: string[] }).output ?? [];
   return (

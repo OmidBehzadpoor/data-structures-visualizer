@@ -1,13 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
-import Guide from './Guide';
 
 type Props = { sim: ReactNode; lesson: ReactNode; analysis?: ReactNode };
 const names = { sim: 'شبیه‌ساز', lesson: 'توضیح', analysis: 'تحلیل' } as const;
 
 export default function Tabs(p: Props) {
   const [tab, setTab] = useState<keyof typeof names>('sim');
-  const { pathname } = useLocation();
   const keys = (Object.keys(names) as (keyof typeof names)[]).filter((k) => p[k]);
   return (
     <>
@@ -18,7 +15,7 @@ export default function Tabs(p: Props) {
         ))}
       </div>
       {/* پنهان می‌شوند نه حذف، تا مرحله‌ی شبیه‌ساز از دست نرود */}
-      {keys.map((k) => <div key={k} hidden={tab !== k} className="space-y-5">{k === 'sim' && <Guide path={pathname} />}{p[k]}</div>)}
+      {keys.map((k) => <div key={k} hidden={tab !== k} className="space-y-5">{p[k]}</div>)}
     </>
   );
 }

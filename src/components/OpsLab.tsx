@@ -3,6 +3,8 @@ import { useCallback, useState, type ComponentType, type ReactNode } from 'react
 import { parseOps, type Op } from '../algorithms/parseOps';
 import type { Step } from '../algorithms/types';
 import { panel } from './ui';
+import Block from './Block';
+import CommandBuilder from './CommandBuilder';
 import StepLab from './StepLab';
 
 type Preset = { label: string; ops: string; size?: number };
@@ -20,6 +22,7 @@ type Props<S extends object> = {
   View: ComponentType<{ step: Step<S> }>;
 };
 
+const chip = 'rounded-full border border-line px-3 py-1 hover:bg-soft';
 const faDigits = (n: number) => n.toLocaleString('fa-IR');
 
 // صفحه‌ی مشترک ساختارهایی که با فهرست دستورها اجرا می‌شوند (پشته، صف، لیست پیوندی)
@@ -33,6 +36,7 @@ export default function OpsLab<S extends object>(p: Props<S>) {
     return { ops: r.ok ? r.ops : [], size: first.size ?? p.capacity?.initial ?? 0 };
   });
 
+  const [start, setStart] = useState(0);
   const apply = (input: string, sizeText: string) => {
     setText(input);
     setSize(sizeText);
@@ -46,11 +50,14 @@ export default function OpsLab<S extends object>(p: Props<S>) {
     const problem = p.validate?.(r.ops);
     if (problem) return setError(problem);
     setError('');
+    setStart(0);
     setApplied({ ops: r.ops, size: n });
   };
 
   const { ops, size: capacity } = applied;
   const build = useCallback(() => p.run(ops, capacity), [p.run, ops, capacity]);
+
+  const commands = text.split(/[,،\n]+/).map((c) => c.trim()).filter(Boolean);
 
   return (
     <div className="space-y-5">
@@ -59,25 +66,30 @@ export default function OpsLab<S extends object>(p: Props<S>) {
         <p dir="ltr" className="text-right text-muted">({p.en})</p>
       </header>
       <Tabs lesson={p.lesson} sim={<>
-      <form className={panel} onSubmit={(e) => { e.preventDefault(); apply(text, size); }}>
-        <p className="text-sm text-muted">{p.help}</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          {p.capacity && (
-            <label className="flex items-center gap-2 text-sm">ظرفیت
-              <input dir="ltr" inputMode="numeric" autoComplete="off" name="capacity" value={size} onChange={(e) => setSize(e.target.value)} className="w-16 rounded-xl border border-line bg-bg px-3 py-2 font-mono" />
-            </label>
-          )}
-          <input aria-label="دستورها" name="ops" autoComplete="off" spellCheck={false} dir="ltr" value={text} onChange={(e) => setText(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2 font-mono" />
-          <button className="rounded-xl bg-brand px-6 py-2 font-bold text-bg">اجرا با این دستورها</button>
-        </div>
-        <div className="flex flex-wrap gap-2 text-sm">
-          {p.presets.map((x) => (
-            <button type="button" key={x.label} onClick={() => apply(x.ops, String(x.size ?? size))} className="rounded-full border border-line px-3 py-1 hover:bg-soft">{x.label}</button>
-          ))}
-        </div>
+      <Block n="۱" title="یک عمل را اجرا کنید" hint="مقدار را بنویسید و دکمه را بزنید. هر عمل روی نتیجه‌ی قبلی انجام می‌شود.">
+        <CommandBuilder kind={p.en} onAdd={(command) => {
+          const before = p.run(applied.ops, applied.size).length - 1;
+          const next = [...(text === 'size' ? [] : commands), command].join(', ');
+          if (parseOps(next, p.spec).ok) { apply(next, size); setStart(before); } else apply(next, size);
+        }} />
         {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
-      </form>
-      <StepLab key={`${text}|${capacity}|${ops.length}|${JSON.stringify(ops)}`} build={build} View={p.View} code={p.code} codeNote="" />
+      </Block>
+      <Block n="۲" title="عمل‌های انجام‌شده">
+        <ol dir="ltr" className="flex flex-wrap gap-2 font-mono text-sm">
+          {text !== 'size' && commands.map((c, i) => <li key={i} className="rounded-lg bg-soft px-2 py-1">{c}</li>)}
+        </ol>
+        <div className="flex flex-wrap gap-2 text-sm">
+          <button type="button" disabled={commands.length < 2} onClick={() => apply(commands.slice(0, -1).join(', '), size)} className={chip}>↶ حذف آخرین عمل</button>
+          <button type="button" onClick={() => apply('size', size)} className={chip}>از نو (خالی)</button>
+          {p.presets.map((x) => <button type="button" key={x.label} onClick={() => apply(x.ops, String(x.size ?? size))} className={chip}>نمونه: {x.label}</button>)}
+        </div>
+        {p.capacity && (
+          <label className="flex items-center gap-2 text-sm">ظرفیت
+            <input dir="ltr" inputMode="numeric" value={size} onChange={(e) => apply(text, e.target.value)} className="w-20 rounded-xl border border-line bg-bg px-3 py-1" />
+          </label>
+        )}
+      </Block>
+      <StepLab key={`${text}|${capacity}|${JSON.stringify(ops)}`} start={start} build={build} View={p.View} code={p.code} />
       </>} />
     </div>
   );

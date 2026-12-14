@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-export function usePlayer(length: number) {
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+export function usePlayer(length: number, initial = 0) {
+  const [index, setIndex] = useState(Math.min(initial, length - 1));
+  const [playing, setPlaying] = useState(initial > 0);
   const [speed, setSpeed] = useState(1);
   const atEnd = index >= length - 1;
 

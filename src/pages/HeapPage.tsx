@@ -1,3 +1,4 @@
+import Block from '../components/Block';
 import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
 import { heapCode, heapSteps, type Op } from '../algorithms/heap';
@@ -82,7 +83,8 @@ export default function HeapPage() {
     heap.push(r.values);
     show_(r.values);
   };
-  const execute = () => {
+  const execute = (op: Op) => {
+    setOp(op);
     const needsKey = op === 'insert' || op === 'increase';
     if (needsKey && !/^-?\d{1,3}$/.test(k.trim())) return setError('کلید را به صورت عدد صحیح (تا سه رقم) وارد کنید.');
     if (op === 'insert' && heap.value.length >= 30) return setError('هرم حداکثر ۳۰ عنصر دارد.');
@@ -92,27 +94,39 @@ export default function HeapPage() {
     const result = heapSteps(heap.value, op, Number(k), Number(at)).at(-1)!.state.a;
     if (result.join() !== heap.value.join()) heap.push(result);
   };
+  const main = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
   const button = `${field} hover:bg-soft`;
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">هرم و صف اولویت (Heap)</h1>
       <Tabs
         sim={<>
-      <section className={panel}>
-        <div className="flex gap-2">
-          <input aria-label="آرایه‌ی جدید" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={text} onChange={(e) => setText(e.target.value)} />
-          <button className={button} onClick={() => load(text)}>ساخت هرم جدید</button>
+      <Block n="۱" title="یک عمل روی هرم انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
+        <p dir="ltr" className="flex flex-wrap gap-1 font-mono">{heap.value.map((v, i) => <span key={i} className="rounded-lg bg-soft px-2">{v}</span>)}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className={main} onClick={() => execute('insert')}>درج</button>
+          <input aria-label="کلید" placeholder="کلید" dir="ltr" className={`${field} w-24`} value={k} onChange={(e) => setK(e.target.value)} />
         </div>
-        <p>وضعیت فعلی (هر عمل روی همین اجرا می‌شود): <bdi dir="ltr" className="font-mono font-bold">[{heap.value.join(', ')}]</bdi></p>
-        <div className="flex flex-wrap gap-3">
-          <label>عمل <select className={field} value={op} onChange={(e) => setOp(e.target.value as Op)}>{ops.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-          {(op === 'insert' || op === 'increase') && <label>کلید <input dir="ltr" className={`${field} w-24`} value={k} onChange={(e) => setK(e.target.value)} /></label>}
-          {op === 'increase' && <label>اندیس <input dir="ltr" className={`${field} w-20`} value={at} onChange={(e) => setAt(e.target.value)} /></label>}
-          <button className="rounded-xl bg-brand px-5 font-bold text-bg" onClick={execute}>اجرا</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className={main} onClick={() => execute('increase')}>افزایش کلید</button>
+          <label className="text-sm">خانه‌ی شماره <input dir="ltr" className={`${field} w-20`} value={at} onChange={(e) => setAt(e.target.value)} /></label>
+          <span className="text-sm text-muted">به همان کلید بالا</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className={main} onClick={() => execute('extract')}>حذف بیشینه</button>
+          <button className={main} onClick={() => execute('build')}>ساخت هرم بیشینه</button>
+          <button className={main} onClick={() => execute('sort')}>مرتب‌سازی هرمی</button>
           <button className={button} disabled={!heap.canUndo} onClick={() => { heap.undo(); setRun((r) => ({ ...r, values: [], id: -1 })); }}>↶ برگشت</button>
         </div>
         {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
-      </section>
+        <details>
+          <summary className="cursor-pointer text-sm text-muted">شروع با آرایه‌ی دلخواه</summary>
+          <div className="mt-2 flex gap-2">
+            <input aria-label="آرایه‌ی جدید" dir="ltr" className={`${field} min-w-0 flex-1 font-mono`} value={text} onChange={(e) => setText(e.target.value)} />
+            <button className={button} onClick={() => load(text)}>ساخت</button>
+          </div>
+        </details>
+      </Block>
       <Simulator key={run.id < 0 ? `undo-${heap.value}` : run.id} values={run.id < 0 ? heap.value : run.values} op={run.id < 0 ? 'build' : run.op} k={run.k} at={run.at} />
       <section className={panel}>
         {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => load(v, o)}><span dir="ltr">{v}</span></button></p>)}
