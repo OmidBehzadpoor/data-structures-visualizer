@@ -15,9 +15,9 @@ const data = (n: number, c: Case) => {
   return c === 'sorted' ? a : a.reverse();
 };
 const algorithms = [
-  { name: 'حبابی', color: '#35d6a4', dash: '', run: (v: number[]) => bubbleSortSteps(v, false).map((s) => ({ ...s, count: s.state.comparisons })) },
-  { name: 'درجی', color: '#ff6b81', dash: '8 5', run: (v: number[]) => insertionSteps(v).map((s) => ({ ...s, count: s.state.stats[0]![1] })) },
-  { name: 'انتخابی', color: '#6f86ff', dash: '2 4', run: (v: number[]) => selectionSteps(v).map((s) => ({ ...s, count: s.state.stats[0]![1] })) },
+  { name: 'حبابی', color: '#35d6a4', run: (v: number[]) => bubbleSortSteps(v, false).map((s) => ({ ...s, count: s.state.comparisons })) },
+  { name: 'درجی', color: '#ff6b81', run: (v: number[]) => insertionSteps(v).map((s) => ({ ...s, count: s.state.stats[0]![1] })) },
+  { name: 'انتخابی', color: '#6f86ff', run: (v: number[]) => selectionSteps(v).map((s) => ({ ...s, count: s.state.stats[0]![1] })) },
 ];
 const sizes = [10, 20, 30, 40, 50, 60];
 
@@ -61,14 +61,20 @@ export default function ComparePage() {
       </section>
       <section className="space-y-3 rounded-3xl border border-line bg-panel p-4">
         <h2 className="text-xl font-bold">تعداد مقایسه‌ها بر حسب اندازه‌ی آرایه</h2>
+        <p className="text-sm text-muted">تعداد مقایسه‌های حبابی (ساده) و انتخابی همیشه برابر است: n(n−1)/2</p>
         <svg style={{ direction: 'ltr' }} viewBox="0 0 660 300" className="stage w-full rounded-2xl" role="img" aria-label="نمودار تعداد مقایسه‌ها">
-          {lines.map((l, i) => (
-            <polyline key={i} fill="none" stroke={algorithms[i]!.color} strokeWidth={6 - i * 1.5} strokeDasharray={algorithms[i]!.dash}
-              points={l.map((v, j) => `${50 + j * 112},${260 - (v / max) * 230}`).join(' ')} />
-          ))}
-          {sizes.map((n, j) => <text key={n} x={50 + j * 112} y="285" textAnchor="middle" fill="#cbd5f5" fontSize="13">n={n}</text>)}
+          {lines.map((l, i) => l.map((v, j) => {
+            const h = (v / max) * 230, x = 24 + j * 108 + i * 28;
+            return (
+              <g key={`${i}-${j}`}>
+                <rect x={x} y={260 - h} width="24" height={h} rx="4" fill={algorithms[i]!.color} />
+                <text x={x + 12} y={253 - h - (i === 1 ? 12 : 0)} textAnchor="middle" fill="#fff" fontSize="10">{v}</text>
+              </g>
+            );
+          }))}
+          {sizes.map((n, j) => <text key={n} x={64 + j * 108} y="285" textAnchor="middle" fill="#cbd5f5" fontSize="13">n={n}</text>)}
         </svg>
-        <table className="w-full text-center">
+        <table dir="ltr" className="w-full text-center">
           <thead><tr><th>n</th>{sizes.map((n) => <th key={n}>{n}</th>)}</tr></thead>
           <tbody>{lines.map((l, i) => (
             <tr key={i}><th style={{ color: algorithms[i]!.color }}>{algorithms[i]!.name}</th>{l.map((v, j) => <td key={j}>{v}</td>)}</tr>
