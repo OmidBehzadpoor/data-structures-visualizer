@@ -68,3 +68,12 @@ describe('خط کد', () => {
     for (const s of steps) expect(s.codeLine).toBeGreaterThan(0);
   });
 });
+
+describe('اجرای یک دستور روی درخت موجود', () => {
+  it('فقط مرحله‌های دستور آخر ثبت می‌شود', () => {
+    const before: RBOp[] = [1, 2, 3].map((k) => ({ name: 'insert', k }));
+    const steps = rbRun([...before, { name: 'insert', k: 4 }], 3);
+    expect(steps[0]!.message).toContain('4');
+    expect(steps[0]!.state.root?.k).toBe(2);
+  });
+});

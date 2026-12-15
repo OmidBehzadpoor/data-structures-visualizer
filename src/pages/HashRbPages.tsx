@@ -3,16 +3,23 @@ import CodeBlock from '../components/CodeBlock';
 import { hashChainCode, hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
 import { parseInput } from '../algorithms/parseInput';
 import { parseOps } from '../algorithms/parseOps';
-import { rbCode, rbRun, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
+import { rbCode, rbRun, rbTree, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
+import Block from '../components/Block';
+import Tabs from '../components/Tabs';
+import { useHistory } from '../player/useHistory';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
 const Notes = ({ t }: { t: string[] }) => <section className={panel}>{t.map((x) => <p key={x} className="border-s-4 border-brand ps-3 leading-8">{x}</p>)}</section>;
-function Shell({ title, notes, controls, error, children }: { title: string; notes: string[]; controls: React.ReactNode; error: string; children?: React.ReactNode }) {
-  return <div className="space-y-5"><h1 className="text-3xl font-black sm:text-5xl">{title}</h1><Notes t={notes} />
-    <section className={panel}>{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</section>{children}</div>;
+function Shell({ title, sub, notes, controls, error, children }: { title: string; sub: string; notes: string[]; controls: React.ReactNode; error: string; children?: React.ReactNode }) {
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-black sm:text-5xl">{title}<span className="block text-base font-normal text-muted">({sub})</span></h1>
+      <Tabs lesson={<Notes t={notes} />} sim={<><Block n="۱" title="ورودی را بدهید">{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</Block>{children}</>} />
+    </div>
+  );
 }
 
 function HashSim({ mode, m, ops, pr }: { mode: HashMode; m: number; ops: { name: string; k: number }[]; pr: { c1: number; c2: number } }) {
@@ -47,7 +54,7 @@ export function HashPage() {
   const ops = r.ok ? r.ops.map((o) => ({ name: o.name, k: Number(o.args[0]) })) : [];
   const error = !Number.isInteger(Number(c1)) || !Number.isInteger(Number(c2)) || Math.abs(Number(c1)) > 9 || Math.abs(Number(c2)) > 9 ? 'ثابت‌های c1 و c2 باید عدد صحیح (حداکثر یک رقم) باشند.' : !Number.isInteger(mm) || mm < 2 || mm > MAX_SLOTS ? `تعداد خانه‌ها باید بین ۲ و ${MAX_SLOTS} باشد.` : !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : '';
   return (
-    <Shell title="درهم‌سازی (Hashing)" error={error} notes={[
+    <Shell title="درهم‌سازی" sub="Hashing" error={error} notes={[
       'تابع درهم‌ساز (Hash Function) کلید را به آدرس تبدیل می‌کند: h: U → {0, …, m−1}. اگر دو کلید به یک خانه بروند، برخورد (Collision) رخ می‌دهد.',
       'در زنجیره‌سازی (Chaining) همه‌ی عنصرهای یک خانه در یک لیست پیوندی‌اند و درج در ابتدای لیست است؛ جستجو و حذف به طول لیست بستگی دارد.',
       'ضریب بار (Load Factor) α = n/m است و جستجوی ناموفق در حالت میانگین (1 + α) طول می‌کشد.',
@@ -65,47 +72,128 @@ export function HashPage() {
   );
 }
 
-function place(n: RB | undefined, d: number, c: { i: number }, out: { n: RB; x: number; y: number; p?: [number, number] }[], p?: [number, number]) {
+const count = (n?: RB): number => (n ? 1 + count(n.l) + count(n.r) : 0);
+const has = (n: RB | undefined, k: number): boolean => !!n && (n.k === k || has(k < n.k ? n.l : n.r, k));
+const place = (n: RB | undefined, d: number, c: { i: number }, o: { n: RB; x: number; y: number }[]) => {
   if (!n) return;
-  place(n.l, d + 1, c, out, undefined);
-  const me = { n, x: c.i++, y: d, p };
-  out.push(me);
-  place(n.r, d + 1, c, out, undefined);
-}
+  place(n.l, d + 1, c, o); o.push({ n, x: c.i++, y: d }); place(n.r, d + 1, c, o);
+};
 function Tree({ root, hl }: { root?: RB; hl: string[] }) {
   const pts: { n: RB; x: number; y: number }[] = [];
   place(root, 0, { i: 0 }, pts);
-  const at = new Map(pts.map((q) => [q.n, [30 + q.x * 38, 30 + q.y * 56] as const]));
+  const at = new Map(pts.map((q) => [q.n, [30 + q.x * 42, 30 + q.y * 58] as const]));
+  const desc = pts.map(({ n }) => `${n.k} ${n.red ? 'قرمز' : 'سیاه'}`).join('، ');
   return (
-    <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${Math.max(480, pts.length * 38 + 40)} ${(Math.max(0, ...pts.map((q) => q.y)) + 1) * 56 + 20}`} className="stage mx-auto w-full max-w-3xl rounded-2xl" role="img" aria-label="درخت قرمز-سیاه">
+    <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${Math.max(480, pts.length * 42 + 40)} ${(Math.max(0, ...pts.map((q) => q.y)) + 1) * 58 + 20}`} className="stage mx-auto w-full max-w-3xl rounded-2xl" role="img" aria-label={root ? `درخت قرمز-سیاه: ${desc}` : 'درخت خالی'}>
       {pts.flatMap(({ n }) => [n.l, n.r].filter(Boolean).map((c) => <line key={`${n.k}-${c!.k}`} x1={at.get(n)![0]} y1={at.get(n)![1]} x2={at.get(c!)![0]} y2={at.get(c!)![1]} stroke="#aab4e8" strokeWidth="2" />))}
-      {pts.map(({ n }) => { const [x, y] = at.get(n)!; return (
-        <g key={n.k}><circle cx={x} cy={y} r="16" fill={n.red ? '#ff6b81' : '#1b2250'} stroke={hl.includes(String(n.k)) ? '#ffc247' : '#fff'} strokeWidth={hl.includes(String(n.k)) ? 5 : 2} />
-          <text x={x} y={y + 4} textAnchor="middle" fill="#fff" fontSize="12" fontWeight="bold">{n.k}{n.red ? ' ق' : ' س'}</text></g>); })}
+      {pts.map(({ n }) => {
+        const [x, y] = at.get(n)!, now = hl.includes(String(n.k));
+        return (
+          <g key={n.k}>
+            {now && <circle cx={x} cy={y} r="24" fill="none" stroke="#ffc247" strokeWidth="4" />}
+            <circle cx={x} cy={y} r="18" fill={n.red ? '#e5484d' : '#050505'} stroke="#fff" strokeWidth={n.red ? 1.5 : 4} />
+            <text x={x} y={y + 5} textAnchor="middle" fill="#fff" fontSize={String(n.k).length > 2 ? 12 : 15} fontWeight="bold">{n.k}</text>
+          </g>
+        );
+      })}
+      {!root && <text x="240" y="60" textAnchor="middle" fill="#cbd5e1" fontSize="16">درخت خالی است</text>}
     </svg>
   );
 }
-function RbSim({ ops }: { ops: RBOp[] }) {
-  const steps = useMemo(() => rbRun(ops), [ops]);
+const Legend = () => (
+  <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+    <span><span className="inline-block size-3 rounded-full bg-[#e5484d] align-middle" /> گره‌ی قرمز (Red)</span>
+    <span><span className="inline-block size-3 rounded-full border-2 border-white bg-black align-middle" /> گره‌ی سیاه (Black، با حلقه‌ی ضخیم)</span>
+    <span>حلقه‌ی زرد: گره‌های درگیر در این مرحله</span>
+  </p>
+);
+function RbSim({ before, op }: { before: RBOp[]; op: RBOp }) {
+  const steps = useMemo(() => rbRun([...before, op], before.length), [before, op]);
   const player = usePlayer(steps.length);
   const s = steps[player.index]!;
-  return <section className={panel} aria-label="شبیه‌ساز"><Tree root={s.state.root} hl={s.highlight} /><p className="text-xs">ق = قرمز (Red) · س = سیاه (Black) · کادر زرد: گره‌های درگیر</p>
-    <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p><Player player={player} /><CodeBlock code={rbCode} activeLine={s.codeLine} /></section>;
-}
-export function RedBlackPage() {
-  const [text, setText] = useState('insert 10, insert 20, insert 30, insert 15, insert 25, insert 5, insert 1, delete 20');
-  const r = parseOps(text, { insert: 1, delete: 1 });
-  const ops = (r.ok ? r.ops.map((o) => ({ name: o.name as 'insert' | 'delete', k: Number(o.args[0]) })) : []);
-  const error = !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : ops.filter((o) => o.name === 'insert').length > MAX_RB ? `حداکثر ${MAX_RB} درج.` : '';
   return (
-    <Shell title="درخت قرمز-سیاه (Red-Black Tree)" error={error} notes={[
-      'درخت جستجوی دودویی متوازن (Balanced BST) با چرخش و تغییر رنگ، ارتفاع را O(log N) نگه می‌دارد.',
-      'قاعده‌ها: هر راس سیاه یا قرمز است؛ ریشه سیاه است؛ برگ‌های NIL سیاه‌اند؛ فرزندان راس قرمز سیاه‌اند؛ همه‌ی مسیرهای ساده از یک راس تا برگ‌های زیردرختش تعداد سیاه برابر دارند.',
-      'بلندترین مسیر ریشه تا برگ حداکثر دو برابر کوتاه‌ترین است. چرخش (Rotation) چپ یا راست O(1) است و ترتیب جستجو را به هم نمی‌زند.',
-      'درج: مثل درخت جستجوی دودویی درج و قرمز می‌کنیم؛ اگر پدر قرمز بود، با تغییر رنگ و چرخش (سه حالت و قرینه‌هایشان) اصلاح می‌کنیم.',
-      'حذف: مثل درخت جستجوی دودویی حذف می‌کنیم؛ اگر گره‌ی برداشته‌شده سیاه بود، ارتفاع سیاه به هم می‌خورد و با چهار حالت (وابسته به برادر x) اصلاح می‌شود.',
-    ]} controls={<label className="block">دستورها (با کاما): insert x، delete x<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>}>
-      {r.ok && !error && <RbSim key={text} ops={ops} />}
-    </Shell>
+    <div className="grid items-start gap-5 xl:grid-cols-2">
+      <section className={panel} aria-label="شبیه‌ساز">
+        <Tree root={s.state.root} hl={s.highlight} /><Legend />
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
+        <Player player={player} />
+      </section>
+      <section className={panel}><CodeBlock code={rbCode} activeLine={s.codeLine} /></section>
+    </div>
+  );
+}
+const valid = (v: unknown) => Array.isArray(v) && v.every((o) => o && (o.name === 'insert' || o.name === 'delete') && Number.isInteger(o.k));
+const presets = [['درخت مثال', '10 20 30 15 25 5 1'], ['درج مرتب (چرخش‌های پشت‌سرهم)', '1 2 3 4 5 6 7'], ['درج وارونه', '7 6 5 4 3 2 1']];
+export function RedBlackPage() {
+  const history = useHistory<RBOp[]>('ds-rb', [], valid);
+  const ops = history.value;
+  const root = useMemo(() => rbTree(ops), [ops]);
+  const [value, setValue] = useState('15');
+  const [seq, setSeq] = useState('');
+  const [error, setError] = useState('');
+  const [run, setRun] = useState<{ before: RBOp[]; op: RBOp; id: number } | null>(null);
+  const n = count(root);
+  const exec = (name: 'insert' | 'delete') => {
+    const t = value.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/−/g, '-');
+    if (!/^-?\d{1,3}$/.test(t)) return setError('یک عدد صحیح بین ‎−۹۹۹ و ۹۹۹ وارد کنید.');
+    const k = Number(t), here = has(root, k);
+    if (name === 'insert' && here) return setError(`${k.toLocaleString('fa-IR')} در درخت هست و مقدار تکراری ذخیره نمی‌شود.`);
+    if (name === 'insert' && n >= MAX_RB) return setError(`درخت حداکثر ${MAX_RB.toLocaleString('fa-IR')} گره دارد.`);
+    if (name === 'delete' && !here) return setError(`${k.toLocaleString('fa-IR')} در درخت نیست.`);
+    setError('');
+    const op = { name, k };
+    setRun({ before: ops, op, id: (run?.id ?? 0) + 1 });
+    history.push([...ops, op]);
+  };
+  const load = (text: string) => {
+    const r = parseInput(text);
+    if (!r.ok) return setError(r.error);
+    if (new Set(r.values).size !== r.values.length) return setError('مقدار تکراری ذخیره نمی‌شود؛ هر عدد را یک‌بار بنویسید.');
+    if (r.values.length > MAX_RB) return setError(`حداکثر ${MAX_RB.toLocaleString('fa-IR')} عدد وارد کنید.`);
+    setError(''); setRun(null);
+    history.push(r.values.map((k) => ({ name: 'insert' as const, k })));
+  };
+  const btn = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-black sm:text-5xl">درخت قرمز-سیاه<span className="block text-base font-normal text-muted">(Red-Black Tree)</span></h1>
+      <Tabs
+        lesson={<Notes t={[
+          'درخت جستجوی دودویی (Binary Search Tree) متوازن (Balanced) با چرخش و تغییر رنگ، ارتفاع را O(log N) نگه می‌دارد.',
+          'قاعده‌ها: هر راس سیاه یا قرمز است؛ ریشه سیاه است؛ برگ‌های NIL سیاه‌اند؛ فرزندان راس قرمز سیاه‌اند؛ همه‌ی مسیرهای ساده از یک راس تا برگ‌های زیردرختش تعداد سیاه برابر دارند.',
+          'بلندترین مسیر ریشه تا برگ حداکثر دو برابر کوتاه‌ترین است. چرخش (Rotation) چپ یا راست O(1) است و ترتیب جستجو را به هم نمی‌زند.',
+          'درج: مثل درخت جستجوی دودویی درج و قرمز می‌کنیم؛ اگر پدر قرمز بود، با تغییر رنگ و چرخش (سه حالت و قرینه‌هایشان) اصلاح می‌کنیم.',
+          'حذف: مثل درخت جستجوی دودویی حذف می‌کنیم؛ اگر گره‌ی برداشته‌شده سیاه بود، ارتفاع سیاه به هم می‌خورد و با چهار حالت (وابسته به برادر x) اصلاح می‌شود.',
+        ]} />}
+        sim={<>
+          <Block n="۱" title="یک عمل روی درخت انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود و مرحله‌به‌مرحله، با حالت‌ها و تغییر رنگ‌ها، نشان داده می‌شود.">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-sm">عدد <input aria-label="عدد" inputMode="numeric" autoComplete="off" dir="ltr" className={`${field} w-24 font-mono`} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && exec('insert')} /></label>
+              <span className="text-sm text-muted">{n.toLocaleString('fa-IR')} گره از {MAX_RB.toLocaleString('fa-IR')}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className={btn} onClick={() => exec('insert')}>درج</button>
+              <button className={btn} onClick={() => exec('delete')}>حذف</button>
+              <button className={`${field} hover:bg-soft disabled:opacity-50`} disabled={!history.canUndo} onClick={() => { history.undo(); setRun(null); setError(''); }}>↶ برگشت</button>
+              <button className={`${field} hover:bg-soft`} onClick={() => { history.reset(); setRun(null); setError(''); }}>درخت خالی</button>
+            </div>
+            {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
+            <details>
+              <summary className="cursor-pointer text-sm text-muted">ساخت درخت از چند عدد</summary>
+              <div className="mt-2 space-y-2">
+                <div className="flex flex-wrap gap-2">{presets.map(([l, v]) => <button key={l} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-soft" onClick={() => { setSeq(v); load(v); }}>{l}</button>)}</div>
+                <div className="flex gap-2">
+                  <input aria-label="عددها به ترتیب درج" placeholder="مثلاً 8 3 10 1 6" dir="ltr" autoComplete="off" className={`${field} min-w-0 flex-1 font-mono`} value={seq} onChange={(e) => setSeq(e.target.value)} />
+                  <button className={`${field} hover:bg-soft`} onClick={() => load(seq)}>ساخت</button>
+                </div>
+              </div>
+            </details>
+          </Block>
+          {run
+            ? <RbSim key={run.id} before={run.before} op={run.op} />
+            : <section className={panel} aria-label="درخت فعلی"><Tree root={root} hl={[]} /><Legend /><p className="rounded-2xl bg-soft p-3 text-center">{n ? 'یک عدد بنویسید و درج یا حذف را بزنید تا مرحله‌به‌مرحله ببینید.' : 'درخت خالی است؛ چند عدد درج کنید یا یکی از نمونه‌ها را بسازید.'}</p></section>}
+        </>}
+      />
+    </div>
   );
 }

@@ -107,13 +107,14 @@ type N = { k: number; red: boolean; l: N; r: N; p: N; nil?: true };
 type Side = 'l' | 'r';
 
 /** درج و حذف مطابق RB-INSERT / RB-DELETE درس؛ NIL یک گره‌ی نگهبان سیاه است. */
-export function rbRun(ops: RBOp[]): Step<RBState>[] {
+export function rbRun(ops: RBOp[], from = 0): Step<RBState>[] {
+  let rec = from === 0;
   const NIL = { k: 0, red: false, nil: true } as N;
   NIL.l = NIL.r = NIL.p = NIL;
   let root = NIL;
   const { steps, push } = recorder<RBState>();
   const out = (n: N): RB | undefined => (n.nil ? undefined : { k: n.k, red: n.red, l: out(n.l), r: out(n.r) });
-  const snap = (msg: string, ln: number, ...hl: N[]) => push({ root: out(root) }, ln, msg, hl.filter((n) => !n.nil).map((n) => String(n.k)));
+  const snap = (msg: string, ln: number, ...hl: N[]) => rec && push({ root: out(root) }, ln, msg, hl.filter((n) => !n.nil).map((n) => String(n.k)));
   const other = (s: Side): Side => (s === 'l' ? 'r' : 'l');
 
   // چرخش چپ (left=true) یا راست حول x
@@ -195,9 +196,10 @@ export function rbRun(ops: RBOp[]): Step<RBState>[] {
     if (!yRed) { fixup(x); snap('اصلاح پس از حذف تمام شد.', line('x.color = black', 'RB-DELETE-FIXUP(T, x)'), root); }
   };
 
-  for (const { name, k } of ops) (name === 'insert' ? insert : del)(k);
+  ops.forEach(({ name, k }, i) => { rec = i >= from; (name === 'insert' ? insert : del)(k); });
   if (!steps.length) push({}, 0, 'درخت خالی است.');
   return steps;
 }
 
+export const rbTree = (ops: RBOp[]) => rbRun(ops).at(-1)!.state.root;
 export const rbSteps = (keys: number[]) => rbRun(keys.map((k) => ({ name: 'insert' as const, k })));

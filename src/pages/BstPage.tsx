@@ -51,10 +51,10 @@ export default function BstPage() {
     if (!/^-?\d{1,3}$/.test(t)) return setError(`یک عدد صحیح بین −${faDigits(MAX_ABS)} و ${faDigits(MAX_ABS)} وارد کنید.`), undefined;
     return Number(t);
   };
-  const execute = (op: Op) => {
+  const execute = (op: Op, forced?: number) => {
     let v = 0;
     if (op === 'insert' || op === 'search' || op === 'delete') {
-      const n = number();
+      const n = forced ?? number();
       if (n === undefined) return;
       v = n;
     }
@@ -78,10 +78,10 @@ export default function BstPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-black sm:text-5xl">درخت جستجوی دودویی (Binary Search Tree)</h1>
+      <h1 className="text-3xl font-black sm:text-5xl">درخت جستجوی دودویی<span className="block text-base font-normal text-muted">(Binary Search Tree)</span></h1>
       <Tabs
         sim={<>
-          <Block n="۱" title="یک عمل روی درخت انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
+          <Block n="۱" title="یک عمل روی درخت انجام دهید" hint="درخت پایین از قبل ساخته شده است: هر گره از همه‌ی گره‌های سمت چپش بزرگ‌تر و از همه‌ی گره‌های سمت راستش کوچک‌تر است. یک عدد بنویسید و یکی از دکمه‌ها را بزنید؛ هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
             <div className="flex flex-wrap items-center gap-2">
               <label className="text-sm">عدد <input aria-label="عدد" inputMode="numeric" autoComplete="off" dir="ltr" className={`${field} w-24 font-mono`} value={value}
                 onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && execute('search')} /></label>
@@ -94,6 +94,12 @@ export default function BstPage() {
               <button className={main} onClick={() => execute('min')}>کمینه</button>
               <button className={main} onClick={() => execute('max')}>بیشینه</button>
               <button className={`${field} hover:bg-soft disabled:opacity-50`} disabled={!history.canUndo} onClick={() => { history.undo(); setRun(null); }}>↶ برگشت</button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted">نمونه‌ی سریع:</span>
+              {([['search', 22, 'جستجوی ۲۲'], ['insert', 26, 'درج ۲۶'], ['delete', 20, 'حذف ۲۰ (دو بچه)'], ['delete', 17, 'حذف ۱۷ (یک بچه)']] as [Op, number, string][]).map(([o, v, l]) => (
+                <button key={l} className="rounded-full border border-line px-3 py-1 hover:bg-soft" onClick={() => { setValue(String(v)); execute(o, v); }}>{l}</button>
+              ))}
             </div>
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
             <details>
@@ -112,7 +118,7 @@ export default function BstPage() {
           </Block>
           {run
             ? <Simulator key={run.id} tree={run.tree} op={run.op} value={run.value} />
-            : <section className={panel} aria-label="درخت فعلی"><BstView root={tree} /><p className="rounded-2xl bg-soft p-3 text-center">یکی از عمل‌های بالا را بزنید تا مرحله‌به‌مرحله ببینید.</p></section>}
+            : <section className={panel} aria-label="درخت فعلی"><BstView root={tree} /><p className="rounded-2xl bg-soft p-3 text-center">این درخت مثال است. یکی از دکمه‌ها یا «نمونه‌ی سریع» را بزنید تا جستجو یا تغییر را مرحله‌به‌مرحله ببینید.</p></section>}
         </>}
         lesson={<section className={panel}>
           <div className="space-y-2">{bstLesson.definition.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>
