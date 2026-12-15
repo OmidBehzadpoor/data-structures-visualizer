@@ -6,6 +6,7 @@ const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const HeapPage = lazy(() => import('./pages/HeapPage'));
+const InsertionAnalysisPage = lazy(() => import('./pages/InsertionAnalysisPage'));
 const BubbleSortPage = lazy(() => import('./pages/BubbleSortPage'));
 const StackPage = lazy(() => import('./pages/StackPage'));
 const QueuePage = lazy(() => import('./pages/QueuePage'));
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="/queue" element={<QueuePage />} />
           <Route path="/linked-list" element={<LinkedListPage />} />
           <Route path="/bracket-matching" element={<BracketPage />} />
+          <Route path="/insertion-analysis" element={<InsertionAnalysisPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes></Suspense>
       </main>

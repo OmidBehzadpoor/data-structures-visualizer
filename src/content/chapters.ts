@@ -10,7 +10,7 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'مقایسه‌ی مرتب‌سازی‌ها', path: '/compare-sorts' },
   ] },
   { title: 'تحلیل الگوریتم', chapters: [
-    { title: 'تحلیل مرتب‌سازی درجی' },
+    { title: 'تحلیل مرتب‌سازی درجی', path: '/insertion-analysis' },
     { title: 'رشد توابع' },
     { title: 'تحلیل الگوریتم‌های ترتیبی' },
     { title: 'بازگشت و قضیه‌ی اصلی' },
