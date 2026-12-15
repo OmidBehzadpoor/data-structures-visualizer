@@ -13,7 +13,7 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'تحلیل مرتب‌سازی درجی', path: '/insertion-analysis' },
     { title: 'رشد توابع', path: '/growth' },
     { title: 'تحلیل الگوریتم‌های ترتیبی', path: '/sequential-analysis' },
-    { title: 'بازگشت و قضیه‌ی اصلی' },
+    { title: 'بازگشت و قضیه‌ی اصلی', path: '/recursion' },
   ] },
   { title: 'داده‌ساختارها', chapters: [
     { title: 'آرایه و لیست پیوندی', path: '/linked-list' },

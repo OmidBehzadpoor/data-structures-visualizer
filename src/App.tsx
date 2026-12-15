@@ -9,6 +9,7 @@ const HeapPage = lazy(() => import('./pages/HeapPage'));
 const InsertionAnalysisPage = lazy(() => import('./pages/InsertionAnalysisPage'));
 const SequentialAnalysisPage = lazy(() => import('./pages/SequentialAnalysisPage'));
 const GrowthPage = lazy(() => import('./pages/GrowthPage'));
+const RecursionPage = lazy(() => import('./pages/RecursionPage'));
 const BubbleSortPage = lazy(() => import('./pages/BubbleSortPage'));
 const StackPage = lazy(() => import('./pages/StackPage'));
 const QueuePage = lazy(() => import('./pages/QueuePage'));
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="/insertion-analysis" element={<InsertionAnalysisPage />} />
           <Route path="/sequential-analysis" element={<SequentialAnalysisPage />} />
           <Route path="/growth" element={<GrowthPage />} />
+          <Route path="/recursion" element={<RecursionPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes></Suspense>
       </main>
