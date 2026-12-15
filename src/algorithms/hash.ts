@@ -1,6 +1,14 @@
 import { recorder } from './recorder';
 import type { Step } from './types';
 export type HashMode = 'chain' | 'linear' | 'quadratic' | 'double';
+export const hashChainCode = `CHAINED-HASH-INSERT(T, x)
+  insert x at the head of list T[h(key[x])]
+
+CHAINED-HASH-DELETE(T, x)
+  delete x from the list T[h(key[x])]
+
+CHAINED-HASH-SEARCH(T, k)
+  search for an element with key k in list T[h(k)]`;
 export type Probe = { c1: number; c2: number };
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 /** h(k,i) برای آدرس‌دهی باز؛ h2(k) = 1 + (k mod 11) مطابق مثال درس */
@@ -19,34 +27,35 @@ export function hashSteps(mode: HashMode, m: number, ops: HashOp[], pr: Probe = 
   push(st, 0, `جدول خالی با ${m} خانه؛ h(k) = k mod ${m}`);
   for (const { name, k } of ops) {
     const h = ((k % m) + m) % m;
-    push(st, 0, `${name} ${k}: h(${k}) = ${h}`, [String(h)]);
+    const L = mode === 'chain' ? ({ insert: 2, delete: 5, search: 8 } as Record<string, number>)[name] ?? 0 : 0;
+    push(st, L, `${name} ${k}: h(${k}) = ${h}`, [String(h)]);
     if (mode === 'chain') {
       const list = st.slots[h]!, at = list.indexOf(String(k));
-      if (name === 'insert') { list.unshift(String(k)); push(st, 0, `${k} به ابتدای لیست خانه‌ی ${h} اضافه شد.`, [String(h)]); }
-      else if (name === 'search') push(st, 0, at < 0 ? `${k} در لیست خانه‌ی ${h} نیست.` : `${k} در لیست خانه‌ی ${h} پیدا شد.`, [String(h)]);
-      else { if (at >= 0) list.splice(at, 1); push(st, 0, at < 0 ? `${k} در لیست خانه‌ی ${h} نیست.` : `${k} از لیست خانه‌ی ${h} حذف شد.`, [String(h)]); }
+      if (name === 'insert') { list.unshift(String(k)); push(st, L, `${k} به ابتدای لیست خانه‌ی ${h} اضافه شد.`, [String(h)]); }
+      else if (name === 'search') push(st, L, at < 0 ? `${k} در لیست خانه‌ی ${h} نیست.` : `${k} در لیست خانه‌ی ${h} پیدا شد.`, [String(h)]);
+      else { if (at >= 0) list.splice(at, 1); push(st, L, at < 0 ? `${k} در لیست خانه‌ی ${h} نیست.` : `${k} از لیست خانه‌ی ${h} حذف شد.`, [String(h)]); }
       continue;
     }
     let free = -1, done = false;
     for (let i = 0; i < m && !done; i++) {
       const j = probe(mode, m, k, i, pr), c = st.slots[j]![0];
       if (c === String(k)) {
-        if (name === 'search') push(st, 0, `${k} در خانه‌ی ${j} پیدا شد.`, [String(j)]);
-        if (name === 'delete') { st.slots[j] = ['D']; push(st, 0, `${k} حذف شد و «deleted» جایش ماند.`, [String(j)]); }
-        if (name === 'insert') push(st, 0, `${k} از قبل در خانه‌ی ${j} است.`, [String(j)]);
+        if (name === 'search') push(st, L, `${k} در خانه‌ی ${j} پیدا شد.`, [String(j)]);
+        if (name === 'delete') { st.slots[j] = ['D']; push(st, L, `${k} حذف شد و «deleted» جایش ماند.`, [String(j)]); }
+        if (name === 'insert') push(st, L, `${k} از قبل در خانه‌ی ${j} است.`, [String(j)]);
         done = true;
       } else if (c === undefined || c === 'D') {
         if (c === 'D' && free < 0) free = j;
         if (c === undefined) {
-          if (name === 'insert') { const t = free >= 0 ? free : j; st.slots[t] = [String(k)]; push(st, 0, `خانه‌ی ${t} خالی است؛ ${k} درج شد.`, [String(t)]); }
-          else push(st, 0, `به خانه‌ی خالی ${j} رسیدیم؛ ${k} در جدول نیست.`, [String(j)]);
+          if (name === 'insert') { const t = free >= 0 ? free : j; st.slots[t] = [String(k)]; push(st, L, `خانه‌ی ${t} خالی است؛ ${k} درج شد.`, [String(t)]); }
+          else push(st, L, `به خانه‌ی خالی ${j} رسیدیم؛ ${k} در جدول نیست.`, [String(j)]);
           done = true;
-        } else push(st, 0, `خانه‌ی ${j} «deleted» است؛ کاوش ادامه می‌یابد.`, [String(j)]);
-      } else push(st, 0, `خانه‌ی ${j} پر است (${c})؛ کاوش بعدی (i = ${i + 1}).`, [String(j)]);
+        } else push(st, L, `خانه‌ی ${j} «deleted» است؛ کاوش ادامه می‌یابد.`, [String(j)]);
+      } else push(st, L, `خانه‌ی ${j} پر است (${c})؛ کاوش بعدی (i = ${i + 1}).`, [String(j)]);
     }
     if (!done) {
-      if (name === 'insert' && free >= 0) { st.slots[free] = [String(k)]; push(st, 0, `${k} در خانه‌ی ${free} درج شد.`, [String(free)]); }
-      else push(st, 0, name === 'insert' ? 'جدول پر است.' : `${k} در جدول نیست.`);
+      if (name === 'insert' && free >= 0) { st.slots[free] = [String(k)]; push(st, L, `${k} در خانه‌ی ${free} درج شد.`, [String(free)]); }
+      else push(st, L, name === 'insert' ? 'جدول پر است.' : `${k} در جدول نیست.`);
     }
   }
   return steps;

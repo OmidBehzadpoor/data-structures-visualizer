@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
+import CodeBlock from '../components/CodeBlock';
+import { hashChainCode, hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
 import { parseInput } from '../algorithms/parseInput';
 import { parseOps } from '../algorithms/parseOps';
-import { rbRun, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
+import { rbCode, rbRun, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 
@@ -30,6 +31,7 @@ function HashSim({ mode, m, ops, pr }: { mode: HashMode; m: number; ops: { name:
       </div>
       <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
       <Player player={player} />
+      {mode === 'chain' && <CodeBlock code={hashChainCode} activeLine={s.codeLine} />}
     </section>
   );
 }
@@ -88,7 +90,7 @@ function RbSim({ ops }: { ops: RBOp[] }) {
   const player = usePlayer(steps.length);
   const s = steps[player.index]!;
   return <section className={panel} aria-label="شبیه‌ساز"><Tree root={s.state.root} hl={s.highlight} /><p className="text-xs">ق = قرمز (Red) · س = سیاه (Black) · کادر زرد: گره‌های درگیر</p>
-    <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p><Player player={player} /></section>;
+    <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p><Player player={player} /><CodeBlock code={rbCode} activeLine={s.codeLine} /></section>;
 }
 export function RedBlackPage() {
   const [text, setText] = useState('insert 10, insert 20, insert 30, insert 15, insert 25, insert 5, insert 1, delete 20');

@@ -60,3 +60,11 @@ describe('حذف قرمز-سیاه', () => {
     expect(rbRun([{ name: 'insert', k: 1 }, { name: 'delete', k: 1 }]).at(-1)!.state.root).toBeUndefined();
   });
 });
+
+describe('خط کد', () => {
+  it('هر مرحله‌ی درج و حذف خط معتبر دارد', () => {
+    const ops: RBOp[] = [10, 20, 30, 15, 25, 5, 1].map((k) => ({ name: 'insert', k }));
+    const steps = rbRun([...ops, { name: 'delete', k: 20 }, { name: 'delete', k: 10 }]);
+    for (const s of steps) expect(s.codeLine).toBeGreaterThan(0);
+  });
+});
