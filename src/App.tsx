@@ -15,6 +15,8 @@ const StackPage = lazy(() => import('./pages/StackPage'));
 const QueuePage = lazy(() => import('./pages/QueuePage'));
 const LinkedListPage = lazy(() => import('./pages/LinkedListPage'));
 const BracketPage = lazy(() => import('./pages/BracketPage'));
+const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.HashPage })));
+const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
 const BstPage = lazy(() => import('./pages/BstPage'));
 import HomePage from './pages/HomePage';
 
@@ -82,6 +84,8 @@ export default function App() {
           <Route path="/sequential-analysis" element={<SequentialAnalysisPage />} />
           <Route path="/growth" element={<GrowthPage />} />
           <Route path="/recursion" element={<RecursionPage />} />
+          <Route path="/hash" element={<HashPage />} />
+          <Route path="/red-black" element={<RedBlackPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes></Suspense>
       </main>

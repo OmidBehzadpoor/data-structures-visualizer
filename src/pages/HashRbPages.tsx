@@ -1,0 +1,101 @@
+import { useMemo, useState } from 'react';
+import { hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
+import { parseInput } from '../algorithms/parseInput';
+import { parseOps } from '../algorithms/parseOps';
+import { rbSteps, MAX_RB, type RB } from '../algorithms/redBlack';
+import Player from '../player/Player';
+import { usePlayer } from '../player/usePlayer';
+
+const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
+const field = 'rounded-xl border border-line bg-bg px-3 py-2';
+const Notes = ({ t }: { t: string[] }) => <section className={panel}>{t.map((x) => <p key={x} className="border-s-4 border-brand ps-3 leading-8">{x}</p>)}</section>;
+function Shell({ title, notes, controls, error, children }: { title: string; notes: string[]; controls: React.ReactNode; error: string; children?: React.ReactNode }) {
+  return <div className="space-y-5"><h1 className="text-3xl font-black sm:text-5xl">{title}</h1><Notes t={notes} />
+    <section className={panel}>{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</section>{children}</div>;
+}
+
+function HashSim({ mode, m, ops }: { mode: HashMode; m: number; ops: { name: string; k: number }[] }) {
+  const steps = useMemo(() => hashSteps(mode, m, ops), [mode, m, ops]);
+  const player = usePlayer(steps.length);
+  const s = steps[player.index]!;
+  return (
+    <section className={panel} aria-label="شبیه‌ساز">
+      <div dir="ltr" className="space-y-1 font-mono">
+        {s.state.slots.map((c, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <b className={`w-8 rounded-lg px-1 text-center ${s.highlight.includes(String(i)) ? 'bg-swap text-slate-900' : 'bg-soft'}`}>{i}{s.highlight.includes(String(i)) ? '؟' : ''}</b>
+            {c.length ? c.map((v, j) => <span key={j} className="rounded-lg border border-line px-2">{v === 'D' ? 'deleted' : v}</span>) : <span className="text-muted">NIL</span>}
+          </div>
+        ))}
+      </div>
+      <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
+      <Player player={player} />
+    </section>
+  );
+}
+
+export function HashPage() {
+  const [mode, setMode] = useState<HashMode>('chain');
+  const [m, setM] = useState('7');
+  const [text, setText] = useState('insert 10, insert 17, insert 3, search 17, delete 10, search 3');
+  const mm = Number(m);
+  const r = parseOps(text, { insert: 1, search: 1, delete: 1 });
+  const ops = r.ok ? r.ops.map((o) => ({ name: o.name, k: Number(o.args[0]) })) : [];
+  const error = !Number.isInteger(mm) || mm < 2 || mm > MAX_SLOTS ? `تعداد خانه‌ها باید بین ۲ و ${MAX_SLOTS} باشد.` : !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : '';
+  return (
+    <Shell title="درهم‌سازی (Hashing)" error={error} notes={[
+      'تابع درهم‌ساز (Hash Function) کلید را به آدرس تبدیل می‌کند: h: U → {0, …, m−1}. اگر دو کلید به یک خانه بروند، برخورد (Collision) رخ می‌دهد.',
+      'در زنجیره‌سازی (Chaining) همه‌ی عنصرهای یک خانه در یک لیست پیوندی‌اند و درج در ابتدای لیست است؛ جستجو و حذف به طول لیست بستگی دارد.',
+      'ضریب بار (Load Factor) α = n/m است و جستجوی ناموفق در حالت میانگین (1 + α) طول می‌کشد.',
+      'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود.',
+    ]} controls={<div className="flex flex-wrap gap-3">
+      <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as HashMode)}><option value="chain">زنجیره‌سازی (Chaining)</option><option value="linear">کاوش خطی (Linear Probing)</option></select></label>
+      <label>تعداد خانه‌ها (m) <input dir="ltr" className={`${field} w-20`} value={m} onChange={(e) => setM(e.target.value)} /></label>
+      <label className="block w-full">دستورها (با کاما)<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label></div>}>
+      {!error && <HashSim key={`${mode}|${m}|${text}`} mode={mode} m={mm} ops={ops} />}
+    </Shell>
+  );
+}
+
+function place(n: RB | undefined, d: number, c: { i: number }, out: { n: RB; x: number; y: number; p?: [number, number] }[], p?: [number, number]) {
+  if (!n) return;
+  place(n.l, d + 1, c, out, undefined);
+  const me = { n, x: c.i++, y: d, p };
+  out.push(me);
+  place(n.r, d + 1, c, out, undefined);
+}
+function Tree({ root, hl }: { root?: RB; hl: string[] }) {
+  const pts: { n: RB; x: number; y: number }[] = [];
+  place(root, 0, { i: 0 }, pts);
+  const at = new Map(pts.map((q) => [q.n, [30 + q.x * 38, 30 + q.y * 56] as const]));
+  return (
+    <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${Math.max(480, pts.length * 38 + 40)} ${(Math.max(0, ...pts.map((q) => q.y)) + 1) * 56 + 20}`} className="stage mx-auto w-full max-w-3xl rounded-2xl" role="img" aria-label="درخت قرمز-سیاه">
+      {pts.flatMap(({ n }) => [n.l, n.r].filter(Boolean).map((c) => <line key={`${n.k}-${c!.k}`} x1={at.get(n)![0]} y1={at.get(n)![1]} x2={at.get(c!)![0]} y2={at.get(c!)![1]} stroke="#aab4e8" strokeWidth="2" />))}
+      {pts.map(({ n }) => { const [x, y] = at.get(n)!; return (
+        <g key={n.k}><circle cx={x} cy={y} r="16" fill={n.red ? '#ff6b81' : '#1b2250'} stroke={hl.includes(String(n.k)) ? '#ffc247' : '#fff'} strokeWidth={hl.includes(String(n.k)) ? 5 : 2} />
+          <text x={x} y={y + 4} textAnchor="middle" fill="#fff" fontSize="12" fontWeight="bold">{n.k}{n.red ? ' ق' : ' س'}</text></g>); })}
+    </svg>
+  );
+}
+function RbSim({ keys }: { keys: number[] }) {
+  const steps = useMemo(() => rbSteps(keys), [keys]);
+  const player = usePlayer(steps.length);
+  const s = steps[player.index]!;
+  return <section className={panel} aria-label="شبیه‌ساز"><Tree root={s.state.root} hl={s.highlight} /><p className="text-xs">ق = قرمز (Red) · س = سیاه (Black) · کادر زرد: گره‌های درگیر</p>
+    <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p><Player player={player} /></section>;
+}
+export function RedBlackPage() {
+  const [text, setText] = useState('10 20 30 15 25 5 1');
+  const r = parseInput(text);
+  const error = !r.ok ? r.error : new Set(r.values).size !== r.values.length ? 'مقدار تکراری ذخیره نمی‌شود.' : r.values.length > MAX_RB ? `حداکثر ${MAX_RB} عدد.` : '';
+  return (
+    <Shell title="درخت قرمز-سیاه (Red-Black Tree)" error={error} notes={[
+      'درخت جستجوی دودویی متوازن (Balanced BST) با چرخش و تغییر رنگ، ارتفاع را O(log N) نگه می‌دارد.',
+      'قاعده‌ها: هر راس سیاه یا قرمز است؛ ریشه سیاه است؛ برگ‌های NIL سیاه‌اند؛ فرزندان راس قرمز سیاه‌اند؛ همه‌ی مسیرهای ساده از یک راس تا برگ‌های زیردرختش تعداد سیاه برابر دارند.',
+      'بلندترین مسیر ریشه تا برگ حداکثر دو برابر کوتاه‌ترین است. چرخش (Rotation) چپ یا راست O(1) است و ترتیب جستجو را به هم نمی‌زند.',
+      'درج: مثل درخت جستجوی دودویی درج و قرمز می‌کنیم؛ اگر پدر قرمز بود، با تغییر رنگ و چرخش اصلاح می‌کنیم.',
+    ]} controls={<label className="block">عددها به ترتیب درج<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>}>
+      {r.ok && !error && <RbSim key={text} keys={r.values} />}
+    </Shell>
+  );
+}

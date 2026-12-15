@@ -20,13 +20,13 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'پشته', path: '/stack' },
     { title: 'صف', path: '/queue' },
     { title: 'تطبیق پرانتزها', path: '/bracket-matching' },
-    { title: 'درهم‌سازی' },
+    { title: 'درهم‌سازی', path: '/hash' },
   ] },
   { title: 'درخت و گراف', chapters: [
     { title: 'درخت', path: '/tree' },
     { title: 'درخت جستجوی دودویی', path: '/bst' },
     { title: 'هرم و صف اولویت', path: '/heap' },
     { title: 'گراف', path: '/graph' },
-    { title: 'درخت قرمز-سیاه' },
+    { title: 'درخت قرمز-سیاه', path: '/red-black' },
   ] },
 ];
