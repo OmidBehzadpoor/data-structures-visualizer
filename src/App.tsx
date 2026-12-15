@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Icon from './components/Icons';
+import SiteSearch from './components/SiteSearch';
 import { chapterGroups } from './content/chapters';
 const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
@@ -44,6 +45,7 @@ export default function App() {
 
       <aside className={`${open ? 'fixed inset-x-0 bottom-0 top-[57px] z-20 block' : 'hidden'} overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
+        <SiteSearch onDone={() => setOpen(false)} />
         <NavLink to="/" end className={({ isActive }) => `mb-3 block rounded-xl px-3 py-2 font-bold ${isActive ? 'bg-brand text-bg' : 'bg-soft'}`}>⌂ صفحه‌ی اصلی</NavLink>
         <button role="switch" aria-checked={theme === 'dark'} aria-label="حالت تیره" dir="ltr" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           className={`relative mb-4 block h-9 w-20 rounded-full border border-line shadow-inner transition-colors ${theme === 'dark' ? 'bg-deep' : 'bg-sky-300'}`}>
