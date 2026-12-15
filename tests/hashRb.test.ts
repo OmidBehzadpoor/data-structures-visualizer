@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hashSteps, probe } from '../src/algorithms/hash';
-import { rbSteps, type RB } from '../src/algorithms/redBlack';
+import { rbRun, rbSteps, type RB, type RBOp } from '../src/algorithms/redBlack';
 const bh = (n?: RB): number => (n ? (bh(n.l) === bh(n.r) ? bh(n.l) : NaN) + (n.red ? 0 : 1) : 0);
 const ok = (n?: RB): boolean => !n || (!(n.red && (n.l?.red || n.r?.red)) && ok(n.l) && ok(n.r));
 const inorder = (n?: RB): number[] => (n ? [...inorder(n.l), n.k, ...inorder(n.r)] : []);
@@ -39,4 +39,24 @@ describe('قرمز-سیاه', () => {
       expect(Number.isNaN(bh(root))).toBe(false);
       expect(inorder(root)).toEqual([...keys].sort((a, b) => a - b));
     });
+});
+
+describe('حذف قرمز-سیاه', () => {
+  it('۲۰۰ دنباله‌ی تصادفی: قاعده‌ها پس از هر دستور برقرار است', () => {
+    let seed = 7; const rnd = (n: number) => ((seed = (seed * 1103515245 + 12345) % 2147483648) % n);
+    for (let t = 0; t < 200; t++) {
+      const ops: RBOp[] = Array.from({ length: 30 }, () => ({ name: rnd(3) ? 'insert' : 'delete', k: rnd(20) }));
+      const set = new Set<number>(); const steps = rbRun(ops);
+      for (const o of ops) o.name === 'insert' ? set.add(o.k) : set.delete(o.k);
+      const root = steps.at(-1)!.state.root;
+      expect(root?.red ?? false).toBe(false);
+      expect(ok(root)).toBe(true);
+      expect(Number.isNaN(bh(root))).toBe(false);
+      expect(inorder(root)).toEqual([...set].sort((a, b) => a - b));
+    }
+  });
+  it('حذف کلید ناموجود، ریشه و تنها گره', () => {
+    expect(rbRun([{ name: 'delete', k: 1 }]).at(-1)!.message).toContain('نیست');
+    expect(rbRun([{ name: 'insert', k: 1 }, { name: 'delete', k: 1 }]).at(-1)!.state.root).toBeUndefined();
+  });
 });

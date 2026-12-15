@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
 import { parseInput } from '../algorithms/parseInput';
 import { parseOps } from '../algorithms/parseOps';
-import { rbSteps, MAX_RB, type RB } from '../algorithms/redBlack';
+import { rbRun, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 
@@ -83,25 +83,27 @@ function Tree({ root, hl }: { root?: RB; hl: string[] }) {
     </svg>
   );
 }
-function RbSim({ keys }: { keys: number[] }) {
-  const steps = useMemo(() => rbSteps(keys), [keys]);
+function RbSim({ ops }: { ops: RBOp[] }) {
+  const steps = useMemo(() => rbRun(ops), [ops]);
   const player = usePlayer(steps.length);
   const s = steps[player.index]!;
   return <section className={panel} aria-label="شبیه‌ساز"><Tree root={s.state.root} hl={s.highlight} /><p className="text-xs">ق = قرمز (Red) · س = سیاه (Black) · کادر زرد: گره‌های درگیر</p>
     <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p><Player player={player} /></section>;
 }
 export function RedBlackPage() {
-  const [text, setText] = useState('10 20 30 15 25 5 1');
-  const r = parseInput(text);
-  const error = !r.ok ? r.error : new Set(r.values).size !== r.values.length ? 'مقدار تکراری ذخیره نمی‌شود.' : r.values.length > MAX_RB ? `حداکثر ${MAX_RB} عدد.` : '';
+  const [text, setText] = useState('insert 10, insert 20, insert 30, insert 15, insert 25, insert 5, insert 1, delete 20');
+  const r = parseOps(text, { insert: 1, delete: 1 });
+  const ops = (r.ok ? r.ops.map((o) => ({ name: o.name as 'insert' | 'delete', k: Number(o.args[0]) })) : []);
+  const error = !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : ops.filter((o) => o.name === 'insert').length > MAX_RB ? `حداکثر ${MAX_RB} درج.` : '';
   return (
     <Shell title="درخت قرمز-سیاه (Red-Black Tree)" error={error} notes={[
       'درخت جستجوی دودویی متوازن (Balanced BST) با چرخش و تغییر رنگ، ارتفاع را O(log N) نگه می‌دارد.',
       'قاعده‌ها: هر راس سیاه یا قرمز است؛ ریشه سیاه است؛ برگ‌های NIL سیاه‌اند؛ فرزندان راس قرمز سیاه‌اند؛ همه‌ی مسیرهای ساده از یک راس تا برگ‌های زیردرختش تعداد سیاه برابر دارند.',
       'بلندترین مسیر ریشه تا برگ حداکثر دو برابر کوتاه‌ترین است. چرخش (Rotation) چپ یا راست O(1) است و ترتیب جستجو را به هم نمی‌زند.',
-      'درج: مثل درخت جستجوی دودویی درج و قرمز می‌کنیم؛ اگر پدر قرمز بود، با تغییر رنگ و چرخش اصلاح می‌کنیم.',
-    ]} controls={<label className="block">عددها به ترتیب درج<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>}>
-      {r.ok && !error && <RbSim key={text} keys={r.values} />}
+      'درج: مثل درخت جستجوی دودویی درج و قرمز می‌کنیم؛ اگر پدر قرمز بود، با تغییر رنگ و چرخش (سه حالت و قرینه‌هایشان) اصلاح می‌کنیم.',
+      'حذف: مثل درخت جستجوی دودویی حذف می‌کنیم؛ اگر گره‌ی برداشته‌شده سیاه بود، ارتفاع سیاه به هم می‌خورد و با چهار حالت (وابسته به برادر x) اصلاح می‌شود.',
+    ]} controls={<label className="block">دستورها (با کاما): insert x، delete x<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label>}>
+      {r.ok && !error && <RbSim key={text} ops={ops} />}
     </Shell>
   );
 }
