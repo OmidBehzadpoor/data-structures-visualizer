@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CHECK_UP_TO, checkBound, fns, pairs, type FnKey, type Mode } from '../algorithms/growth';
+import { useMemo, useState } from 'react';
+import { CHECK_UP_TO, checkBound, fns, log10Fns, MAX_N, pairs, sampleNs, type FnKey, type Mode } from '../algorithms/growth';
 import Block from '../components/Block';
 import Formula from '../components/Formula';
 import Tabs from '../components/Tabs';
@@ -10,26 +10,63 @@ const modeName: Record<Mode, string> = { O: 'O (کران بالا)', Omega: 'Ω 
 const keys = Object.keys(fns) as FnKey[];
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
 
-function Chart({ chosen, max, log }: { chosen: FnKey[]; max: number; log: boolean }) {
-  const ns = Array.from({ length: max }, (_, i) => i + 1);
-  const all = chosen.flatMap((k) => ns.map((n) => fns[k].f(n)));
-  const top = log ? Math.log10(Math.max(...all, 10)) : max * max;
-  const y = (v: number) => 230 - Math.min(1, (log ? Math.log10(Math.max(v, 1)) : v) / top) * 210;
+const W = 700, H = 340, L = 66, R = 18, T = 16, B = 46;
+const sci = (lg: number) => {
+  if (lg < 6) return Math.round(10 ** lg).toLocaleString('en');
+  if (lg >= 1e5) return `10^${Math.round(lg).toLocaleString('en')}`;
+  let e = Math.floor(lg), m = +(10 ** (lg - e)).toFixed(1);
+  if (m >= 10) { m = 1; e += 1; }
+  return `${m.toFixed(1)}×10^${e}`;
+};
+const short = (v: number) => (v >= 1e9 ? `${+(v / 1e9).toPrecision(2)}G` : v >= 1e6 ? `${+(v / 1e6).toPrecision(2)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(2)}K` : String(+v.toPrecision(2)));
+const explosive = (k: FnKey) => k === 'exp' || k === 'fact';
+
+function Chart({ chosen, N, log, logX }: { chosen: FnKey[]; N: number; log: boolean; logX: boolean }) {
+  const ns = useMemo(() => sampleNs(N, logX), [N, logX]);
+  const lgs = chosen.map((k) => log10Fns[k](N));
+  const calm = chosen.filter((k) => !explosive(k));
+  // بالای محور عمودی: در حالت لگاریتمی بزرگ‌ترین مقدار؛ در حالت خطی بزرگ‌ترین تابع غیرانفجاری (۲ⁿ و n! از بالا بریده می‌شوند)
+  const topLg = log ? Math.max(1, ...lgs) : Math.max(...(calm.length ? calm : chosen).map((k) => log10Fns[k](calm.length ? N : Math.min(N, 15))));
+  const top = log ? Math.ceil(topLg) : 10 ** topLg;
+  const X = (n: number) => L + (logX ? Math.log(n) / Math.log(N) : (n - 1) / Math.max(N - 1, 1)) * (W - L - R);
+  const Y = (lg: number) => {
+    const v = log ? Math.min(Math.max(lg, 0), top) : Math.min(10 ** lg, top);
+    return T + (1 - v / top) * (H - T - B);
+  };
+  const yTicks = log ? Array.from({ length: Math.floor(top / Math.max(1, Math.ceil(top / 6))) + 1 }, (_, i) => i * Math.max(1, Math.ceil(top / 6))) : [0, 0.25, 0.5, 0.75, 1].map((t) => t * top);
+  const xTicks = logX ? [...new Set([1, ...[10, 100, 1e3, 1e4, 1e5, 1e6].filter((v) => v < N), N])] : [1, ...[1, 2, 3, 4].map((i) => Math.round((N * i) / 4))].filter((v, i, a) => a.indexOf(v) === i);
   return (
-    <svg style={{ direction: 'ltr' }} viewBox="0 0 620 260" className="stage w-full rounded-2xl" role="img" aria-label="نمودار رشد توابع">
-      {chosen.map((k) => (
-        <polyline key={k} fill="none" stroke={fns[k].color} strokeWidth="3" points={ns.map((n) => `${30 + ((n - 1) / Math.max(max - 1, 1)) * 570},${y(fns[k].f(n))}`).join(' ')} />
+    <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${W} ${H}`} className="stage w-full rounded-2xl" role="img" aria-label={`نمودار رشد ${chosen.map((k) => fns[k].label).join('، ')} برای n از ۱ تا ${N}`}>
+      {yTicks.map((t) => (
+        <g key={t}>
+          <line x1={L} x2={W - R} y1={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity)} y2={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity)} stroke="#aab4e8" strokeOpacity="0.25" />
+          <text x={L - 8} y={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity) + 4} fill="#cbd5f5" fontSize="12" textAnchor="end">{log ? (t === 0 ? '1' : `10^${t}`) : short(t)}</text>
+        </g>
       ))}
-      <text x="30" y="252" fill="#cbd5f5" fontSize="12">n=1</text>
-      <text x="600" y="252" fill="#cbd5f5" fontSize="12" textAnchor="end">n={max}</text>
+      {xTicks.map((t) => (
+        <g key={t}>
+          <line x1={X(t)} x2={X(t)} y1={T} y2={H - B} stroke="#aab4e8" strokeOpacity="0.12" />
+          <text x={X(t)} y={H - B + 18} fill="#cbd5f5" fontSize="12" textAnchor="middle">{t.toLocaleString('en')}</text>
+        </g>
+      ))}
+      <text x={W / 2} y={H - 6} fill="#cbd5f5" fontSize="12" textAnchor="middle">n{logX ? ' (مقیاس لگاریتمی)' : ''}</text>
+      <text x="14" y={H / 2} fill="#cbd5f5" fontSize="12" textAnchor="middle" transform={`rotate(-90 14 ${H / 2})`}>{log ? 'f(n) (لگاریتمی)' : 'f(n)'}</text>
+      {chosen.map((k) => (
+        <polyline key={k} fill="none" stroke={fns[k].color} strokeWidth="3" strokeLinejoin="round" points={ns.filter((n) => (log ? log10Fns[k](n) <= top : 10 ** log10Fns[k](n) <= top * 1.0001)).map((n) => `${X(n).toFixed(1)},${Y(log10Fns[k](n)).toFixed(1)}`).join(' ')} />
+      ))}
     </svg>
   );
 }
 
+const PRESETS = [10, 30, 100, 1000, 10000, 100000];
+
 export default function GrowthPage() {
   const [chosen, setChosen] = useState<FnKey[]>(['one', 'log', 'n', 'nlog', 'n2']);
-  const [max, setMax] = useState(30);
+  const [nText, setNText] = useState('30');
   const [log, setLog] = useState(false);
+  const [logX, setLogX] = useState(false);
+  const N = Number(nText.trim());
+  const nOk = /^\d+$/.test(nText.trim()) && N >= 5 && N <= MAX_N;
   const [pi, setPi] = useState(0);
   const base = pairs[pi]!;
   const [mode, setMode] = useState<Mode>(base.mode);
@@ -48,7 +85,7 @@ export default function GrowthPage() {
       </header>
       <Tabs
         sim={<>
-          <Block n="۱" title="رشد توابع را مقایسه کنید" hint="تابع‌ها را روشن و خاموش کنید. در حالت خطی، نمودار از n² بالاتر بریده می‌شود؛ حالت لگاریتمی همه را نشان می‌دهد.">
+          <Block n="۱" title="رشد توابع را مقایسه کنید" hint="تابع‌ها را روشن و خاموش کنید و n را تا یک میلیون ببرید. در محور خطی، ۲ⁿ و n! از بالا بریده می‌شوند؛ محور لگاریتمی همه را کامل نشان می‌دهد و چندجمله‌ای‌ها را در محور n لگاریتمی خط راست می‌بینید.">
             <div className="flex flex-wrap gap-2">
               {keys.map((k) => (
                 <button key={k} aria-pressed={chosen.includes(k)} onClick={() => setChosen(chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k])}
@@ -56,10 +93,21 @@ export default function GrowthPage() {
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <label className="flex items-center gap-2">n تا <input type="range" min={5} max={50} value={max} onChange={(e) => setMax(Number(e.target.value))} /> <b>{max.toLocaleString('fa-IR')}</b></label>
-              <label><input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} /> مقیاس لگاریتمی</label>
+              <label>n تا <input aria-label="بیشینه‌ی n" inputMode="numeric" dir="ltr" className="w-28 rounded-xl border border-line bg-bg px-3 py-2 font-mono" value={nText} onChange={(e) => setNText(e.target.value)} /></label>
+              {PRESETS.map((v) => <button key={v} aria-pressed={N === v} className={`rounded-full border border-line px-3 py-1 text-sm ${N === v ? 'bg-brand font-bold text-bg' : ''}`} onClick={() => setNText(String(v))}>{v.toLocaleString('fa-IR')}</button>)}
+              <label><input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} /> محور عمودی لگاریتمی</label>
+              <label><input type="checkbox" checked={logX} onChange={(e) => setLogX(e.target.checked)} /> محور n لگاریتمی</label>
             </div>
-            {chosen.length ? <Chart chosen={chosen} max={max} log={log} /> : <p className="text-muted">حداقل یک تابع را روشن کنید.</p>}
+            {!nOk && <p role="alert" className="font-bold text-swap">⚠ n باید عددی صحیح بین ۵ و {MAX_N.toLocaleString('fa-IR')} باشد.</p>}
+            {nOk && chosen.length > 0 && <>
+              <Chart chosen={chosen} N={N} log={log} logX={logX} />
+              <div className="overflow-x-auto"><table dir="ltr" className="w-full border-collapse text-center font-mono text-sm">
+                <caption className="pb-1 text-right text-muted">مقدار توابع در n = {N.toLocaleString('en')}</caption>
+                <tbody><tr>{chosen.map((k) => <th key={k} scope="col" className="border border-line bg-soft p-1" style={{ color: fns[k].color }}>{fns[k].label}</th>)}</tr>
+                  <tr>{chosen.map((k) => <td key={k} className="border border-line p-1">{sci(log10Fns[k](N))}</td>)}</tr></tbody>
+              </table></div>
+            </>}
+            {!chosen.length && <p className="text-muted">حداقل یک تابع را روشن کنید.</p>}
           </Block>
           <Block n="۲" title="آیا f(n) از مرتبه‌ی g(n) است؟" hint={`یک مثال انتخاب کنید و c و n₀ را عوض کنید. بررسی تا n = ${CHECK_UP_TO.toLocaleString('fa-IR')} انجام می‌شود.`}>
             <div className="flex flex-wrap gap-2">

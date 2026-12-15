@@ -9,6 +9,32 @@ export const fns = {
 } as const;
 export type FnKey = keyof typeof fns;
 
+/** لگاریتم در مبنای ۱۰ و بدون سرریز: برای 2ⁿ و n! حتی با n = ۱۰⁶ هم عدد معتبر می‌دهد. */
+const lgFact = (n: number) => {
+  if (n < 30) { let s = 0; for (let i = 2; i <= n; i += 1) s += Math.log10(i); return s; }
+  return (n * Math.log(n) - n + 0.5 * Math.log(2 * Math.PI * n) + 1 / (12 * n)) / Math.LN10;
+};
+export const log10Fns: Record<FnKey, (n: number) => number> = {
+  one: () => 0,
+  log: (n) => Math.log10(Math.log2(n)),
+  n: (n) => Math.log10(n),
+  nlog: (n) => Math.log10(n) + Math.log10(Math.log2(n)),
+  n2: (n) => 2 * Math.log10(n),
+  exp: (n) => n * Math.log10(2),
+  fact: lgFact,
+};
+export const MAX_N = 1_000_000;
+
+/** حداکثر ۲۴۰ نقطه‌ی نمونه از ۱ تا N؛ روی محور خطی یا لگاریتمی به‌طور یکنواخت. */
+export function sampleNs(N: number, logX: boolean, count = 240): number[] {
+  const out = new Set<number>([1, N]);
+  for (let i = 0; i < count; i += 1) {
+    const t = i / (count - 1);
+    out.add(Math.min(N, Math.max(1, Math.round(logX ? N ** t : 1 + (N - 1) * t))));
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
 export type Mode = 'O' | 'Omega' | 'Theta';
 export type Pair = { label: string; f: (n: number) => number; g: (n: number) => number; mode: Mode; c: number; c2: number; n0: number };
 
