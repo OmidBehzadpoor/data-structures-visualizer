@@ -11,7 +11,7 @@ export const chapterGroups: ChapterGroup[] = [
   ] },
   { title: 'تحلیل الگوریتم', chapters: [
     { title: 'تحلیل مرتب‌سازی درجی', path: '/insertion-analysis' },
-    { title: 'رشد توابع' },
+    { title: 'رشد توابع', path: '/growth' },
     { title: 'تحلیل الگوریتم‌های ترتیبی', path: '/sequential-analysis' },
     { title: 'بازگشت و قضیه‌ی اصلی' },
   ] },
