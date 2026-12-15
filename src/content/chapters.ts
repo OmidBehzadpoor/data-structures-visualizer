@@ -24,7 +24,7 @@ export const chapterGroups: ChapterGroup[] = [
   ] },
   { title: 'درخت و گراف', chapters: [
     { title: 'درخت', path: '/tree' },
-    { title: 'درخت جستجوی دودویی' },
+    { title: 'درخت جستجوی دودویی', path: '/bst' },
     { title: 'هرم و صف اولویت', path: '/heap' },
     { title: 'گراف', path: '/graph' },
     { title: 'درخت قرمز-سیاه' },

@@ -11,6 +11,7 @@ const StackPage = lazy(() => import('./pages/StackPage'));
 const QueuePage = lazy(() => import('./pages/QueuePage'));
 const LinkedListPage = lazy(() => import('./pages/LinkedListPage'));
 const BracketPage = lazy(() => import('./pages/BracketPage'));
+const BstPage = lazy(() => import('./pages/BstPage'));
 import HomePage from './pages/HomePage';
 
 const iconButton = 'grid size-10 place-items-center rounded-full border border-line hover:bg-soft';
@@ -67,6 +68,7 @@ export default function App() {
           {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
           <Route path="/compare-sorts" element={<ComparePage />} />
           {(['tree', 'graph'] as const).map((k) => <Route key={k} path={`/${k}`} element={<SearchPage key={k} kind={k} />} />)}
+          <Route path="/bst" element={<BstPage />} />
           <Route path="/heap" element={<HeapPage />} />
           <Route path="/stack" element={<StackPage />} />
           <Route path="/queue" element={<QueuePage />} />

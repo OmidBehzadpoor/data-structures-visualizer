@@ -1,0 +1,146 @@
+import { useEffect, useMemo, useState } from 'react';
+import { bstCode, bstSteps, contains, countNodes, finalTree, fromSequence, isTree, MAX_ABS, MAX_NODES, type Op, type STree } from '../algorithms/bst';
+import { parseInput } from '../algorithms/parseInput';
+import Block from '../components/Block';
+import CodeBlock from '../components/CodeBlock';
+import Formula from '../components/Formula';
+import Tabs from '../components/Tabs';
+import { bstAnalysis, bstLesson, bstPresets } from '../content/bst';
+import Player from '../player/Player';
+import { useHistory } from '../player/useHistory';
+import { usePlayer } from '../player/usePlayer';
+import BstView from '../visualizers/BstView';
+
+const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
+const field = 'rounded-xl border border-line bg-bg px-3 py-2';
+const main = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
+const faDigits = (n: number) => n.toLocaleString('fa-IR');
+const start = fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]);
+
+type Run = { tree: STree; op: Op; value: number; id: number };
+
+function Simulator({ tree, op, value }: { tree: STree; op: Op; value: number }) {
+  const steps = useMemo(() => bstSteps(tree, op, value), [tree, op, value]);
+  const player = usePlayer(steps.length);
+  const step = steps[player.index]!;
+  const last = player.index === steps.length - 1;
+  return (
+    <div className="grid items-start gap-5 xl:grid-cols-2">
+      <section className={panel} aria-label="شبیه‌ساز">
+        <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} done={last && step.state.result !== ''} />
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
+        {step.state.result && <p className="text-center font-bold" dir="auto">{step.state.result}</p>}
+        <Player player={player} />
+      </section>
+      <section className={panel}><CodeBlock code={bstCode[op]} activeLine={step.codeLine} /></section>
+    </div>
+  );
+}
+
+export default function BstPage() {
+  const history = useHistory<STree>('ds-bst', start, isTree);
+  const tree = history.value;
+  const [value, setValue] = useState('22');
+  const [seq, setSeq] = useState('');
+  const [error, setError] = useState('');
+  const [run, setRun] = useState<Run | null>(null);
+  useEffect(() => setError(''), [tree]);
+
+  const number = (): number | undefined => {
+    const t = value.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/−/g, '-');
+    if (!/^-?\d{1,3}$/.test(t)) return setError(`یک عدد صحیح بین −${faDigits(MAX_ABS)} و ${faDigits(MAX_ABS)} وارد کنید.`), undefined;
+    return Number(t);
+  };
+  const execute = (op: Op) => {
+    let v = 0;
+    if (op === 'insert' || op === 'search' || op === 'delete') {
+      const n = number();
+      if (n === undefined) return;
+      v = n;
+    }
+    if (op === 'insert' && contains(tree, v)) return setError(`${faDigits(v)} در درخت هست و مقدار تکراری ذخیره نمی‌شود.`);
+    if (op === 'insert' && countNodes(tree) >= MAX_NODES) return setError(`درخت حداکثر ${faDigits(MAX_NODES)} گره دارد.`);
+    if ((op === 'min' || op === 'max') && !tree) return setError('درخت خالی است؛ ابتدا چند عدد درج کنید.');
+    setError('');
+    setRun({ tree, op, value: v, id: (run?.id ?? 0) + 1 });
+    if (op === 'insert' || op === 'delete') history.push(finalTree(tree, op, v));
+  };
+  const load = (text: string) => {
+    const r = parseInput(text);
+    if (!r.ok) return setError(r.error);
+    if (new Set(r.values).size !== r.values.length) return setError('مقدار تکراری ذخیره نمی‌شود؛ هر عدد را یک‌بار بنویسید.');
+    if (r.values.length > MAX_NODES) return setError(`حداکثر ${faDigits(MAX_NODES)} عدد وارد کنید.`);
+    setError('');
+    setRun(null);
+    history.push(fromSequence(r.values));
+  };
+  const nodes = countNodes(tree);
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-black sm:text-5xl">درخت جستجوی دودویی (Binary Search Tree)</h1>
+      <Tabs
+        sim={<>
+          <Block n="۱" title="یک عمل روی درخت انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-sm">عدد <input aria-label="عدد" inputMode="numeric" autoComplete="off" dir="ltr" className={`${field} w-24 font-mono`} value={value}
+                onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && execute('search')} /></label>
+              <span className="text-sm text-muted">{faDigits(nodes)} گره از {faDigits(MAX_NODES)}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className={main} onClick={() => execute('insert')}>درج</button>
+              <button className={main} onClick={() => execute('search')}>جستجو</button>
+              <button className={main} onClick={() => execute('delete')}>حذف</button>
+              <button className={main} onClick={() => execute('min')}>کمینه</button>
+              <button className={main} onClick={() => execute('max')}>بیشینه</button>
+              <button className={`${field} hover:bg-soft disabled:opacity-50`} disabled={!history.canUndo} onClick={() => { history.undo(); setRun(null); }}>↶ برگشت</button>
+            </div>
+            {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
+            <details>
+              <summary className="cursor-pointer text-sm text-muted">ساخت درخت از چند عدد</summary>
+              <div className="mt-2 space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {bstPresets.map((p) => <button key={p.label} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-soft" onClick={() => { setSeq(p.values); load(p.values); }}>{p.label}</button>)}
+                </div>
+                <div className="flex gap-2">
+                  <input aria-label="عددها به ترتیب درج" placeholder="مثلاً 8 3 10 1 6" dir="ltr" autoComplete="off" className={`${field} min-w-0 flex-1 font-mono`} value={seq} onChange={(e) => setSeq(e.target.value)} />
+                  <button className={`${field} hover:bg-soft`} onClick={() => load(seq)}>ساخت</button>
+                </div>
+                <p className="text-xs text-muted">عددها به ترتیبی که نوشته‌اید یکی‌یکی درج می‌شوند؛ ترتیب درج شکل درخت را تعیین می‌کند.</p>
+              </div>
+            </details>
+          </Block>
+          {run
+            ? <Simulator key={run.id} tree={run.tree} op={run.op} value={run.value} />
+            : <section className={panel} aria-label="درخت فعلی"><BstView root={tree} /><p className="rounded-2xl bg-soft p-3 text-center">یکی از عمل‌های بالا را بزنید تا مرحله‌به‌مرحله ببینید.</p></section>}
+        </>}
+        lesson={<section className={panel}>
+          <div className="space-y-2">{bstLesson.definition.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>
+          <div className="space-y-2">{bstLesson.operations.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>
+          <p className="text-sm text-muted">{bstLesson.duplicates}</p>
+        </section>}
+        analysis={<>
+          <section className={panel}>
+            <p className="leading-8">{bstAnalysis.height[0]}</p>
+            <Formula tex={bstAnalysis.heightTex} />
+            <p className="border-s-4 border-brand ps-3 leading-8">{bstAnalysis.height[1]}</p>
+            <p className="border-s-4 border-brand ps-3 leading-8">{bstAnalysis.height[2]}</p>
+            <p className="text-sm text-muted">{bstAnalysis.note}</p>
+          </section>
+          <section className={panel}>
+            <h2 className="font-bold">زمان اجرا (Run Time)</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[36rem] border-collapse text-center">
+                <thead><tr>{bstAnalysis.table.head.map((h) => <th key={h} className="border border-line bg-soft p-2" scope="col">{h}</th>)}</tr></thead>
+                <tbody>{bstAnalysis.table.rows.map(([name, ...cells]) => (
+                  <tr key={name}><th scope="row" className="border border-line bg-soft p-2">{name}</th>{cells.map((c, i) => <td key={i} dir="ltr" className="border border-line p-2 font-mono">{c}</td>)}</tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <p className="leading-8">{bstAnalysis.closing}</p>
+          </section>
+        </>}
+      />
+    </div>
+  );
+}

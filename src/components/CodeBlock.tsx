@@ -1,6 +1,16 @@
+import { useEffect, useRef } from 'react';
+
 export default function CodeBlock({ code, activeLine }: { code: string; activeLine?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  // خط فعال داخل خود کادر دیده شود، بدون اینکه صفحه بالا و پایین برود
+  useEffect(() => {
+    const box_ = box.current;
+    const line = box_?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!box_ || !line) return;
+    box_.scrollTop = line.offsetTop - box_.clientHeight / 2 + line.offsetHeight / 2;
+  }, [activeLine]);
   return (
-    <div dir="ltr" className="overflow-x-auto rounded-2xl bg-deep py-3 text-left font-mono text-[13px] leading-7 text-slate-200">
+    <div ref={box} dir="ltr" className="relative max-h-[28rem] overflow-auto rounded-2xl bg-deep py-3 text-left font-mono text-[13px] leading-7 text-slate-200">
       <div className="min-w-max">
         {code.split('\n').map((line, i) => {
           const active = activeLine === i + 1;
