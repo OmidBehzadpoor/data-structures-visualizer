@@ -14,8 +14,8 @@ function Shell({ title, notes, controls, error, children }: { title: string; not
     <section className={panel}>{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</section>{children}</div>;
 }
 
-function HashSim({ mode, m, ops }: { mode: HashMode; m: number; ops: { name: string; k: number }[] }) {
-  const steps = useMemo(() => hashSteps(mode, m, ops), [mode, m, ops]);
+function HashSim({ mode, m, ops, pr }: { mode: HashMode; m: number; ops: { name: string; k: number }[]; pr: { c1: number; c2: number } }) {
+  const steps = useMemo(() => hashSteps(mode, m, ops, pr), [mode, m, ops, pr]);
   const player = usePlayer(steps.length);
   const s = steps[player.index]!;
   return (
@@ -38,21 +38,27 @@ export function HashPage() {
   const [mode, setMode] = useState<HashMode>('chain');
   const [m, setM] = useState('7');
   const [text, setText] = useState('insert 10, insert 17, insert 3, search 17, delete 10, search 3');
+  const [c1, setC1] = useState('1');
+  const [c2, setC2] = useState('1');
   const mm = Number(m);
   const r = parseOps(text, { insert: 1, search: 1, delete: 1 });
   const ops = r.ok ? r.ops.map((o) => ({ name: o.name, k: Number(o.args[0]) })) : [];
-  const error = !Number.isInteger(mm) || mm < 2 || mm > MAX_SLOTS ? `تعداد خانه‌ها باید بین ۲ و ${MAX_SLOTS} باشد.` : !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : '';
+  const error = !Number.isInteger(Number(c1)) || !Number.isInteger(Number(c2)) || Math.abs(Number(c1)) > 9 || Math.abs(Number(c2)) > 9 ? 'ثابت‌های c1 و c2 باید عدد صحیح (حداکثر یک رقم) باشند.' : !Number.isInteger(mm) || mm < 2 || mm > MAX_SLOTS ? `تعداد خانه‌ها باید بین ۲ و ${MAX_SLOTS} باشد.` : !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : '';
   return (
     <Shell title="درهم‌سازی (Hashing)" error={error} notes={[
       'تابع درهم‌ساز (Hash Function) کلید را به آدرس تبدیل می‌کند: h: U → {0, …, m−1}. اگر دو کلید به یک خانه بروند، برخورد (Collision) رخ می‌دهد.',
       'در زنجیره‌سازی (Chaining) همه‌ی عنصرهای یک خانه در یک لیست پیوندی‌اند و درج در ابتدای لیست است؛ جستجو و حذف به طول لیست بستگی دارد.',
       'ضریب بار (Load Factor) α = n/m است و جستجوی ناموفق در حالت میانگین (1 + α) طول می‌کشد.',
-      'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود.',
+      'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود. کاوش خطی مشکل خوشه‌بندی اولیه (Primary Clustering) دارد.',
+      'کاوش درجه‌دوم (Quadratic Probing): h(k,i) = (h′(k) + c₁i + c₂i²) mod m؛ خوشه‌بندی ثانویه (Secondary Clustering) دارد.',
+      'درهم‌سازی دوگانه (Double Hashing): h(k,i) = (h₁(k) + i·h₂(k)) mod m؛ از خوشه‌بندی پرهیز می‌کند. در شبیه‌ساز h₂(k) = 1 + (k mod 11) است (مثال درس برای m = 13).',
     ]} controls={<div className="flex flex-wrap gap-3">
-      <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as HashMode)}><option value="chain">زنجیره‌سازی (Chaining)</option><option value="linear">کاوش خطی (Linear Probing)</option></select></label>
+      <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as HashMode)}><option value="chain">زنجیره‌سازی (Chaining)</option><option value="linear">کاوش خطی (Linear Probing)</option><option value="quadratic">کاوش درجه‌دوم (Quadratic Probing)</option><option value="double">درهم‌سازی دوگانه (Double Hashing)</option></select></label>
       <label>تعداد خانه‌ها (m) <input dir="ltr" className={`${field} w-20`} value={m} onChange={(e) => setM(e.target.value)} /></label>
+      {mode === 'quadratic' && ['c1', 'c2'].map((n, i) => <label key={n}>{n} <input dir="ltr" className={`${field} w-16`} value={i ? c2 : c1} onChange={(e) => (i ? setC2 : setC1)(e.target.value)} /></label>)}
       <label className="block w-full">دستورها (با کاما)<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label></div>}>
-      {!error && <HashSim key={`${mode}|${m}|${text}`} mode={mode} m={mm} ops={ops} />}
+      {!error && <HashSim key={`${mode}|${m}|${text}|${c1}|${c2}`} mode={mode} m={mm} ops={ops} pr={{ c1: Number(c1), c2: Number(c2) }} />}
+      <section className={panel}><p>تمرین: با کاوش خطی و h₁(k) = k، کلید ۸۸ و سپس ۵۹ را در جدول ۱۱ خانه‌ی درس درج کنید. <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => { setMode('linear'); setM('11'); setText('insert 4, insert 15, insert 28, insert 17, insert 31, insert 10, insert 22, insert 88, insert 59'); }}>بارگذاری تمرین</button></p></section>
     </Shell>
   );
 }
