@@ -21,6 +21,8 @@ type Props<S extends object> = {
   run: (ops: Op[], size: number) => Step<S>[];
   /** مقدار گره‌های فعلی برای فهرست انتخاب (لیست پیوندی) */
   nodeLabels?: (state: S) => string[];
+  /** چیزی که زیر عنوان و بالای تب‌ها نشان داده می‌شود (مثلاً انتخاب نوع لیست) */
+  above?: ReactNode;
   View: ComponentType<{ step: Step<S> }>;
 };
 
@@ -68,6 +70,7 @@ export default function OpsLab<S extends object>(p: Props<S>) {
         <h1 className="text-3xl font-black sm:text-5xl">{p.title}</h1>
         <p dir="ltr" className="text-right text-muted">({p.en})</p>
       </header>
+      {p.above}
       <Tabs lesson={p.lesson} sim={<>
       <Block n="۱" title="یک عمل را اجرا کنید" help="هر دکمه یک دستور را به فهرست عمل‌ها اضافه و همان لحظه اجرا می‌کند و فقط همان عمل جدید پخش می‌شود. اگر کنار دکمه کادر یا فهرست هست، اول آن را پر یا انتخاب کنید." hint="مقدار را بنویسید و دکمه را بزنید. هر عمل روی نتیجه‌ی قبلی انجام می‌شود.">
         <CommandBuilder kind={p.en} nodes={labels} onAdd={(command) => {
