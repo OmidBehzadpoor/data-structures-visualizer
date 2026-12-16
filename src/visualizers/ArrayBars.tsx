@@ -32,7 +32,7 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
   }, [first, n]);
 
   return (
-    <div ref={box} dir="ltr" className="overflow-x-auto pb-1" role="img" aria-label={`آرایه: ${values.join(', ')}`}>
+    <div ref={box} dir="ltr" className="-mx-3 -my-6 overflow-x-auto px-3 py-6" role="img" aria-label={`آرایه: ${values.join(', ')}`}>
       <div className={`relative mx-auto ${compact ? 'h-44' : 'h-64 sm:h-80'}`}
         style={{ minWidth: n * (compact ? 18 : 26), maxWidth: n * 68 }}>
         {lenses.map(([at, w], k) => (
