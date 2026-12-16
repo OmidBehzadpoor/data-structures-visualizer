@@ -24,6 +24,7 @@
   --color-st-chip: var(--st-chip);
   --color-st-dash: var(--st-dash);
   --color-code: var(--code-bg);
+  --color-rb-ring: var(--rb-ring);
 }
 
 /* کلاس dark: به‌جای prefers-color-scheme، از تم خود سایت پیروی کند */
@@ -35,6 +36,7 @@
   --line: #dde3f4; --brand: #3d4fdc; --soft: #e9edff;
   --st-1: #141c3a; --st-2: #1f2a55; --st-3: #3a4570; --st-4: #56607f;
   --st-edge: #7f8cc4; --st-hl: #3d4fdc24; --st-chip: #3d4fdc14; --st-dash: #3d4fdc66;
+  --rb-ring: #7d8acb;
   --code-bg: #eef1ff; --code-ring: var(--line);
   --stage-top: #eef1ff; --stage-bot: #dde4ff;
   --stage-dot-a: #3d4fdc10; --stage-dot-b: #3d4fdc0c;
@@ -46,6 +48,7 @@
   --line: #27305a; --brand: #93a2ff; --soft: #1e2750;
   --st-1: #ffffff; --st-2: #e2e8f0; --st-3: #cbd5e1; --st-4: #94a3b8;
   --st-edge: #aab4e8; --st-hl: #ffffff26; --st-chip: #ffffff1a; --st-dash: #ffffff66;
+  --rb-ring: #ffffff;
   --code-bg: #111a45; --code-ring: transparent;
   --stage-top: #1b2868; --stage-bot: #0d1436;
   --stage-dot-a: #ffffff14; --stage-dot-b: #ffffff10;
