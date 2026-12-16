@@ -1,7 +1,7 @@
 import Heading from '../components/Help';
 import { useMemo, useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
-import { hashChainCode, hashSteps, MAX_SLOTS, type HashMode, type HashOp } from '../algorithms/hash';
+import { hashChainCode, hashOpenCode, hashSteps, MAX_SLOTS, type HashMode, type HashOp } from '../algorithms/hash';
 import { parseInput } from '../algorithms/parseInput';
 import { rbCode, rbRun, rbTree, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
 import Block from '../components/Block';
@@ -30,23 +30,26 @@ function HashSim({ mode, m, ops, pr, start = 0 }: { mode: HashMode; m: number; o
       </div>
       <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
       <Player player={player} />
-      {mode === 'chain' && <CodeBlock code={hashChainCode} activeLine={s.codeLine} />}
+      <CodeBlock code={mode === 'chain' ? hashChainCode : hashOpenCode} activeLine={s.codeLine} />
     </section>
   );
 }
 
 const hashModes: [HashMode, string][] = [['chain', 'زنجیره‌سازی (Chaining)'], ['linear', 'کاوش خطی (Linear Probing)'], ['quadratic', 'کاوش درجه‌دوم (Quadratic Probing)'], ['double', 'درهم‌سازی دوگانه (Double Hashing)']];
 const hashNotes = [
+  'آدرس‌دهی مستقیم (Direct Addressing): اگر کلیدها متمایز و در بازه‌ی ۰ تا m−1 باشند، رکورد با کلید k در T[k] قرار می‌گیرد و درج، جستجو و حذف O(1) است؛ ولی وقتی مجموعه‌ی کلیدهای ممکن بزرگ باشد حافظه هدر می‌رود.',
   'تابع درهم‌ساز (Hash Function) کلید را به آدرس تبدیل می‌کند: h: U → {0, …, m−1}. اگر دو کلید به یک خانه بروند، برخورد (Collision) رخ می‌دهد.',
   'در زنجیره‌سازی (Chaining) همه‌ی عنصرهای یک خانه در یک لیست پیوندی‌اند و درج در ابتدای لیست است؛ جستجو و حذف به طول لیست بستگی دارد.',
-  'ضریب بار (Load Factor) α = n/m است و جستجوی ناموفق در حالت میانگین (1 + α) طول می‌کشد.',
-  'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود. کاوش خطی مشکل خوشه‌بندی اولیه (Primary Clustering) دارد.',
-  'کاوش درجه‌دوم (Quadratic Probing): h(k,i) = (h′(k) + c₁i + c₂i²) mod m؛ خوشه‌بندی ثانویه (Secondary Clustering) دارد.',
-  'درهم‌سازی دوگانه (Double Hashing): h(k,i) = (h₁(k) + i·h₂(k)) mod m؛ از خوشه‌بندی پرهیز می‌کند. در شبیه‌ساز h₂(k) = 1 + (k mod 11) است (مثال درس برای m = 13).',
+  'ضریب بار (Load Factor) α = n/m است. با فرض درهم‌سازی یکنواخت ساده (Simple Uniform Hashing)، جستجوی ناموفق و موفق در حالت میانگین Θ(1 + α) است؛ در بدترین حالت Θ(n).',
+  'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود. کاوش خطی مشکل خوشه‌بندی اولیه (Primary Clustering) دارد و حداکثر m دنباله‌ی کاوش می‌سازد.',
+  'کاوش درجه‌دوم (Quadratic Probing): h(k,i) = (h′(k) + c₁i + c₂i²) mod m؛ خوشه‌بندی ثانویه (Secondary Clustering) دارد و حداکثر m دنباله‌ی کاوش می‌سازد.',
+  'درهم‌سازی دوگانه (Double Hashing): h(k,i) = (h₁(k) + i·h₂(k)) mod m؛ از خوشه‌بندی پرهیز می‌کند. در شبیه‌ساز h₂(k) = 1 + (k mod 11) است (مثال درس برای m = 13). حداکثر m² دنباله‌ی کاوش می‌سازد.',
+  'درهم‌سازی مجدد (Re-Hashing): اگر جدول پر شود، جدول بزرگ‌تری ساخته و رکوردها با تابع درهم‌ساز جدید به آن منتقل می‌شوند. این کار هزینه‌بر است؛ بهتر است ضریب بار کمتر از ۲۰ درصد بماند.',
 ];
 const hashExample: HashOp[] = [['insert', 10], ['insert', 17], ['insert', 3], ['search', 17], ['delete', 10], ['search', 3]].map(([name, k]) => ({ name: name as string, k: k as number }));
 const hashExercise: HashOp[] = [4, 15, 28, 17, 31, 10, 22, 88, 59].map((k) => ({ name: 'insert', k }));
-const hashOpName: Record<string, string> = { insert: 'درج', search: 'جستجو', delete: 'حذف' };
+// اسلاید Double Hashing: جدول ۱۳ خانه، درج کلید ۱۴ با دنباله‌ی ۱، ۵، ۹
+const hashDoubleExample: HashOp[] = [79, 69, 72, 98, 50, 14].map((k) => ({ name: 'insert', k }));
 const MAX_HASH_OPS = 30;
 
 export function HashPage() {
@@ -117,6 +120,7 @@ export function HashPage() {
             <button className={chip} onClick={() => change(() => setOps([]))}>از نو (خالی)</button>
             <button className={chip} onClick={() => change(() => { setMode('chain'); setM(7); setOps(hashExample); })}>نمونه: مثال درس</button>
             <button className={chip} onClick={() => change(() => { setMode('linear'); setM(11); setOps(hashExercise); })}>نمونه: تمرین کاوش خطی (۸۸ و ۵۹)</button>
+            <button className={chip} onClick={() => change(() => { setMode('double'); setM(13); setOps(hashDoubleExample); })}>نمونه: درهم‌سازی دوگانه (کلید ۱۴)</button>
           </div>
         </Block>
         {!(badC && mode === 'quadratic') && <HashSim key={`${mode}|${m}|${c1}|${c2}|${JSON.stringify(ops)}`} mode={mode} m={m} ops={ops} pr={pr} start={start} />}

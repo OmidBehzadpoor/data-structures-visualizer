@@ -9,7 +9,7 @@ describe('درهم‌سازی', () => {
     expect(hashSteps('chain', 3, [{ name: 'insert', k: 3 }, { name: 'insert', k: 6 }]).at(-1)!.state.slots[0]).toEqual(['6', '3']);
     const s = hashSteps('linear', 3, [3, 6, 9].map((k) => ({ name: 'insert', k })).concat({ name: 'insert', k: 12 }));
     expect(s.at(-1)!.state.slots).toEqual([['3'], ['6'], ['9']]);
-    expect(s.at(-1)!.message).toContain('پر');
+    expect(s.at(-1)!.message).toContain('overflow');
     const d = hashSteps('linear', 3, [{ name: 'insert', k: 3 }, { name: 'insert', k: 6 }, { name: 'delete', k: 3 }, { name: 'search', k: 6 }]);
     expect(d.at(-1)!.message).toContain('پیدا شد');
   });
@@ -24,6 +24,16 @@ describe('کاوش‌ها و تمرین درس', () => {
     expect(probe('double', 13, 14, 0, { c1: 1, c2: 1 })).toBe(1);
     expect(probe('double', 13, 14, 1, { c1: 1, c2: 1 })).toBe(5);
     expect(probe('double', 13, 14, 2, { c1: 1, c2: 1 })).toBe(9);
+  });
+  it('مثال دوگانه: ۱۴ در خانه‌ی ۹ می‌نشیند', () => {
+    const ops = [79, 69, 72, 98, 50, 14].map((k) => ({ name: 'insert', k }));
+    const t = hashSteps('double', 13, ops).at(-1)!.state.slots;
+    expect([t[1], t[4], t[5], t[7], t[9], t[11]]).toEqual([['79'], ['69'], ['98'], ['72'], ['14'], ['50']]);
+  });
+  it('overflow با خانه‌ی آزاد در کاوش درجه‌دوم درست گزارش می‌شود', () => {
+    const s = hashSteps('quadratic', 7, [0, 7, 14, 21, 28].map((k) => ({ name: 'insert', k })));
+    expect(s.at(-1)!.message).toContain('خانه‌ی آزاد');
+    expect(s.at(-1)!.message).not.toContain('جدول پر است');
   });
   it('هر چهار روش با جدول پر، منفی و تکراری کار می‌کنند', () => {
     for (const mode of ['chain', 'linear', 'quadratic', 'double'] as const)
