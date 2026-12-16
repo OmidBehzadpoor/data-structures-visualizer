@@ -1,5 +1,6 @@
+import katex from 'katex';
 import { useState } from 'react';
-import { evalRecurrence, solveMaster, term } from '../algorithms/master';
+import { evalRecurrence, solveMaster } from '../algorithms/master';
 import Block from '../components/Block';
 import CodeBlock from '../components/CodeBlock';
 import Formula from '../components/Formula';
@@ -11,7 +12,8 @@ const presets = [
   { label: '4T(n/2)+n', a: 4, b: 2, p: 1, k: 0 }, { label: '4T(n/2)+n²', a: 4, b: 2, p: 2, k: 0 }, { label: '4T(n/2)+n³', a: 4, b: 2, p: 3, k: 0 },
   { label: '4T(n/2)+n²/lg n', a: 4, b: 2, p: 2, k: -1 }, { label: '9T(n/3)+n', a: 9, b: 3, p: 1, k: 0 }, { label: '4T(n/2)+n²√n', a: 4, b: 2, p: 2.5, k: 0 },
 ];
-function fTex(p: number, k: number) {
+function fTex(exp: number, k: number) {
+  const p = +exp.toFixed(3);
   const nPart = p === 0 ? '' : p === 1 ? 'n' : p === 0.5 ? '\\sqrt{n}' : `n^{${p}}`;
   const e = Math.abs(k);
   const lgPart = e === 0 ? '' : e === 1 ? '\\lg n' : `\\lg^{${e}} n`;
@@ -31,8 +33,13 @@ function Num({ label, name = label, value, min, max, step = 1, set }: { label: s
 }
 const isInt = (x: number) => Math.abs(x - Math.round(x)) < 1e-9;
 const num = (x: number) => (isInt(x) ? String(Math.round(x)) : x.toFixed(3));
-/** عبارت‌های لاتین (مثل n^(log_b a)) داخل متن فارسی چپ‌به‌راست و سرجایشان بمانند. */
-const Mix = ({ t }: { t: string }) => <>{t.split(/(n\^\(log_b a\)|n\^\d+(?:\.\d+)?|f\(n\)|log_b a)/).map((x, i) => (i % 2 ? <bdi key={i} dir="ltr" className="font-mono">{x}</bdi> : x))}</>;
+/** فرمول داخل خط متن (همیشه چپ‌به‌راست). */
+const Tex = ({ tex }: { tex: string }) => <bdi dir="ltr" dangerouslySetInnerHTML={{ __html: katex.renderToString(tex) }} />;
+const mixTex: Record<string, string> = {
+  'n^(log_b a)': String.raw`n^{\log_b a}`, 'log_b a': String.raw`\log_b a`, 'f(n)': 'f(n)', 'k ≥ 0': String.raw`k\ge 0`,
+};
+/** عبارت‌های ریاضیِ داخل متن فارسی را به شکل فرمول نشان می‌دهد. */
+const Mix = ({ t }: { t: string }) => <>{t.split(/(n\^\(log_b a\)|f\(n\)|log_b a|k ≥ 0)/).map((x, i) => (i % 2 ? <Tex key={i} tex={mixTex[x]!} /> : x))}</>;
 const cases = ['f(n) از n^(log_b a) با اختلاف چندجمله‌ای کندتر رشد می‌کند.', 'f(n) و n^(log_b a) تا ضریب توانی از lg (با k ≥ 0) هم‌مرتبه‌اند.', 'f(n) چندجمله‌ای سریع‌تر رشد می‌کند و شرط منظم‌بودن برقرار است.'];
 const factorial = `int fac (int numb) {
   if (numb<=1)
@@ -59,7 +66,6 @@ export default function RecursionPage() {
   const [b, setB] = useState(2);
   const [p, setP] = useState(2);
   const [k, setK] = useState(0);
-  const fLabel = term(p, k);
   const res = solveMaster({ a, b, p, k });
   const rows = Array.from({ length: 8 }, (_, i) => i + 1);
   const compare = res.applies && res.caseNo === 1 ? 'کندتر از' : res.applies && res.caseNo === 3 ? 'تندتر از' : 'هم‌مرتبه با';
@@ -91,20 +97,20 @@ export default function RecursionPage() {
               <p className="text-center text-sm text-muted">p = ۰٫۵ یعنی <bdi dir="ltr">√n</bdi> ، و k منفی یعنی lg در مخرج است.</p>
             </fieldset>
           </Block>
-          <Block n="۲" title="حل مرحله‌به‌مرحله" help="قضیه‌ی اصلی می‌گوید n^(log_b a) را با f(n) مقایسه کنید. هر ردیف زیر یک گام از همین مقایسه است و جواب نهایی در آخر می‌آید.">
+          <Block n="۲" title="حل مرحله‌به‌مرحله" help="قضیه‌ی اصلی می‌گوید n به توان log_b a را با f(n) مقایسه کنید. هر ردیف زیر یک گام از همین مقایسه است و جواب نهایی در آخر می‌آید.">
             <ol className="space-y-3">
               <li className="rounded-2xl bg-soft p-3"><b>گام ۱ — <Mix t="n^(log_b a) را حساب کنید." /></b>
-                <p dir="ltr" className="mt-1 text-left font-mono">log_{b} {a} {isInt(res.logba) ? '=' : '≈'} {num(res.logba)} ⇒ n^{num(res.logba)}</p></li>
+                <p dir="ltr" className="mt-1 text-left"><Tex tex={`\\log_{${b}} ${a} ${isInt(res.logba) ? '=' : '\\approx'} ${num(res.logba)} \\;\\Rightarrow\\; n^{\\log_b a} = ${fTex(res.logba, 0)}`} /></p></li>
               <li className="rounded-2xl bg-soft p-3"><b>گام ۲ — <Mix t="f(n) را با آن مقایسه کنید." /></b>
                 <p className="mt-1">{res.applies
-                  ? <><bdi dir="ltr" className="font-mono">f(n) = {fLabel}</bdi> {res.caseNo === 2 && k > 0 ? 'برابر' : 'از'} <bdi dir="ltr" className="font-mono">n^{num(res.logba)}</bdi> <b>{res.caseNo === 2 && k > 0 ? `ضرب‌در ${term(0, k)}` : compare}</b> است.</>
-                  : <><bdi dir="ltr" className="font-mono">f(n) = {fLabel}</bdi> هم‌مرتبه‌ی <bdi dir="ltr" className="font-mono">n^{num(res.logba)}</bdi> است ولی با ضریب <bdi dir="ltr" className="font-mono">{term(0, k)}</bdi> کوچک‌تر می‌شود.</>}</p></li>
+                  ? <><Tex tex={`f(n) = ${fTex(p, k)}`} /> {res.caseNo === 2 && k > 0 ? 'برابر' : 'از'} <Tex tex={fTex(res.logba, 0)} /> <b>{res.caseNo === 2 && k > 0 ? <>ضرب‌در <Tex tex={fTex(0, k)} /></> : compare}</b> است.</>
+                  : <><Tex tex={`f(n) = ${fTex(p, k)}`} /> هم‌مرتبه‌ی <Tex tex={fTex(res.logba, 0)} /> است ولی با ضریب <Tex tex={fTex(0, k)} /> کوچک‌تر می‌شود.</>}</p></li>
               <li className="rounded-2xl bg-soft p-3"><b>گام ۳ — حالت قضیه‌ی اصلی.</b>
                 <p className="mt-1">{res.applies ? <>حالت {res.caseNo.toLocaleString('fa-IR')}: <Mix t={cases[res.caseNo - 1]!} /></> : <>در هیچ‌کدام از سه حالت نمی‌گنجد. <Mix t={res.reason} /></>}</p>
                 {res.applies && res.caseNo === 3 && <p className="mt-1">شرط منظم‌بودن: c = <bdi dir="ltr" className="font-mono">{res.regularity!.toFixed(3)}</bdi> کوچک‌تر از ۱ است{k < 0 ? ' (برای n به اندازه‌ی کافی بزرگ)' : ''} ✓</p>}</li>
             </ol>
             {res.applies
-              ? <p dir="ltr" className="rounded-2xl bg-brand p-4 text-center text-2xl font-black text-bg">T(n) = {res.text}</p>
+              ? <p dir="ltr" className="rounded-2xl bg-brand p-4 text-center text-2xl font-black text-bg"><Tex tex={`T(n) = \\Theta\\left(${res.caseNo === 3 ? fTex(p, k) : fTex(res.logba, res.caseNo === 2 ? k + 1 : 0)}\\right)`} /></p>
               : <p role="status" className="rounded-2xl border-2 border-swap p-4 text-center text-lg font-bold text-swap">✗ قضیه‌ی اصلی این رابطه را حل نمی‌کند.</p>}
             {res.applies && (
               <details>
@@ -132,9 +138,9 @@ export default function RecursionPage() {
           <h2 className="text-lg font-bold">قضیه‌ی اصلی</h2>
           <Formula tex={String.raw`T(n)=a\,T(n/b)+f(n),\qquad f(n)\ge 0,\; a\ge 1,\; b>1`} />
           <ol className="list-decimal space-y-2 ps-6 leading-8">
-            <li dir="ltr" className="text-left">f(n) = O(n^(log_b a − ε)) ⇒ T(n) = Θ(n^(log_b a))</li>
-            <li dir="ltr" className="text-left">f(n) = Θ(n^(log_b a) lg^k n), k ≥ 0 ⇒ T(n) = Θ(n^(log_b a) lg^(k+1) n)</li>
-            <li dir="ltr" className="text-left">f(n) = Ω(n^(log_b a + ε)) and a·f(n/b) ≤ c·f(n), c &lt; 1 ⇒ T(n) = Θ(f(n))</li>
+            <li dir="ltr" className="overflow-x-auto text-left"><Tex tex={String.raw`f(n)=O\left(n^{\log_b a-\varepsilon}\right)\Rightarrow T(n)=\Theta\left(n^{\log_b a}\right)`} /></li>
+            <li dir="ltr" className="overflow-x-auto text-left"><Tex tex={String.raw`f(n)=\Theta\left(n^{\log_b a}\lg^k n\right),\ k\ge 0\Rightarrow T(n)=\Theta\left(n^{\log_b a}\lg^{k+1} n\right)`} /></li>
+            <li dir="ltr" className="overflow-x-auto text-left"><Tex tex={String.raw`f(n)=\Omega\left(n^{\log_b a+\varepsilon}\right),\ a\,f(n/b)\le c\,f(n),\ c<1\Rightarrow T(n)=\Theta(f(n))`} /></li>
           </ol>
           <h2 className="text-lg font-bold">مثال: درخت بازگشت</h2>
           <Formula tex={String.raw`T(n)=T(n/4)+T(n/2)+n^2 \;\Rightarrow\; \text{Total}=n^2\left(1+\tfrac{5}{16}+\left(\tfrac{5}{16}\right)^2+\cdots\right)=\Theta(n^2)`} />
