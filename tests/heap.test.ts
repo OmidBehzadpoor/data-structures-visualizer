@@ -19,3 +19,26 @@ describe('هرم', () => {
     expect(heapSteps([5], 'increase', 1, 1).at(-1)!.message).toContain('خطا');
   });
 });
+
+describe('هرم کمینه', () => {
+  const m = (a: number[], op: Op, k = 0, i = 1) => heapSteps(a, op, k, i, 'min').at(-1)!.state.a;
+  const isMin = (a: number[]) => a.every((v, i) => i === 0 || a[(i - 1) >> 1]! <= v);
+  it('ساخت، درج و حذف کمینه', () => {
+    expect(m([3, 6, 1, 9, 7, 18, 9, 18, 5, 8], 'build')[0]).toBe(1);
+    expect(isMin(m([3, 6, 1, 9, 7, 18, 9, 18, 5, 8], 'build'))).toBe(true);
+    expect(m([5, 3, 8], 'insert', 1)[0]).toBe(1);
+    expect(m([5, 3, 8, 1], 'extract')[0]).toBe(3);
+  });
+  it('مرتب‌سازی هرمی کمینه نزولی است و همه‌ی حالت‌ها کار می‌کنند', () => {
+    expect(m([4, 1, 3, 2, 16, 9, 10], 'sort')).toEqual([16, 10, 9, 4, 3, 2, 1]);
+    for (const a of [[], [4], [2, 2, 2], [1, 2, 3, 4], [4, 3, 2, 1]]) {
+      expect(isMin(m(a, 'build'))).toBe(true);
+      expect(m(a, 'extract')).toHaveLength(Math.max(0, a.length - 1));
+      expect(m(a, 'sort')).toEqual([...a].sort((x, y) => y - x));
+    }
+  });
+  it('کاهش کلید و خطا', () => {
+    expect(m([2, 5, 9], 'increase', 1, 3)[0]).toBe(1);
+    expect(heapSteps([5], 'increase', 9, 1, 'min').at(-1)!.message).toContain('خطا');
+  });
+});

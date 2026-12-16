@@ -1,7 +1,7 @@
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
-import { heapCode, heapSteps, type Op } from '../algorithms/heap';
+import { codeFor, heapSteps, type Kind, type Op } from '../algorithms/heap';
 import { parseInput } from '../algorithms/parseInput';
 import CodeBlock from '../components/CodeBlock';
 import { useHistory } from '../player/useHistory';
@@ -10,19 +10,20 @@ import { usePlayer } from '../player/usePlayer';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
-const ops: [Op, string][] = [['build', 'ساخت هرم (Build)'], ['insert', 'درج (Insert)'], ['extract', 'حذف بیشینه (Extract-Max)'], ['increase', 'افزایش کلید (Increase-Key)'], ['sort', 'مرتب‌سازی هرمی (Heapsort)']];
-const show = (v: number) => (v === -Infinity ? '−∞' : String(v));
+const kinds: [Kind, string][] = [['max', 'هرم بیشینه (Max Heap)'], ['min', 'هرم کمینه (Min Heap)']];
+const show = (v: number) => (v === -Infinity ? '−∞' : v === Infinity ? '+∞' : String(v));
 const lesson = [
   'صف اولویت (Priority Queue) مجموعه‌ای است که هر عنصر آن اولویتی دارد؛ عنصر با بالاترین اولویت زودتر خارج می‌شود و «اولین ورودی، اولین خروجی» برقرار نیست.',
   'هرم (Heap) یک درخت دودویی کامل (Complete Binary Tree) است: همه‌ی سطح‌ها پرند، جز احتمالاً پایین‌ترین سطح که از چپ پر می‌شود.',
   'در هرم بیشینه (Max Heap) هر گره بزرگ‌تر یا مساوی فرزندانش است و در هرم کمینه (Min Heap) کوچک‌تر یا مساوی آن‌ها.',
+  'در هرم کمینه ریشه کوچک‌ترین عنصر است و مرتب‌سازی هرمی با آن، آرایه را نزولی می‌کند؛ با هرم بیشینه صعودی.',
   'در آرایه: ریشه A[1]، فرزند چپ A[2i]، فرزند راست A[2i+1] و پدر A[⌊i/2⌋] است.',
   'MAX-HEAPIFY از مرتبه‌ی O(lg n)، ساخت هرم O(n) و مرتب‌سازی هرمی O(n lg n) است.',
 ];
 const exercises = [['تمرین: آرایه را مرحله‌به‌مرحله به Max Heap تبدیل کنید.', '3 6 1 9 7 18 9 18 5 8', 'build'], ['تمرین: آرایه را با مرتب‌سازی هرمی صعودی مرتب کنید.', '18 9 18 6 7 1 9 3 5 7', 'sort']] as const;
 
-function Simulator({ values, op, k, at }: { values: number[]; op: Op; k: number; at: number }) {
-  const steps = useMemo(() => heapSteps(values, op, k, at), [values, op, k, at]);
+function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: number; at: number; kind: Kind }) {
+  const steps = useMemo(() => heapSteps(values, op, k, at, kind), [values, op, k, at, kind]);
   const player = usePlayer(steps.length);
   const step = steps[player.index]!;
   const { a, size } = step.state;
@@ -56,7 +57,7 @@ function Simulator({ values, op, k, at }: { values: number[]; op: Op; k: number;
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
         <Player player={player} />
       </section>
-      <section className={panel}><CodeBlock code={heapCode[op]} activeLine={step.codeLine} /></section>
+      <section className={panel}><CodeBlock code={codeFor(kind)[op]} activeLine={step.codeLine} /></section>
     </div>
   );
 }
@@ -67,21 +68,23 @@ const isArray = (v: unknown) => Array.isArray(v) && v.length <= 30 && v.every(Nu
 export default function HeapPage() {
   const heap = useHistory<number[]>('ds-heap', start, isArray);
   const [text, setText] = useState(heap.value.join(' '));
+  const [kind, setKind] = useState<Kind>('max');
   const [op, setOp] = useState<Op>('build');
   const [k, setK] = useState('15');
   const [at, setAt] = useState('1');
-  const [run, setRun] = useState({ values: heap.value, op: 'build' as Op, k: 0, at: 1, id: 0 });
+  const [run, setRun] = useState({ values: heap.value, op: 'build' as Op, k: 0, at: 1, id: 0, kind: 'max' as Kind });
   const [error, setError] = useState('');
-  const show_ = (values: number[], o: Op = 'build') => setRun((r) => ({ values, op: o, k: Number(k), at: Number(at), id: r.id + 1 }));
+  const show_ = (values: number[], o: Op = 'build', kd: Kind = kind) => setRun((r) => ({ values, op: o, k: Number(k), at: Number(at), id: r.id + 1, kind: kd }));
 
-  const load = (input: string, o: Op = 'build') => {
+  const load = (input: string, o: Op = 'build', kd: Kind = kind) => {
     const r = parseInput(input);
     if (!r.ok) return setError(r.error);
     setError('');
     setText(input);
     setOp(o);
     heap.push(r.values);
-    show_(r.values);
+    setKind(kd);
+    show_(r.values, o, kd);
   };
   const execute = (op: Op) => {
     setOp(op);
@@ -91,7 +94,7 @@ export default function HeapPage() {
     if (op === 'extract' && !heap.value.length) return setError('هرم خالی است (heap underflow).');
     setError('');
     show_(heap.value, op);
-    const result = heapSteps(heap.value, op, Number(k), Number(at)).at(-1)!.state.a;
+    const result = heapSteps(heap.value, op, Number(k), Number(at), kind).at(-1)!.state.a;
     if (result.join() !== heap.value.join()) heap.push(result);
   };
   const main = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
@@ -101,20 +104,23 @@ export default function HeapPage() {
       <h1 className="text-3xl font-black sm:text-5xl">هرم و صف اولویت (Heap)</h1>
       <Tabs
         sim={<>
-      <Block n="۱" title="یک عمل روی هرم انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
+      <Block n="۱" title="یک عمل روی هرم انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود. نوع هرم را انتخاب کنید؛ شبیه‌ساز و کد با آن عوض می‌شوند.">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="نوع هرم">
+          {kinds.map(([v, l]) => <button key={v} aria-pressed={kind === v} className={`rounded-full border border-line px-4 py-1 ${kind === v ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`} onClick={() => { setKind(v); setRun((r) => ({ ...r, id: -1 })); }}>{l}</button>)}
+        </div>
         <p dir="ltr" className="flex flex-wrap gap-1 font-mono">{heap.value.map((v, i) => <span key={i} className="rounded-lg bg-soft px-2">{v}</span>)}</p>
         <div className="flex flex-wrap items-center gap-2">
           <button className={main} onClick={() => execute('insert')}>درج</button>
           <input aria-label="کلید" placeholder="کلید" dir="ltr" className={`${field} w-24`} value={k} onChange={(e) => setK(e.target.value)} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button className={main} onClick={() => execute('increase')}>افزایش کلید</button>
+          <button className={main} onClick={() => execute('increase')}>{kind === 'max' ? 'افزایش کلید' : 'کاهش کلید'}</button>
           <label className="text-sm">خانه‌ی شماره <input dir="ltr" className={`${field} w-20`} value={at} onChange={(e) => setAt(e.target.value)} /></label>
           <span className="text-sm text-muted">به همان کلید بالا</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className={main} onClick={() => execute('extract')}>حذف بیشینه</button>
-          <button className={main} onClick={() => execute('build')}>ساخت هرم بیشینه</button>
+          <button className={main} onClick={() => execute('extract')}>{kind === 'max' ? 'حذف بیشینه' : 'حذف کمینه'}</button>
+          <button className={main} onClick={() => execute('build')}>{kind === 'max' ? 'ساخت هرم بیشینه' : 'ساخت هرم کمینه'}</button>
           <button className={main} onClick={() => execute('sort')}>مرتب‌سازی هرمی</button>
           <button className={button} disabled={!heap.canUndo} onClick={() => { heap.undo(); setRun((r) => ({ ...r, values: [], id: -1 })); }}>↶ برگشت</button>
         </div>
@@ -127,9 +133,9 @@ export default function HeapPage() {
           </div>
         </details>
       </Block>
-      <Simulator key={run.id < 0 ? `undo-${heap.value}` : run.id} values={run.id < 0 ? heap.value : run.values} op={run.id < 0 ? 'build' : run.op} k={run.k} at={run.at} />
+      <Simulator key={run.id < 0 ? `undo-${heap.value}-${kind}` : run.id} values={run.id < 0 ? heap.value : run.values} op={run.id < 0 ? 'build' : run.op} k={run.k} at={run.at} kind={run.id < 0 ? kind : run.kind} />
       <section className={panel}>
-        {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => load(v, o)}><span dir="ltr">{v}</span></button></p>)}
+        {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => load(v, o, 'max')}><span dir="ltr">{v}</span></button></p>)}
       </section>
         </>}
         lesson={<>
