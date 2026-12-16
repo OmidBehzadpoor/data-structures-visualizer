@@ -40,7 +40,7 @@
   --code-bg: #eef1ff; --code-ring: var(--line);
   --stage-top: #eef1ff; --stage-bot: #dde4ff;
   --stage-dot-a: #3d4fdc10; --stage-dot-b: #3d4fdc0c;
-  --lens-line: #5a6bd8b0; --lens-fill: #3d4fdc14; --lens-shine: #ffffffcc; --lens-in: #3d4fdc26; --lens-glow: #6f86ff66;
+  --lens-line: #5a6bd8b0; --lens-fill: #3d4fdc14; --lens-shine: #ffffffcc; --lens-in: #3d4fdc26; --lens-glow: transparent;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
