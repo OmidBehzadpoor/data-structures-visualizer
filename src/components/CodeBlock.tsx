@@ -2,13 +2,31 @@ import { useEffect, useRef } from 'react';
 
 export default function CodeBlock({ code, activeLine }: { code: string; activeLine?: number }) {
   const box = useRef<HTMLDivElement>(null);
-  // خط فعال داخل خود کادر دیده شود، بدون اینکه صفحه بالا و پایین برود
+  const anim = useRef(0);
+  // خط فعال تا وقتی در میانه‌ی کادر است جای کد ثابت می‌ماند؛ فقط وقتی به لبه نزدیک شد، با حرکت نرم به میانه می‌آید
   useEffect(() => {
-    const box_ = box.current;
-    const line = box_?.querySelector<HTMLElement>('[aria-current="step"]');
-    if (!box_ || !line) return;
-    box_.scrollTop = line.offsetTop - box_.clientHeight / 2 + line.offsetHeight / 2;
+    const el = box.current;
+    const line = el?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!el || !line) return;
+    const top = line.offsetTop;
+    const bottom = top + line.offsetHeight;
+    const margin = el.clientHeight * 0.2;
+    if (top >= el.scrollTop + margin && bottom <= el.scrollTop + el.clientHeight - margin) return;
+    cancelAnimationFrame(anim.current);
+    const from = el.scrollTop;
+    const to = Math.min(el.scrollHeight - el.clientHeight, Math.max(0, top - el.clientHeight / 2 + line.offsetHeight / 2));
+    const dist = to - from;
+    if (Math.abs(dist) < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.scrollTop = to; return; }
+    const duration = Math.min(520, 220 + Math.abs(dist) * 0.6);
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / duration);
+      el.scrollTop = from + dist * (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+      if (t < 1) anim.current = requestAnimationFrame(tick);
+    };
+    anim.current = requestAnimationFrame(tick);
   }, [activeLine]);
+  useEffect(() => () => cancelAnimationFrame(anim.current), []);
   return (
     <div ref={box} dir="ltr" className="relative max-h-[28rem] overflow-auto rounded-2xl bg-deep py-3 text-left font-mono text-[13px] leading-7 text-slate-200">
       <div className="min-w-max">
