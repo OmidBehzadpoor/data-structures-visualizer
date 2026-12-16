@@ -7,14 +7,20 @@ import Tabs from '../components/Tabs';
 
 const panel = 'space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'w-20 rounded-xl border border-line bg-bg px-3 py-2 font-mono';
-const presets = [
-  { label: '4T(n/2)+n', a: 4, b: 2, p: 1, k: 0 },
-  { label: '4T(n/2)+n²', a: 4, b: 2, p: 2, k: 0 },
-  { label: '4T(n/2)+n³', a: 4, b: 2, p: 3, k: 0 },
-  { label: '4T(n/2)+n²/lg n', a: 4, b: 2, p: 2, k: -1 },
-  { label: '9T(n/3)+n', a: 9, b: 3, p: 1, k: 0 },
-  { label: '4T(n/2)+n²√n', a: 4, b: 2, p: 2.5, k: 0 },
+// f(n) از میان شکل‌هایی که در درس آمده است انتخاب می‌شود
+const fOptions = [
+  { label: '1', tex: '1', p: 0, k: 0 }, { label: 'lg n', tex: '\\lg n', p: 0, k: 1 }, { label: 'n', tex: 'n', p: 1, k: 0 },
+  { label: 'n lg n', tex: 'n\\lg n', p: 1, k: 1 }, { label: 'n²', tex: 'n^2', p: 2, k: 0 }, { label: 'n² lg n', tex: 'n^2\\lg n', p: 2, k: 1 },
+  { label: 'n²/lg n', tex: '\\dfrac{n^2}{\\lg n}', p: 2, k: -1 }, { label: 'n²√n', tex: 'n^2\\sqrt{n}', p: 2.5, k: 0 }, { label: 'n³', tex: 'n^3', p: 3, k: 0 },
 ];
+const presets = [
+  { label: '4T(n/2)+n', a: 4, b: 2, f: 2 }, { label: '4T(n/2)+n²', a: 4, b: 2, f: 4 }, { label: '4T(n/2)+n³', a: 4, b: 2, f: 8 },
+  { label: '4T(n/2)+n²/lg n', a: 4, b: 2, f: 6 }, { label: '9T(n/3)+n', a: 9, b: 3, f: 2 }, { label: '4T(n/2)+n²√n', a: 4, b: 2, f: 7 },
+];
+const isInt = (x: number) => Math.abs(x - Math.round(x)) < 1e-9;
+const num = (x: number) => (isInt(x) ? String(Math.round(x)) : x.toFixed(3));
+/** عبارت‌های لاتین (مثل n^(log_b a)) داخل متن فارسی چپ‌به‌راست و سرجایشان بمانند. */
+const Mix = ({ t }: { t: string }) => <>{t.split(/(n\^\(log_b a\)|n\^\d+(?:\.\d+)?|f\(n\)|log_b a)/).map((x, i) => (i % 2 ? <bdi key={i} dir="ltr" className="font-mono">{x}</bdi> : x))}</>;
 const cases = ['f(n) از n^(log_b a) با اختلاف چندجمله‌ای کندتر رشد می‌کند.', 'f(n) و n^(log_b a) هم‌مرتبه‌اند.', 'f(n) چندجمله‌ای سریع‌تر رشد می‌کند و شرط منظم‌بودن برقرار است.'];
 const factorial = `int fac (int numb) {
   if (numb<=1)
@@ -37,12 +43,21 @@ const bsearch = `def binary_search(array, x, down, up):
         return binary_search(array, x, down, mid)`;
 
 export default function RecursionPage() {
-  const [v, setV] = useState({ a: '4', b: '2', p: '2', k: '0' });
-  const set = (key: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [key]: e.target.value });
-  const [a, b, p, k] = [Number(v.a), Number(v.b), Number(v.p), Number(v.k)];
-  const valid = [a, b, p, k].every(Number.isFinite) && Number.isInteger(a) && a >= 1 && a <= 50 && Number.isInteger(b) && b >= 2 && b <= 10 && p >= 0 && p <= 5 && Number.isInteger(k) && k >= -3 && k <= 3 && v.a !== '' && v.b !== '' && v.p !== '' && v.k !== '';
-  const res = valid ? solveMaster({ a, b, p, k }) : null;
-  const rows = valid ? Array.from({ length: 8 }, (_, i) => i + 1) : [];
+  const [a, setA] = useState(4);
+  const [b, setB] = useState(2);
+  const [fi, setFi] = useState(4);
+  const f = fOptions[fi]!;
+  const res = solveMaster({ a, b, p: f.p, k: f.k });
+  const rows = Array.from({ length: 8 }, (_, i) => i + 1);
+  const stepper = 'grid size-10 place-items-center rounded-xl border border-line text-xl font-bold hover:bg-soft disabled:opacity-40';
+  const Num = ({ label, value, min, max, set }: { label: string; value: number; min: number; max: number; set: (n: number) => void }) => (
+    <div className="flex items-center gap-2">{label}
+      <button className={stepper} aria-label={`${label} کمتر`} disabled={value <= min} onClick={() => set(value - 1)}>−</button>
+      <b className="w-8 text-center text-xl">{value.toLocaleString('fa-IR')}</b>
+      <button className={stepper} aria-label={`${label} بیشتر`} disabled={value >= max} onClick={() => set(value + 1)}>＋</button>
+    </div>
+  );
+  const compare = res.applies && res.caseNo === 1 ? 'کندتر از' : res.applies && res.caseNo === 3 ? 'تندتر از' : 'هم‌مرتبه با';
 
   return (
     <div className="space-y-5">
@@ -52,35 +67,51 @@ export default function RecursionPage() {
       </header>
       <Tabs
         sim={<>
-          <Block n="۱" title="رابطه‌ی بازگشتی را بنویسید" help="a تعداد زیرمسئله‌ها، b ضریب کوچک‌شدن اندازه، p توان n و k توان lg n در f(n) است. مثلاً 4T(n/2)+n² یعنی a=4، b=2، p=2 و k=0." hint="شکل رابطه: T(n) = a·T(n/b) + n^p · lg^k n. یک مثال درس را انتخاب کنید یا مقدارها را عوض کنید.">
+          <Block n="۱" title="رابطه‌ی بازگشتی‌تان را بسازید" help="رابطه همیشه به شکل T(n) = a·T(n/b) + f(n) است. a تعداد زیرمسئله‌ها و b ضریب کوچک‌شدن اندازه است؛ f(n) هزینه‌ی کار اضافه در هر مرحله است. مقدارها را با دکمه‌ها عوض کنید یا یک مثال درس را بزنید.">
             <div className="flex flex-wrap gap-2">
-              {presets.map((x) => <button key={x.label} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-soft" onClick={() => setV({ a: String(x.a), b: String(x.b), p: String(x.p), k: String(x.k) })}>{x.label}</button>)}
+              {presets.map((x) => <button key={x.label} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-soft" onClick={() => { setA(x.a); setB(x.b); setFi(x.f); }}>مثال: {x.label}</button>)}
             </div>
-            <div dir="ltr" className="flex flex-wrap items-center gap-3">
-              {(['a', 'b', 'p', 'k'] as const).map((key) => <label key={key}>{key} <input aria-label={key} className={field} inputMode="decimal" value={v[key]} onChange={set(key)} /></label>)}
+            <div className="rounded-2xl bg-soft p-3 text-xl"><Formula tex={`T(n)=${a}\\,T\\!\\left(\\tfrac{n}{${b}}\\right)+${f.tex}`} /></div>
+            <div className="flex flex-wrap gap-x-8 gap-y-3">
+              <Num label="a (تعداد زیرمسئله)" value={a} min={1} max={20} set={setA} />
+              <Num label="b (تقسیم n بر)" value={b} min={2} max={10} set={setB} />
             </div>
-            {!valid && <p role="alert" className="font-bold text-swap">⚠ a عدد صحیح ۱ تا ۵۰، b عدد صحیح ۲ تا ۱۰، p بین ۰ و ۵ و k عدد صحیح بین ‎−۳ و ۳ باشد.</p>}
+            <div>
+              <p className="mb-1">f(n) برابر است با:</p>
+              <div dir="ltr" role="group" aria-label="f(n)" className="flex flex-wrap gap-2">
+                {fOptions.map((o, i) => <button key={o.label} aria-pressed={fi === i} onClick={() => setFi(i)} className={`rounded-xl border border-line px-3 py-1 font-mono ${fi === i ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{o.label}</button>)}
+              </div>
+            </div>
           </Block>
-          {res && (
-            <Block n="۲" title="جواب" help="حالت قضیه‌ی اصلی و جواب نوشته می‌شود. جدول پایین T(n) را دقیق حساب می‌کند؛ اگر جواب درست باشد، ستون آخر به یک عدد ثابت نزدیک می‌شود.">
-              <Formula tex={`T(n)=${a}\\,T(n/${b}) + n^{${p}}${k === 0 ? '' : `\\lg^{${k}} n`}`} />
-              <p>log<sub>b</sub>a = <b dir="ltr">{res.logba.toFixed(3)}</b></p>
-              {res.applies
-                ? <><p className="text-xl font-bold text-sorted" dir="ltr">✓ حالت {res.caseNo}: T(n) = {res.text}</p><p>{cases[res.caseNo - 1]}</p>
-                    {res.caseNo === 3 && <p>شرط منظم‌بودن: c = <b dir="ltr">{res.regularity!.toFixed(3)}</b> &lt; 1 ✓</p>}</>
-                : <p role="status" className="text-lg font-bold text-swap">✗ قضیه‌ی اصلی اینجا کاربرد ندارد. {res.reason}</p>}
-              {res.applies && (
-                <table dir="ltr" className="w-full text-center">
-                  <caption className="mb-1 text-right text-sm text-muted">مقدار دقیق T(n) با T(1)=1 و نسبتش به جواب؛ نسبت به یک عدد ثابت میل می‌کند.</caption>
-                  <thead className="text-muted"><tr><th>n</th><th>T(n)</th><th>T(n) / Θ</th></tr></thead>
+          <Block n="۲" title="حل مرحله‌به‌مرحله" help="قضیه‌ی اصلی می‌گوید n^(log_b a) را با f(n) مقایسه کنید. هر ردیف زیر یک گام از همین مقایسه است و جواب نهایی در آخر می‌آید.">
+            <ol className="space-y-3">
+              <li className="rounded-2xl bg-soft p-3"><b>گام ۱ — <Mix t="n^(log_b a) را حساب کنید." /></b>
+                <p dir="ltr" className="mt-1 text-left font-mono">log_{b} {a} {isInt(res.logba) ? '=' : '≈'} {num(res.logba)} ⇒ n^{num(res.logba)}</p></li>
+              <li className="rounded-2xl bg-soft p-3"><b>گام ۲ — <Mix t="f(n) را با آن مقایسه کنید." /></b>
+                <p className="mt-1">{res.applies
+                  ? <>f(n) = <bdi dir="ltr" className="font-mono">{f.label}</bdi> از <bdi dir="ltr" className="font-mono">n^{num(res.logba)}</bdi> <b>{compare}</b> است.</>
+                  : <>f(n) = <bdi dir="ltr" className="font-mono">{f.label}</bdi> هم‌مرتبه‌ی <bdi dir="ltr" className="font-mono">n^{num(res.logba)}</bdi> است ولی با ضریب <bdi dir="ltr" className="font-mono">1/lg n</bdi> کوچک‌تر می‌شود.</>}</p></li>
+              <li className="rounded-2xl bg-soft p-3"><b>گام ۳ — حالت قضیه‌ی اصلی.</b>
+                <p className="mt-1">{res.applies ? <>حالت {res.caseNo.toLocaleString('fa-IR')}: <Mix t={cases[res.caseNo - 1]!} /></> : <>در هیچ‌کدام از سه حالت نمی‌گنجد. <Mix t={res.reason} /></>}</p>
+                {res.applies && res.caseNo === 3 && <p className="mt-1">شرط منظم‌بودن: c = <bdi dir="ltr" className="font-mono">{res.regularity!.toFixed(3)}</bdi> کوچک‌تر از ۱ است ✓</p>}</li>
+            </ol>
+            {res.applies
+              ? <p dir="ltr" className="rounded-2xl bg-brand p-4 text-center text-2xl font-black text-bg">T(n) = {res.text}</p>
+              : <p role="status" className="rounded-2xl border-2 border-swap p-4 text-center text-lg font-bold text-swap">✗ قضیه‌ی اصلی این رابطه را حل نمی‌کند.</p>}
+            {res.applies && (
+              <details>
+                <summary className="cursor-pointer text-sm text-muted">بررسی عددی: آیا جواب درست است؟</summary>
+                <table dir="ltr" className="mt-2 w-full text-center">
+                  <caption className="mb-1 text-right text-sm text-muted">مقدار دقیق T(n) با T(1)=1؛ ستون آخر باید به یک عدد ثابت نزدیک شود.</caption>
+                  <thead className="text-muted"><tr><th>n</th><th>T(n)</th><th>T(n) / جواب</th></tr></thead>
                   <tbody>{rows.map((m) => {
-                    const t = evalRecurrence({ a, b, p, k }, m);
+                    const t = evalRecurrence({ a, b, p: f.p, k: f.k }, m);
                     return <tr key={m} className="border-t border-line"><td>{b ** m}</td><td>{t.toLocaleString('en', { maximumFractionDigits: 0 })}</td><td>{(t / res.theta(b ** m)).toFixed(3)}</td></tr>;
                   })}</tbody>
                 </table>
-              )}
-            </Block>
-          )}
+              </details>
+            )}
+          </Block>
         </>}
         lesson={<section className={panel}>
           <p className="border-s-4 border-brand ps-3 leading-8">الگوریتم بازگشتی روی یک یا چند زیرمسئله‌ی کوچک‌تر از همان نوع، خودش را فرا می‌خواند. تابع فاکتوریل:</p>

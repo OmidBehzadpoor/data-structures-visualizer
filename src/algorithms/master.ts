@@ -4,7 +4,8 @@ export type MasterResult =
   | { applies: false; logba: number; reason: string };
 
 const EPS = 1e-9;
-const sup = (x: number) => (Math.abs(x - 1) < EPS ? '' : Math.abs(x - Math.round(x)) < EPS ? `^${Math.round(x)}` : `^${(+x.toFixed(3)).toString()}`);
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = (x: number) => (Math.abs(x - 1) < EPS ? '' : Math.abs(x - Math.round(x)) < EPS && x >= 0 && x < 10 ? SUP[Math.round(x)]! : `^${(+x.toFixed(3)).toString()}`);
 const lgPart = (k: number) => (k === 0 ? '' : k === 1 ? ' lg n' : ` lg^${k} n`);
 const lg = (n: number) => Math.log2(n);
 
