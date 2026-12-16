@@ -344,3 +344,37 @@ export const finalTree = (tree: STree, op: Op, value: number): STree => bstSteps
 export function fromSequence(values: number[]): STree {
   return values.reduce<STree>((t, v) => finalTree(t, 'insert', v), null);
 }
+
+// ---- وضعیت ذخیره‌شده‌ی صفحه: درخت + آخرین درجی که آن را ساخته (اگر معلوم باشد) ----
+export type Added = { before: STree; value: number };
+export type BstEntry = { tree: STree; add: Added | null };
+
+const isAdded = (v: unknown): boolean => {
+  if (v === null) return true;
+  const a = v as Record<string, unknown>;
+  return typeof a === 'object' && Number.isInteger(a.value) && isTree(a.before);
+};
+export const isEntry = (v: unknown): boolean => {
+  if (v === null || typeof v !== 'object') return false;
+  const e = v as Record<string, unknown>;
+  return 'tree' in e && isTree(e.tree) && isAdded(e.add ?? null);
+};
+// ذخیره‌های قدیمی فقط خود درخت بودند
+export const toEntry = (v: unknown): BstEntry =>
+  v !== null && typeof v === 'object' && 'tree' in (v as object) ? { tree: (v as BstEntry).tree, add: (v as BstEntry).add ?? null } : { tree: v as STree, add: null };
+
+// آخرین گره در پیمایش سطحی همیشه یک برگ است؛ برداشتن و دوباره درج‌کردنش همان درخت را می‌سازد
+export function lastLeaf(tree: STree): Added | null {
+  if (!tree) return null;
+  const queue: NonNullable<STree>[] = [tree];
+  let last = tree;
+  for (let i = 0; i < queue.length; i += 1) {
+    last = queue[i]!;
+    if (last.left) queue.push(last.left);
+    if (last.right) queue.push(last.right);
+  }
+  return { before: finalTree(tree, 'delete', last.label), value: last.label };
+}
+
+// درجِ پیش‌فرضی که صفحه نشان می‌دهد
+export const defaultAdd = (e: BstEntry): Added | null => e.add ?? lastLeaf(e.tree);

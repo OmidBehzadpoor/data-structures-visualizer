@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 export default function CodeBlock({ code, activeLine }: { code: string; activeLine?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const anim = useRef(0);
+  const mounted = useRef(false);
   // خط فعال تا وقتی در میانه‌ی کادر است جای کد ثابت می‌ماند؛ فقط وقتی به لبه نزدیک شد، با حرکت نرم به میانه می‌آید
   useEffect(() => {
     const el = box.current;
@@ -16,7 +17,10 @@ export default function CodeBlock({ code, activeLine }: { code: string; activeLi
     const from = el.scrollTop;
     const to = Math.min(el.scrollHeight - el.clientHeight, Math.max(0, top - el.clientHeight / 2 + line.offsetHeight / 2));
     const dist = to - from;
-    if (Math.abs(dist) < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.scrollTop = to; return; }
+    const first = !mounted.current;
+    mounted.current = true;
+    // بار اول (باز شدن صفحه) بی‌انیمیشن؛ بعد از آن نرم
+    if (first || Math.abs(dist) < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.scrollTop = to; return; }
     const duration = Math.min(520, 220 + Math.abs(dist) * 0.6);
     const t0 = performance.now();
     const tick = (now: number) => {

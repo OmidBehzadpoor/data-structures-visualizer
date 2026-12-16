@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bstCode, bstSteps, contains, countNodes, finalTree, fromSequence, isTree, MAX_ABS, MAX_NODES, type Op, type STree } from '../algorithms/bst';
+import { bstCode, bstSteps, contains, countNodes, defaultAdd, finalTree, fromSequence, isEntry, isTree, MAX_ABS, MAX_NODES, toEntry, type BstEntry, type Op, type STree } from '../algorithms/bst';
 import { parseInput } from '../algorithms/parseInput';
 import Block from '../components/Block';
 import CodeBlock from '../components/CodeBlock';
@@ -15,17 +15,19 @@ const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
 const main = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
 const faDigits = (n: number) => n.toLocaleString('fa-IR');
-const start = fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]);
+const startValues = [28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50];
+const start = fromSequence(startValues);
 const startKey = JSON.stringify(start);
+const startEntry: BstEntry = { tree: start, add: { before: fromSequence(startValues.slice(0, -1)), value: startValues.at(-1)! } };
 const traversals: [Op, string][] = [['preorder', 'پیش‌ترتیب (Preorder)'], ['inorder', 'میان‌ترتیب (Inorder)'], ['postorder', 'پس‌ترتیب (Postorder)']];
 
 const nodeLabel = (t: STree, id: number): number | undefined => (t ? (t.id === id ? t.label : nodeLabel(t.left, id) ?? nodeLabel(t.right, id)) : undefined);
 
 type Run = { tree: STree; op: Op; value: number; id: number };
 
-function Simulator({ tree, op, value }: { tree: STree; op: Op; value: number }) {
+function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; value: number; atEnd?: boolean }) {
   const steps = useMemo(() => bstSteps(tree, op, value), [tree, op, value]);
-  const player = usePlayer(steps.length);
+  const player = usePlayer(steps.length, atEnd ? steps.length - 1 : 0);
   const step = steps[player.index]!;
   const last = player.index === steps.length - 1;
   return (
@@ -43,8 +45,10 @@ function Simulator({ tree, op, value }: { tree: STree; op: Op; value: number }) 
 }
 
 export default function BstPage() {
-  const history = useHistory<STree>('ds-bst', start, isTree);
-  const tree = history.value;
+  const history = useHistory<unknown>('ds-bst', startEntry, (v) => isEntry(v) || isTree(v));
+  const entry = toEntry(history.value);
+  const tree = entry.tree;
+  const shownAdd = defaultAdd(entry);
   const [value, setValue] = useState('22');
   const [seq, setSeq] = useState('');
   const [error, setError] = useState('');
@@ -68,7 +72,8 @@ export default function BstPage() {
     if ((op === 'min' || op === 'max' || traversals.some(([o]) => o === op)) && !tree) return setError('درخت خالی است؛ ابتدا چند عدد درج کنید.');
     setError('');
     setRun({ tree, op, value: v, id: (run?.id ?? 0) + 1 });
-    if (op === 'insert' || op === 'delete') history.push(finalTree(tree, op, v));
+    if (op === 'insert') history.push({ tree: finalTree(tree, op, v), add: { before: tree, value: v } } satisfies BstEntry);
+    if (op === 'delete') history.push({ tree: finalTree(tree, op, v), add: null } satisfies BstEntry);
   };
   const load = (text: string) => {
     const r = parseInput(text);
@@ -77,7 +82,7 @@ export default function BstPage() {
     if (r.values.length > MAX_NODES) return setError(`حداکثر ${faDigits(MAX_NODES)} عدد وارد کنید.`);
     setError('');
     setRun(null);
-    history.push(fromSequence(r.values));
+    history.push({ tree: fromSequence(r.values), add: { before: fromSequence(r.values.slice(0, -1)), value: r.values.at(-1)! } } satisfies BstEntry);
   };
   const nodes = countNodes(tree);
 
@@ -114,7 +119,7 @@ export default function BstPage() {
             ) : (
               <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
                 نمونه‌های سریع فقط برای درخت مثال‌اند و درخت شما تغییر کرده است.
-                <button className="rounded-full border border-line px-3 py-1 text-ink hover:bg-soft" onClick={() => { setRun(null); history.push(start); }}>بازگشت به درخت مثال</button>
+                <button className="rounded-full border border-line px-3 py-1 text-ink hover:bg-soft" onClick={() => { setRun(null); history.push(startEntry); }}>بازگشت به درخت مثال</button>
               </p>
             )}
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
@@ -134,7 +139,14 @@ export default function BstPage() {
           </Block>
           {run
             ? <Simulator key={run.id} tree={run.tree} op={run.op} value={run.value} />
-            : <section className={panel} aria-label="درخت فعلی"><BstView root={tree} /><p className="rounded-2xl bg-soft p-3 text-center">این درخت مثال است. یکی از دکمه‌ها یا «نمونه‌ی سریع» را بزنید تا جستجو یا تغییر را مرحله‌به‌مرحله ببینید.</p></section>}
+            : shownAdd
+              ? <>
+                <p className="rounded-2xl bg-soft p-3 text-sm">
+                  {entry.add ? `آخرین گره‌ی درج‌شده ${faDigits(shownAdd.value)} است.` : `نمونه‌ی درج: گره‌ی ${faDigits(shownAdd.value)}.`} برای دیدن دوباره‌ی درج، «شروع دوباره» و پخش را بزنید؛ یا یکی از دکمه‌های بالا را بزنید.
+                </p>
+                <Simulator key={`default-${JSON.stringify(tree)}`} tree={shownAdd.before} op="insert" value={shownAdd.value} atEnd />
+              </>
+              : <section className={panel} aria-label="درخت فعلی"><BstView root={tree} /><p className="rounded-2xl bg-soft p-3 text-center">درخت خالی است. یک عدد بنویسید و «درج» را بزنید.</p></section>}
         </>}
         lesson={<section className={panel}>
           <div className="space-y-2">{bstLesson.definition.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>

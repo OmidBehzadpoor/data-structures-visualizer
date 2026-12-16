@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bstCode, bstSteps, contains, countNodes, finalTree, fromSequence, heightOf, inorder, isTree, MAX_NODES, type Op, type STree } from '../src/algorithms/bst';
+import { bstCode, bstSteps, contains, countNodes, defaultAdd, finalTree, fromSequence, heightOf, inorder, isEntry, isTree, lastLeaf, MAX_NODES, toEntry, type Op, type STree } from '../src/algorithms/bst';
 
 const slideTree = () => fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]);
 const run = (t: STree, op: Op, v: number) => bstSteps(t, op, v);
@@ -157,3 +157,31 @@ describe('پیمایش‌ها', () => {
     expect(codeText('inorder', run(t, 'inorder', 0).find((s) => s.message.includes('چاپ'))!.codeLine)).toBe('print(node.label)');
   });
 });
+
+describe('درج پیش‌فرض صفحه', () => {
+  it('برداشتن آخرین برگ و درج دوباره‌اش همان درخت را می‌سازد', () => {
+    const trees = [slideTreeFor(), fromSequence([5]), fromSequence([1, 3, 4, 5, 8, 10, 15]), fromSequence([15, 10, 8, 5, 4, 3, 1]), fromSequence([1, 15, 3, 10, 4, 8, 5]), fromSequence([8, 3, 10, 1, 6])];
+    for (const t of trees) {
+      const add = lastLeaf(t)!;
+      expect(countNodes(add.before)).toBe(countNodes(t) - 1);
+      expect(shape(finalTree(add.before, 'insert', add.value))).toEqual(shape(t));
+    }
+    expect(lastLeaf(null)).toBeNull();
+    expect(lastLeaf(fromSequence([5]))!.before).toBeNull();
+  });
+  it('آخرین گره‌ی درخت مثال ۵۰ است و ذخیره‌ی قدیمی هم خوانده می‌شود', () => {
+    expect(lastLeaf(slideTreeFor())!.value).toBe(50);
+    const legacy = toEntry(slideTreeFor());
+    expect(legacy.add).toBeNull();
+    expect(defaultAdd(legacy)!.value).toBe(50);
+    expect(toEntry(null)).toEqual({ tree: null, add: null });
+    const entry = { tree: fromSequence([4, 2]), add: { before: fromSequence([4]), value: 2 } };
+    expect(isEntry(entry)).toBe(true);
+    expect(toEntry(entry)).toEqual(entry);
+    expect(isEntry({ tree: fromSequence([4]), add: { before: 'x', value: 2 } })).toBe(false);
+    expect(isEntry({ tree: 'x' })).toBe(false);
+    expect(isEntry(null)).toBe(false);
+    expect(defaultAdd({ tree: null, add: null })).toBeNull();
+  });
+});
+function slideTreeFor() { return fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]); }
