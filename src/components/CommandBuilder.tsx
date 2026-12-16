@@ -3,7 +3,8 @@ import { builders } from './builders';
 
 const input = 'w-40 rounded-xl border border-line bg-bg px-3 py-2';
 
-export default function CommandBuilder({ kind, onAdd }: { kind: string; onAdd: (command: string) => void }) {
+/** nodes: مقدار گره‌های فعلی لیست به ترتیب؛ گره‌ها با شماره‌ی جایگاه انتخاب می‌شوند تا مقدار تکراری مشکلی نسازد. */
+export default function CommandBuilder({ kind, onAdd, nodes = [] }: { kind: string; onAdd: (command: string) => void; nodes?: string[] }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
   return (
@@ -11,15 +12,22 @@ export default function CommandBuilder({ kind, onAdd }: { kind: string; onAdd: (
       {builders[kind]!.map((a) => (
         <form key={a.label} className="flex flex-wrap items-center gap-2" onSubmit={(e) => {
           e.preventDefault();
-          const v = a.fields.map((_, i) => (values[a.label + i] ?? '').trim());
-          if (a.fields.some(([, optional], i) => !v[i] && !optional)) return setMessage('اول کادر کنار دکمه را پر کنید.');
+          const v = a.fields.map(([, type], i) => (values[a.label + i] ?? (type === 'nodeOrHead' ? '' : '')).trim());
+          if (a.fields.some(([, type], i) => type === 'node' && v[i] === '')) return setMessage(nodes.length ? 'اول یک گره را انتخاب کنید.' : 'لیست خالی است؛ اول یک گره درج کنید.');
+          if (a.fields.some(([, type], i) => !type && !v[i])) return setMessage('اول کادر کنار دکمه را پر کنید.');
           if (v.some((x) => /[\s,،()]/.test(x))) return setMessage('مقدار باید یک کلمه یا عدد، بدون فاصله و ویرگول باشد.');
           setMessage('');
           setValues({});
           onAdd(a.make(v));
         }}>
           <button className="w-48 rounded-xl bg-brand px-4 py-2 font-bold text-bg">{a.label}</button>
-          {a.fields.map(([placeholder], i) => (
+          {a.fields.map(([placeholder, type], i) => type === 'node' || type === 'nodeOrHead' ? (
+            <select key={placeholder} aria-label={placeholder} className={`${input} w-56`} value={values[a.label + i] ?? ''}
+              onChange={(e) => setValues({ ...values, [a.label + i]: e.target.value })}>
+              <option value="">{type === 'nodeOrHead' ? 'سر لیست (head)' : nodes.length ? 'یک گره انتخاب کنید…' : 'لیست خالی است'}</option>
+              {nodes.map((data, idx) => <option key={idx} value={idx}>{`گره ${(idx + 1).toLocaleString('fa-IR')}: ${data}`}</option>)}
+            </select>
+          ) : (
             <input key={placeholder} aria-label={placeholder} placeholder={placeholder} className={input}
               value={values[a.label + i] ?? ''} onChange={(e) => setValues({ ...values, [a.label + i]: e.target.value })} />
           ))}

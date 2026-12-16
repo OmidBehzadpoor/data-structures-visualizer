@@ -85,7 +85,7 @@ export default function GrowthPage() {
       </header>
       <Tabs
         sim={<>
-          <Block n="۱" title="رشد توابع را مقایسه کنید" hint="تابع‌ها را روشن و خاموش کنید و n را تا یک میلیون ببرید. در محور خطی، ۲ⁿ و n! از بالا بریده می‌شوند؛ محور لگاریتمی همه را کامل نشان می‌دهد و چندجمله‌ای‌ها را در محور n لگاریتمی خط راست می‌بینید.">
+          <Block n="۱" title="رشد توابع را مقایسه کنید" help="هر دکمه یک تابع را روی نمودار روشن یا خاموش می‌کند. «مقیاس لگاریتمی» کمک می‌کند توابع بسیار تند مثل 2ⁿ و n! هم روی نمودار جا شوند." hint="تابع‌ها را روشن و خاموش کنید و n را تا یک میلیون ببرید. در محور خطی، ۲ⁿ و n! از بالا بریده می‌شوند؛ محور لگاریتمی همه را کامل نشان می‌دهد و چندجمله‌ای‌ها را در محور n لگاریتمی خط راست می‌بینید.">
             <div className="flex flex-wrap gap-2">
               {keys.map((k) => (
                 <button key={k} aria-pressed={chosen.includes(k)} onClick={() => setChosen(chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k])}
@@ -109,7 +109,7 @@ export default function GrowthPage() {
             </>}
             {!chosen.length && <p className="text-muted">حداقل یک تابع را روشن کنید.</p>}
           </Block>
-          <Block n="۲" title="آیا f(n) از مرتبه‌ی g(n) است؟" hint={`یک مثال انتخاب کنید و c و n₀ را عوض کنید. بررسی تا n = ${CHECK_UP_TO.toLocaleString('fa-IR')} انجام می‌شود.`}>
+          <Block n="۲" title="آیا f(n) از مرتبه‌ی g(n) است؟" help="اگر نابرابری برای همه‌ی nهای بزرگ‌تر از n₀ برقرار باشد، f از مرتبه‌ی g است. c و n₀ را عوض کنید تا ببینید چه مقدارهایی جواب می‌دهند و کدام نه." hint={`یک مثال انتخاب کنید و c و n₀ را عوض کنید. بررسی تا n = ${CHECK_UP_TO.toLocaleString('fa-IR')} انجام می‌شود.`}>
             <div className="flex flex-wrap gap-2">
               {pairs.map((p, i) => <button key={p.label} aria-pressed={pi === i} onClick={() => pick(i)} className={`rounded-full border border-line px-3 py-1 text-sm ${pi === i ? 'bg-brand font-bold text-bg' : ''}`}>{p.label}</button>)}
             </div>

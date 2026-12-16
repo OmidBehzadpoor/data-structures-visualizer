@@ -44,7 +44,7 @@ export default function InsertionAnalysisPage() {
       </header>
       <Tabs
         sim={<>
-          <Block n="۱" title="آرایه را بنویسید" hint="t_j یعنی شرط while در دور j چند بار اجرا می‌شود. بهترین و بدترین حالت را با دکمه‌ها ببینید.">
+          <Block n="۱" title="آرایه را بنویسید" help="عددها را با فاصله یا ویرگول بنویسید. «بهترین حالت» آرایه‌ی مرتب و «بدترین حالت» آرایه‌ی وارونه است." hint="t_j یعنی شرط while در دور j چند بار اجرا می‌شود. بهترین و بدترین حالت را با دکمه‌ها ببینید.">
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); apply(text); }}>
               <input aria-label="آرایه" dir="ltr" value={text} onChange={(e) => setText(e.target.value)} className={`${field} min-w-0 flex-1 font-mono`} />
               <button className="rounded-xl bg-brand px-5 py-2 font-bold text-bg">محاسبه</button>
@@ -52,7 +52,7 @@ export default function InsertionAnalysisPage() {
             <div className="flex flex-wrap gap-2">{presets.map((p) => <button key={p.label} className={chip} onClick={() => apply(p.make().join(' '))}>{p.label}</button>)}</div>
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
           </Block>
-          <Block n="۲" title={`مقدار t_j در هر دور (n = ${n.toLocaleString('fa-IR')})`}>
+          <Block n="۲" title={`مقدار t_j در هر دور (n = ${n.toLocaleString('fa-IR')})`} help="t_j تعداد دفعاتی است که شرط while در دور j اجرا می‌شود. هر ستون یک دور را نشان می‌دهد و عدد بالایش t_j است.">
             {rows.length === 0 ? <p className="text-muted">برای دیدن دورها حداقل دو عدد لازم است.</p> : (
               <ul dir="ltr" className="flex items-end gap-2 overflow-x-auto pb-1">
                 {rows.map((r) => (
@@ -65,7 +65,7 @@ export default function InsertionAnalysisPage() {
               </ul>
             )}
           </Block>
-          <Block n="۳" title="تعداد اجرای هر خط" hint="هر خط در مجموع چند بار اجرا می‌شود؛ هزینه‌ی هر اجرا c است.">
+          <Block n="۳" title="تعداد اجرای هر خط" help="برای هر خط الگوریتم، تعداد کل دفعات اجرا روی آرایه‌ی شما نوشته شده است. هزینه‌ی هر اجرا مقدار ثابت c است." hint="هر خط در مجموع چند بار اجرا می‌شود؛ هزینه‌ی هر اجرا c است.">
             <table dir="ltr" className="w-full text-left">
               <thead className="text-muted"><tr><th className="p-1">line</th><th>cost</th><th>times</th></tr></thead>
               <tbody>{counts.map(([line, c, times]) => (

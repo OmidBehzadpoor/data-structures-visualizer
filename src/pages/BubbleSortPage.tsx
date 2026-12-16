@@ -1,3 +1,4 @@
+import Heading from '../components/Help';
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { bubbleSortSteps } from '../algorithms/bubbleSort';
 import { parseInput } from '../algorithms/parseInput';
@@ -37,6 +38,7 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
   return (
     <div onKeyDown={onKey} className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className={`${panel} min-w-0 space-y-4`} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="ستون‌ها مقدارها را نشان می‌دهند. زرد (؟): دو عنصر در حال مقایسه، صورتی (⇄): جابه‌جایی، سبز (✓): جای نهایی. شمارنده‌ها دور، مقایسه و جابه‌جایی تا این مرحله‌اند." />
         <div className="stage rounded-2xl p-3 sm:p-5">
           <dl className="mb-3 flex flex-wrap gap-x-6 text-sm text-slate-300">
             {([['دور', s.pass], ['مقایسه', s.comparisons], ['جابه‌جایی', s.swaps]] as const).map(([label, v]) => (

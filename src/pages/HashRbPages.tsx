@@ -1,3 +1,4 @@
+import Heading from '../components/Help';
 import { useMemo, useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
 import { hashChainCode, hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
@@ -17,7 +18,7 @@ function Shell({ title, sub, notes, controls, error, children }: { title: string
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">{title}<span className="block text-base font-normal text-muted">({sub})</span></h1>
-      <Tabs lesson={<Notes t={notes} />} sim={<><Block n="۱" title="ورودی را بدهید">{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</Block>{children}</>} />
+      <Tabs lesson={<Notes t={notes} />} sim={<><Block n="۱" title="ورودی را بدهید" help="مقدارهای این بخش را عوض کنید؛ شبیه‌ساز با همان ورودی از اول اجرا می‌شود و هر خانه‌ی جدول را مرحله‌به‌مرحله نشان می‌دهد.">{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</Block>{children}</>} />
     </div>
   );
 }
@@ -28,6 +29,7 @@ function HashSim({ mode, m, ops, pr }: { mode: HashMode; m: number; ops: { name:
   const s = steps[player.index]!;
   return (
     <section className={panel} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="هر ردیف یک خانه‌ی جدول است. خانه‌ی علامت‌دار در همین مرحله بررسی می‌شود و NIL یعنی خانه خالی است." />
       <div dir="ltr" className="space-y-1 font-mono">
         {s.state.slots.map((c, i) => (
           <div key={i} className="flex items-center gap-2">
@@ -114,6 +116,7 @@ function RbSim({ before, op }: { before: RBOp[]; op: RBOp }) {
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="درخت قرمز-سیاه: رنگ هر گره و بازچرخش‌ها در هر مرحله نشان داده می‌شوند." />
         <Tree root={s.state.root} hl={s.highlight} /><Legend />
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
         <Player player={player} />
@@ -166,7 +169,7 @@ export function RedBlackPage() {
           'حذف: مثل درخت جستجوی دودویی حذف می‌کنیم؛ اگر گره‌ی برداشته‌شده سیاه بود، ارتفاع سیاه به هم می‌خورد و با چهار حالت (وابسته به برادر x) اصلاح می‌شود.',
         ]} />}
         sim={<>
-          <Block n="۱" title="یک عمل روی درخت انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود و مرحله‌به‌مرحله، با حالت‌ها و تغییر رنگ‌ها، نشان داده می‌شود.">
+          <Block n="۱" title="یک عمل روی درخت انجام دهید" help="عدد را بنویسید و درج یا حذف را بزنید. بازچرخش‌ها و تغییر رنگ‌ها مرحله‌به‌مرحله دیده می‌شوند و «برگشت» آخرین تغییر را لغو می‌کند." hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود و مرحله‌به‌مرحله، با حالت‌ها و تغییر رنگ‌ها، نشان داده می‌شود.">
             <div className="flex flex-wrap items-center gap-2">
               <label className="text-sm">عدد <input aria-label="عدد" inputMode="numeric" autoComplete="off" dir="ltr" className={`${field} w-24 font-mono`} value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && exec('insert')} /></label>
               <span className="text-sm text-muted">{n.toLocaleString('fa-IR')} گره از {MAX_RB.toLocaleString('fa-IR')}</span>

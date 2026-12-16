@@ -1,3 +1,4 @@
+import Heading from '../components/Help';
 import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
 import { parseInput } from '../algorithms/parseInput';
@@ -20,6 +21,7 @@ function Simulator({ kind, values }: { kind: SortKey; values: number[] }) {
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className={panel} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="ستون‌ها مقدارها را نشان می‌دهند. زرد (؟): دو عنصر در حال مقایسه، صورتی (⇄): جابه‌جایی یا انتقال، سبز (✓): جای نهایی. شمارنده‌ها تعداد مقایسه و جابه‌جایی تا این مرحله‌اند." />
         <div className="stage rounded-2xl p-3 text-slate-200">
           <p className="flex flex-wrap gap-x-6 text-sm">{s.stats.map(([label, v]) => <span key={label}>{label}: <b className="text-xl">{v.toLocaleString('fa-IR')}</b></span>)}</p>
           <ArrayBars items={s.items} highlight={step.highlight} swapping={s.moving} sorted={s.sorted} />

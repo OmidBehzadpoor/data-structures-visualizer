@@ -17,6 +17,11 @@ export default function LinkedListPage() {
         { label: 'درج پشت‌سرهم', ops: 'insert_after head c, insert_after head b, insert_after head a, get 1, find c' },
         { label: 'find ناموفق', ops: 'insert_after head a, find b' },
       ]}
+      nodeLabels={(s) => {
+        const out: string[] = [];
+        for (let id = s.nodes.head!.next; id && id !== 'head' && out.length <= s.n; id = s.nodes[id]!.next) out.push(s.nodes[id]!.data ?? '');
+        return out;
+      }}
       run={(ops) => listSteps(ops)} View={LinkedListView}
     />
   );

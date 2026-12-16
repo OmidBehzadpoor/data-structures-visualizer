@@ -52,7 +52,7 @@ export default function RecursionPage() {
       </header>
       <Tabs
         sim={<>
-          <Block n="۱" title="رابطه‌ی بازگشتی را بنویسید" hint="شکل رابطه: T(n) = a·T(n/b) + n^p · lg^k n. یک مثال درس را انتخاب کنید یا مقدارها را عوض کنید.">
+          <Block n="۱" title="رابطه‌ی بازگشتی را بنویسید" help="a تعداد زیرمسئله‌ها، b ضریب کوچک‌شدن اندازه، p توان n و k توان lg n در f(n) است. مثلاً 4T(n/2)+n² یعنی a=4، b=2، p=2 و k=0." hint="شکل رابطه: T(n) = a·T(n/b) + n^p · lg^k n. یک مثال درس را انتخاب کنید یا مقدارها را عوض کنید.">
             <div className="flex flex-wrap gap-2">
               {presets.map((x) => <button key={x.label} className="rounded-full border border-line px-3 py-1 text-sm hover:bg-soft" onClick={() => setV({ a: String(x.a), b: String(x.b), p: String(x.p), k: String(x.k) })}>{x.label}</button>)}
             </div>
@@ -62,7 +62,7 @@ export default function RecursionPage() {
             {!valid && <p role="alert" className="font-bold text-swap">⚠ a عدد صحیح ۱ تا ۵۰، b عدد صحیح ۲ تا ۱۰، p بین ۰ و ۵ و k عدد صحیح بین ‎−۳ و ۳ باشد.</p>}
           </Block>
           {res && (
-            <Block n="۲" title="جواب">
+            <Block n="۲" title="جواب" help="حالت قضیه‌ی اصلی و جواب نوشته می‌شود. جدول پایین T(n) را دقیق حساب می‌کند؛ اگر جواب درست باشد، ستون آخر به یک عدد ثابت نزدیک می‌شود.">
               <Formula tex={`T(n)=${a}\\,T(n/${b}) + n^{${p}}${k === 0 ? '' : `\\lg^{${k}} n`}`} />
               <p>log<sub>b</sub>a = <b dir="ltr">{res.logba.toFixed(3)}</b></p>
               {res.applies

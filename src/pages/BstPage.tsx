@@ -1,3 +1,4 @@
+import Heading from '../components/Help';
 import { useEffect, useMemo, useState } from 'react';
 import { bstCode, bstSteps, contains, countNodes, defaultAdd, finalTree, fromSequence, isEntry, isTree, MAX_ABS, MAX_NODES, toEntry, type BstEntry, type Op, type STree } from '../algorithms/bst';
 import { parseInput } from '../algorithms/parseInput';
@@ -33,6 +34,7 @@ function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; va
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="درخت جستجوی دودویی: هر گره از گره‌های سمت چپش بزرگ‌تر و از گره‌های سمت راستش کوچک‌تر است. مرحله‌ها مسیر جستجو و تغییرهای درخت را نشان می‌دهند." />
         <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} calls={step.state.calls} done={last && step.state.result !== ''} />
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
         {step.state.calls && step.state.calls.length > 0 && <p className="text-center text-sm text-muted" dir="auto">پشته‌ی فراخوانی: {step.state.calls.map((id) => nodeLabel(step.state.root, id)).join(' ‹ ')}</p>}
@@ -91,7 +93,7 @@ export default function BstPage() {
       <h1 className="text-3xl font-black sm:text-5xl">درخت جستجوی دودویی<span className="block text-base font-normal text-muted">(Binary Search Tree)</span></h1>
       <Tabs
         sim={<>
-          <Block n="۱" title="یک عمل روی درخت انجام دهید" hint="درخت پایین از قبل ساخته شده است: هر گره از همه‌ی گره‌های سمت چپش بزرگ‌تر و از همه‌ی گره‌های سمت راستش کوچک‌تر است. یک عدد بنویسید و یکی از دکمه‌ها را بزنید؛ هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
+          <Block n="۱" title="یک عمل روی درخت انجام دهید" help="عدد را بنویسید و یک دکمه بزنید: درج، جستجو، حذف، کمینه، بیشینه یا یکی از پیمایش‌ها. «برگشت» آخرین تغییر درخت را لغو می‌کند." hint="درخت پایین از قبل ساخته شده است: هر گره از همه‌ی گره‌های سمت چپش بزرگ‌تر و از همه‌ی گره‌های سمت راستش کوچک‌تر است. یک عدد بنویسید و یکی از دکمه‌ها را بزنید؛ هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود.">
             <div className="flex flex-wrap items-center gap-2">
               <label className="text-sm">عدد <input aria-label="عدد" inputMode="numeric" autoComplete="off" dir="ltr" className={`${field} w-24 font-mono`} value={value}
                 onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && execute('search')} /></label>

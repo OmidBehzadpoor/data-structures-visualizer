@@ -1,3 +1,4 @@
+import Heading from '../components/Help';
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
@@ -35,6 +36,7 @@ function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: n
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="هرم هم به شکل درخت و هم به شکل آرایه نشان داده می‌شود و هر گره با خانه‌ی متناظرش در آرایه یکی است. مراحل را پخش کنید تا جابه‌جایی‌ها را ببینید." />
         <svg style={{ direction: 'ltr' }} viewBox="0 0 640 330" className="stage w-full rounded-2xl" role="img" aria-label={`هرم: ${a.map(show).join('، ')}`}>
           {a.slice(0, size).map((v, n) => {
             const i = n + 1, [x, y] = xy(i), up = i > 1 ? xy(i >> 1) : null;
@@ -104,7 +106,7 @@ export default function HeapPage() {
       <h1 className="text-3xl font-black sm:text-5xl">هرم و صف اولویت (Heap)</h1>
       <Tabs
         sim={<>
-      <Block n="۱" title="یک عمل روی هرم انجام دهید" hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود. نوع هرم را انتخاب کنید؛ شبیه‌ساز و کد با آن عوض می‌شوند.">
+      <Block n="۱" title="یک عمل روی هرم انجام دهید" help="عمل‌ها روی هرم فعلی انجام می‌شوند و «برگشت» آخرین تغییر را لغو می‌کند. برای درج یا تغییر کلید، عدد را در کادر کلید بنویسید. «شروع با آرایه‌ی دلخواه» هرم را با آرایه‌ی خودتان از اول می‌سازد." hint="هر عمل روی نتیجه‌ی عمل قبلی اجرا می‌شود. نوع هرم را انتخاب کنید؛ شبیه‌ساز و کد با آن عوض می‌شوند.">
         <div className="flex flex-wrap gap-2" role="group" aria-label="نوع هرم">
           {kinds.map(([v, l]) => <button key={v} aria-pressed={kind === v} className={`rounded-full border border-line px-4 py-1 ${kind === v ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`} onClick={() => { setKind(v); setRun((r) => ({ ...r, id: -1 })); }}>{l}</button>)}
         </div>

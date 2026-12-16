@@ -1,3 +1,4 @@
+import Heading from '../components/Help';
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,6 +22,7 @@ function Simulator(p: { adj: Adj; pos?: Pos; directed: boolean; start: string; e
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
+      <Heading title="شبیه‌ساز" help="درخت یا گراف را می‌بینید. گره‌های رنگی در همین مرحله بررسی می‌شوند؛ «پخش» پیمایش را خودکار اجرا می‌کند و جمله‌ی زیر شکل ترتیب کار را می‌گوید." />
         <Network adj={p.adj} pos={p.pos} directed={p.directed} current={s.current} marked={s.marked} waiting={s.frontier} />
         <p className="text-xs">✓ علامت‌خورده · ؟ در حال بررسی · خط‌چین: در انتظار</p>
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
@@ -93,7 +95,7 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
       <h1 className="text-3xl font-black sm:text-5xl">{lesson.title}</h1>
       <Tabs
         sim={<>
-      <Block n="۱" title={isTree ? 'درخت را بسازید' : 'گراف را بسازید'} hint={isTree ? 'پدر را انتخاب کنید، نام فرزند را بنویسید (یک یا دو حرف انگلیسی) و دکمه را بزنید.' : 'نام دو رأس را بنویسید (مثلاً a و d) تا بینشان یال کشیده شود.'}>
+      <Block n="۱" title={isTree ? 'درخت را بسازید' : 'گراف را بسازید'} help={isTree ? 'پدر را از فهرست انتخاب کنید، نام فرزند را بنویسید و «افزودن فرزند» را بزنید. گره‌ی تازه زیر پدرش اضافه می‌شود. با حذف یک گره، زیردرختش هم حذف می‌شود و «برگشت» آخرین تغییر را لغو می‌کند.' : 'نام دو رأس را بنویسید تا بینشان یال کشیده شود؛ رأسی که وجود ندارد ساخته می‌شود. تیک «جهت‌دار» یال‌ها را یک‌طرفه می‌کند و «برگشت» آخرین تغییر را لغو می‌کند.'} hint={isTree ? 'پدر را انتخاب کنید، نام فرزند را بنویسید (یک یا دو حرف انگلیسی) و دکمه را بزنید.' : 'نام دو رأس را بنویسید (مثلاً a و d) تا بینشان یال کشیده شود.'}>
         <form className="flex flex-wrap items-center gap-3" onSubmit={(e) => { e.preventDefault(); add(); }}>
           {isTree
             ? select('پدر', a || root || '', setA)
@@ -122,7 +124,7 @@ export default function SearchPage({ kind }: { kind: 'tree' | 'graph' }) {
         </details>
         {'error' in parsed && <p role="alert" className="font-bold text-swap">⚠ {parsed.error}</p>}
       </Block>
-      <Block n="۲" title="پیمایش را تنظیم کنید و پخش را بزنید">
+      <Block n="۲" title="پیمایش را تنظیم کنید و پخش را بزنید" help="BFS گره‌ها را سطح‌به‌سطح می‌بیند و DFS تا ته یک شاخه می‌رود و بعد برمی‌گردد. اگر یک مقصد انتخاب کنید، جست‌وجو برای رسیدن به همان گره انجام می‌شود؛ «پیمایش کامل» همه‌ی گره‌ها را می‌بیند.">
         <div className="flex flex-wrap gap-4">
           <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
             <option value="bfs">سطحی (BFS)</option><option value="dfs">عمقی (DFS)</option>

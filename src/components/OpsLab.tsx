@@ -19,6 +19,8 @@ type Props<S extends object> = {
   capacity?: { min: number; max: number; initial: number };
   validate?: (ops: Op[]) => string | null;
   run: (ops: Op[], size: number) => Step<S>[];
+  /** مقدار گره‌های فعلی برای فهرست انتخاب (لیست پیوندی) */
+  nodeLabels?: (state: S) => string[];
   View: ComponentType<{ step: Step<S> }>;
 };
 
@@ -57,6 +59,7 @@ export default function OpsLab<S extends object>(p: Props<S>) {
   const { ops, size: capacity } = applied;
   const build = useCallback(() => p.run(ops, capacity), [p.run, ops, capacity]);
 
+  const labels = p.nodeLabels ? p.nodeLabels(p.run(ops, capacity).at(-1)!.state) : undefined;
   const commands = text.split(/[,،\n]+/).map((c) => c.trim()).filter(Boolean);
 
   return (
@@ -66,15 +69,15 @@ export default function OpsLab<S extends object>(p: Props<S>) {
         <p dir="ltr" className="text-right text-muted">({p.en})</p>
       </header>
       <Tabs lesson={p.lesson} sim={<>
-      <Block n="۱" title="یک عمل را اجرا کنید" hint="مقدار را بنویسید و دکمه را بزنید. هر عمل روی نتیجه‌ی قبلی انجام می‌شود.">
-        <CommandBuilder kind={p.en} onAdd={(command) => {
+      <Block n="۱" title="یک عمل را اجرا کنید" help="هر دکمه یک دستور را به فهرست عمل‌ها اضافه و همان لحظه اجرا می‌کند و فقط همان عمل جدید پخش می‌شود. اگر کنار دکمه کادر یا فهرست هست، اول آن را پر یا انتخاب کنید." hint="مقدار را بنویسید و دکمه را بزنید. هر عمل روی نتیجه‌ی قبلی انجام می‌شود.">
+        <CommandBuilder kind={p.en} nodes={labels} onAdd={(command) => {
           const before = p.run(applied.ops, applied.size).length - 1;
           const next = [...(text === 'size' ? [] : commands), command].join(', ');
           if (parseOps(next, p.spec).ok) { apply(next, size); setStart(before); } else apply(next, size);
         }} />
         {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
       </Block>
-      <Block n="۲" title="عمل‌های انجام‌شده">
+      <Block n="۲" title="عمل‌های انجام‌شده" help="دستورهایی که تا الان اجرا شده‌اند، به ترتیب. «حذف آخرین عمل» آخرین دستور را برمی‌دارد، «از نو» همه را پاک می‌کند و دکمه‌های «نمونه» یک فهرست آماده‌ی درس را بارگذاری می‌کنند.">
         <ol dir="ltr" className="flex flex-wrap gap-2 font-mono text-sm">
           {text !== 'size' && commands.map((c, i) => <li key={i} className="rounded-lg bg-soft px-2 py-1">{c}</li>)}
         </ol>

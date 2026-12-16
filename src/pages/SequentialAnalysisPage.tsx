@@ -56,7 +56,7 @@ export default function SequentialAnalysisPage() {
       </header>
       <Tabs
         sim={<>
-          <Block n="۱" title="یک الگوریتم را انتخاب کنید">
+          <Block n="۱" title="یک الگوریتم را انتخاب کنید" help="هر گزینه یک الگوریتم از تمرین‌های درس است و کدش زیر دکمه‌ها نمایش داده می‌شود.">
             <div className="flex flex-wrap gap-2">
               {(Object.keys(algos) as LoopAlgo[]).map((k) => (
                 <button key={k} aria-pressed={algo === k} onClick={() => { setAlgo(k); setText(k === 'halving' ? '8' : '5'); }}
@@ -65,7 +65,7 @@ export default function SequentialAnalysisPage() {
             </div>
             <CodeBlock code={a.code} />
           </Block>
-          <Block n="۲" title="n را بنویسید و تعداد اجرای دستورها را ببینید" hint={halving ? 'n باید توانی از ۲ باشد (۱، ۲، ۴، ۸، …).' : `n عددی بین ۱ تا ${a.max.toLocaleString('fa-IR')}.`}>
+          <Block n="۲" title="n را بنویسید و تعداد اجرای دستورها را ببینید" help="n را بنویسید تا تعداد دفعات اجرای دستورهای ساده‌ی الگوریتم شمرده شود. نمودار پایین رشد این تعداد را برای nهای کوچک‌تر نشان می‌دهد." hint={halving ? 'n باید توانی از ۲ باشد (۱، ۲، ۴، ۸، …).' : `n عددی بین ۱ تا ${a.max.toLocaleString('fa-IR')}.`}>
             <label className="flex items-center gap-3">n
               <input dir="ltr" inputMode="numeric" value={text} onChange={(e) => setText(e.target.value)} className="w-28 rounded-xl border border-line bg-bg px-3 py-2 font-mono" />
             </label>
