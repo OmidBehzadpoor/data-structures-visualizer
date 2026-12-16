@@ -7,6 +7,7 @@ import { analysisCode, costRows, derivation, exampleInput, improvedCode, lesson,
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 import ArrayBars from '../visualizers/ArrayBars';
+import { barsFrame } from '../gif/frames';
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
 const panel = 'rounded-3xl border border-line bg-panel p-4 sm:p-6';
@@ -54,7 +55,7 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
         <p aria-live={player.playing ? 'off' : 'polite'} className="min-h-16 rounded-2xl bg-soft px-4 py-3 text-center text-lg font-medium">
           {step.message}
         </p>
-        <Player player={player} />
+        <Player player={player} gif={(i) => { const t = steps[i]!; return barsFrame(t.state.items, t.highlight, t.state.action === 'swap', t.state.sorted, t.message); }} />
       </section>
 
       <div className="min-w-0 space-y-5">

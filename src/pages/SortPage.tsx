@@ -7,6 +7,7 @@ import { sorts, type SortKey } from '../content/sorts';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 import ArrayBars from '../visualizers/ArrayBars';
+import { barsFrame } from '../gif/frames';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 
@@ -33,7 +34,7 @@ function Simulator({ kind, values }: { kind: SortKey; values: number[] }) {
           <p className="mt-2 text-center text-xs">زرد (؟): در حال بررسی · صورتی (⇄): در حال انتقال · سبز (✓): در جای نهایی</p>
         </div>
         <p aria-live={player.playing ? 'off' : 'polite'} className="rounded-2xl bg-soft p-3 text-center text-lg">{step.message}</p>
-        <Player player={player} />
+        <Player player={player} gif={(i) => { const t = steps[i]!; return barsFrame(t.state.items, t.highlight, t.state.moving, t.state.sorted, t.message); }} />
       </section>
       <section className={panel}>
         <CodeBlock code={code} activeLine={step.codeLine} />
