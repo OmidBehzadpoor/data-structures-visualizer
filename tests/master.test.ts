@@ -11,6 +11,14 @@ it('مثال‌ها و تمرین‌های درس', () => {
   expect(text(4, 2, 2, -1)).toBe('NA');
   expect(text(2, 2, 1)).toBe('Θ(n lg n)');
 });
+it('توان صفر n نوشته نمی‌شود و توان دلخواه n و lg پذیرفته می‌شود', () => {
+  expect(text(1, 2, 0)).toBe('Θ(lg n)');
+  expect(text(4, 2, 3, 1)).toBe('Θ(n³ lg n)');
+  expect(text(4, 2, 3, -1)).toBe('Θ(n³/lg n)');
+  expect(text(4, 2, 2, 2)).toBe('Θ(n² lg^3 n)');
+  const r = solveMaster({ a: 4, b: 2, p: 3, k: -1 });
+  expect(r.applies && r.regularity).toBe(0.75);
+});
 it('نسبت T به Θ به ثابت میل می‌کند', () => {
   const inp = { a: 4, b: 2, p: 2, k: 0 };
   const r = solveMaster(inp);
