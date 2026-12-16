@@ -38,11 +38,11 @@ function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: n
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="هرم هم به شکل درخت و هم به شکل آرایه نشان داده می‌شود و هر گره با خانه‌ی متناظرش در آرایه یکی است. مراحل را پخش کنید تا جابه‌جایی‌ها را ببینید." />
         <svg style={{ direction: 'ltr' }} viewBox="0 0 640 330" className="stage w-full rounded-2xl" role="img" aria-label={`هرم: ${a.map(show).join('، ')}`}>
-          {a.slice(0, size).map((v, n) => {
+          {a.map((v, n) => {
             const i = n + 1, [x, y] = xy(i), up = i > 1 ? xy(i >> 1) : null;
             return (
               <g key={i}>
-                {up && <line x1={up[0]} y1={up[1] + 18} x2={x} y2={y - 18} stroke="#aab4e8" strokeWidth="2" />}
+                {up && <line x1={up[0]} y1={up[1] + 18} x2={x} y2={y - 18} stroke={i > size ? '#35d6a4' : '#aab4e8'} strokeOpacity={i > size ? 0.5 : 1} strokeWidth="2" />}
                 <circle cx={x} cy={y} r="18" fill={fill(i)} />
                 <text x={x} y={y + 5} textAnchor="middle" fill="#0d1436" fontWeight="bold">{show(v)}</text>
               </g>

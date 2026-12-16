@@ -1,3 +1,4 @@
+import Seq from '../components/Seq';
 import Heading from '../components/Help';
 import { useEffect, useMemo, useState } from 'react';
 import { bstCode, bstSteps, contains, countNodes, defaultAdd, finalTree, fromSequence, isEntry, isTree, MAX_ABS, MAX_NODES, toEntry, type BstEntry, type Op, type STree } from '../algorithms/bst';
@@ -37,8 +38,8 @@ function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; va
       <Heading title="شبیه‌ساز" help="درخت جستجوی دودویی: هر گره از گره‌های سمت چپش بزرگ‌تر و از گره‌های سمت راستش کوچک‌تر است. مرحله‌ها مسیر جستجو و تغییرهای درخت را نشان می‌دهند." />
         <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} calls={step.state.calls} done={last && step.state.result !== ''} />
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
-        {step.state.calls && step.state.calls.length > 0 && <p className="text-center text-sm text-muted" dir="auto">پشته‌ی فراخوانی: {step.state.calls.map((id) => nodeLabel(step.state.root, id)).join(' ‹ ')}</p>}
-        {step.state.result && <p className="text-center font-bold" dir="auto">{step.state.result}</p>}
+        {step.state.calls && step.state.calls.length > 0 && <Seq className="text-sm text-muted" label="پشته‌ی فراخوانی (از ریشه)" values={step.state.calls.map((id) => nodeLabel(step.state.root, id)).join(' → ')} />}
+        {step.state.result && <Seq className="font-bold" label="خروجی" values={step.state.result.replace(/^خروجی:\s*/, '')} />}
         <Player player={player} />
       </section>
       <section className={panel}><CodeBlock code={bstCode[op]} activeLine={step.codeLine} /></section>

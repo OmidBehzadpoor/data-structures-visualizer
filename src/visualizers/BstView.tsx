@@ -1,3 +1,4 @@
+import Seq from '../components/Seq';
 import { inorder, heightOf, type STree } from '../algorithms/bst';
 
 type Placed = { id: number; label: number; x: number; y: number; parent: number | null };
@@ -51,8 +52,8 @@ export default function BstView({ root, path = [], highlight = [], done = false,
         })}
         {!root && <text x={width / 2} y={height / 2} textAnchor="middle" fill="#cbd5e1" fontSize="16">درخت خالی است</text>}
       </svg>
-      <p className="text-xs text-muted">عدد کنار گره: ترتیب بازدید یا چاپ · ؟ در حال بررسی · ✓ نتیجه · خط سفید ضخیم: مسیر طی‌شده · حلقه‌ی خط‌چین: فراخوانی در انتظار</p>
-      <p dir="ltr" className="font-mono text-sm" aria-label="پیمایش میان‌ترتیب">Inorder: {sorted || '—'}</p>
+      <p className="text-center text-xs text-muted">عدد کنار گره: ترتیب بازدید یا چاپ · ؟ در حال بررسی · ✓ نتیجه · خط سفید ضخیم: مسیر طی‌شده · حلقه‌ی خط‌چین: فراخوانی در انتظار</p>
+      <Seq className="text-sm" label="میان‌ترتیب (Inorder) درخت فعلی" values={sorted || '—'} />
     </div>
   );
 }

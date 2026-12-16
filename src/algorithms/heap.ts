@@ -68,6 +68,7 @@ export function heapSteps(input: number[], op: Op, key = 0, at = 1, kind: Kind =
       down(1, size);
     }
     size = 0;
+    if (record) steps.push({ state: { a: [...a], size }, highlight: [], codeLine: code.length, message: 'مرتب‌سازی تمام شد: همه‌ی خانه‌ها در جای نهایی خود (سبز) هستند.' });
   }
   if (op === 'extract') {
     if (size < 1) { add('underflow', 'هرم خالی است (heap underflow).'); return steps; }

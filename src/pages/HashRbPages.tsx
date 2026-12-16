@@ -127,14 +127,17 @@ function RbSim({ before, op }: { before: RBOp[]; op: RBOp }) {
 }
 const valid = (v: unknown) => Array.isArray(v) && v.every((o) => o && (o.name === 'insert' || o.name === 'delete') && Number.isInteger(o.k));
 const presets = [['درخت مثال', '10 20 30 15 25 5 1'], ['درج مرتب (چرخش‌های پشت‌سرهم)', '1 2 3 4 5 6 7'], ['درج وارونه', '7 6 5 4 3 2 1']];
+const exampleOps: RBOp[] = [10, 20, 30, 15, 25, 5, 1].map((k) => ({ name: 'insert' as const, k }));
 export function RedBlackPage() {
-  const history = useHistory<RBOp[]>('ds-rb', [], valid);
+  const history = useHistory<RBOp[]>('ds-rb', exampleOps, valid);
   const ops = history.value;
   const root = useMemo(() => rbTree(ops), [ops]);
   const [value, setValue] = useState('15');
   const [seq, setSeq] = useState('');
   const [error, setError] = useState('');
-  const [run, setRun] = useState<{ before: RBOp[]; op: RBOp; id: number } | null>(null);
+  const lastOf = (list: RBOp[], id: number) => (list.length ? { before: list.slice(0, -1), op: list.at(-1)!, id } : null);
+  // در شروع، آخرین عمل درخت نمایش داده می‌شود (در مثال درس: درج آخرین گره)
+  const [run, setRun] = useState<{ before: RBOp[]; op: RBOp; id: number } | null>(() => lastOf(ops, 1));
   const n = count(root);
   const exec = (name: 'insert' | 'delete') => {
     const t = value.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/−/g, '-');
@@ -153,8 +156,10 @@ export function RedBlackPage() {
     if (!r.ok) return setError(r.error);
     if (new Set(r.values).size !== r.values.length) return setError('مقدار تکراری ذخیره نمی‌شود؛ هر عدد را یک‌بار بنویسید.');
     if (r.values.length > MAX_RB) return setError(`حداکثر ${MAX_RB.toLocaleString('fa-IR')} عدد وارد کنید.`);
-    setError(''); setRun(null);
-    history.push(r.values.map((k) => ({ name: 'insert' as const, k })));
+    setError('');
+    const next = r.values.map((k) => ({ name: 'insert' as const, k }));
+    history.push(next);
+    setRun(lastOf(next, (run?.id ?? 0) + 1));
   };
   const btn = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
   return (
@@ -178,7 +183,8 @@ export function RedBlackPage() {
               <button className={btn} onClick={() => exec('insert')}>درج</button>
               <button className={btn} onClick={() => exec('delete')}>حذف</button>
               <button className={`${field} hover:bg-soft disabled:opacity-50`} disabled={!history.canUndo} onClick={() => { history.undo(); setRun(null); setError(''); }}>↶ برگشت</button>
-              <button className={`${field} hover:bg-soft`} onClick={() => { history.reset(); setRun(null); setError(''); }}>درخت خالی</button>
+              <button className={`${field} hover:bg-soft`} onClick={() => { history.push([]); setRun(null); setError(''); }}>درخت خالی</button>
+              <button className={`${field} hover:bg-soft`} onClick={() => { setError(''); history.push(exampleOps); setRun(lastOf(exampleOps, (run?.id ?? 0) + 1)); }}>مثال درس</button>
             </div>
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
             <details>
