@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bstCode, bstSteps, contains, countNodes, finalTree, fromSequence, heightOf, inorder, isTree, MAX_NODES, type Op, type STree } from '../src/algorithms/bst';
+import { bstCode, bstSteps, contains, countNodes, defaultAdd, finalTree, fromSequence, heightOf, inorder, isEntry, isTree, lastLeaf, MAX_NODES, toEntry, type Op, type STree } from '../src/algorithms/bst';
 
 const slideTree = () => fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]);
 const run = (t: STree, op: Op, v: number) => bstSteps(t, op, v);
@@ -121,3 +121,67 @@ describe('درخت جستجوی دودویی', () => {
     expect(isTree({ id: 1, label: 5, left: null })).toBe(false);
   });
 });
+
+describe('پیمایش‌ها', () => {
+  const slide = () => fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]);
+  const printed = (t: STree, op: Op) => run(t, op, 0).at(-1)!.state.result.replace('خروجی: ', '');
+  it('ترتیب خروجی', () => {
+    expect(printed(slide(), 'preorder')).toBe('28 20 17 19 25 22 34 30 32 70 50');
+    expect(printed(slide(), 'inorder')).toBe('17 19 20 22 25 28 30 32 34 50 70');
+    expect(printed(slide(), 'postorder')).toBe('19 17 22 25 20 32 30 50 70 34 28');
+  });
+  it('میان‌ترتیب مرتب است؛ حالت‌های مرزی', () => {
+    expect(printed(fromSequence([15, 10, 8, 5, 4, 3, 1]), 'inorder')).toBe('1 3 4 5 8 10 15');
+    expect(printed(fromSequence([7]), 'preorder')).toBe('7');
+    expect(printed(fromSequence([7]), 'postorder')).toBe('7');
+    for (const op of ['preorder', 'inorder', 'postorder'] as Op[]) {
+      const empty = run(null, op, 0);
+      expect(empty.at(-1)!.state.result).toBe('');
+      expect(empty.at(-1)!.message).toContain('تمام شد');
+    }
+  });
+  it('درخت دست‌نخورده، پشته‌ی فراخوانی خالی در پایان، خط کد و شناسه‌ها درست', () => {
+    const t = slide();
+    for (const op of ['preorder', 'inorder', 'postorder'] as Op[]) {
+      const steps = run(t, op, 0);
+      expect(steps.at(-1)!.state.calls).toEqual([]);
+      expect(steps.at(-1)!.state.path).toHaveLength(11);
+      for (const s of steps) {
+        expect(s.state.root).toBe(t);
+        if (s.codeLine > 0) expect(codeText(op, s.codeLine).length).toBeGreaterThan(0);
+        expect(s.state.calls!.length).toBeLessThanOrEqual(heightOf(t) + 1);
+      }
+      const lines = new Set(steps.map((s) => (s.codeLine ? codeText(op, s.codeLine) : '')));
+      expect(lines.has('print(node.label)') && lines.has('return') && lines.has('if node is None:')).toBe(true);
+    }
+    expect(codeText('inorder', run(t, 'inorder', 0).find((s) => s.message.includes('چاپ'))!.codeLine)).toBe('print(node.label)');
+  });
+});
+
+describe('درج پیش‌فرض صفحه', () => {
+  it('برداشتن آخرین برگ و درج دوباره‌اش همان درخت را می‌سازد', () => {
+    const trees = [slideTreeFor(), fromSequence([5]), fromSequence([1, 3, 4, 5, 8, 10, 15]), fromSequence([15, 10, 8, 5, 4, 3, 1]), fromSequence([1, 15, 3, 10, 4, 8, 5]), fromSequence([8, 3, 10, 1, 6])];
+    for (const t of trees) {
+      const add = lastLeaf(t)!;
+      expect(countNodes(add.before)).toBe(countNodes(t) - 1);
+      expect(shape(finalTree(add.before, 'insert', add.value))).toEqual(shape(t));
+    }
+    expect(lastLeaf(null)).toBeNull();
+    expect(lastLeaf(fromSequence([5]))!.before).toBeNull();
+  });
+  it('آخرین گره‌ی درخت مثال ۵۰ است و ذخیره‌ی قدیمی هم خوانده می‌شود', () => {
+    expect(lastLeaf(slideTreeFor())!.value).toBe(50);
+    const legacy = toEntry(slideTreeFor());
+    expect(legacy.add).toBeNull();
+    expect(defaultAdd(legacy)!.value).toBe(50);
+    expect(toEntry(null)).toEqual({ tree: null, add: null });
+    const entry = { tree: fromSequence([4, 2]), add: { before: fromSequence([4]), value: 2 } };
+    expect(isEntry(entry)).toBe(true);
+    expect(toEntry(entry)).toEqual(entry);
+    expect(isEntry({ tree: fromSequence([4]), add: { before: 'x', value: 2 } })).toBe(false);
+    expect(isEntry({ tree: 'x' })).toBe(false);
+    expect(isEntry(null)).toBe(false);
+    expect(defaultAdd({ tree: null, add: null })).toBeNull();
+  });
+});
+function slideTreeFor() { return fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]); }

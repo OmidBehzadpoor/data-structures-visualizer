@@ -1,8 +1,10 @@
 import type { Step } from './types';
 
 export type STree = { id: number; label: number; left: STree | null; right: STree | null } | null;
-export type Op = 'insert' | 'search' | 'delete' | 'min' | 'max';
-export type BstState = { root: STree; path: number[]; result: string };
+export type Op = 'insert' | 'search' | 'delete' | 'min' | 'max' | 'preorder' | 'inorder' | 'postorder';
+export type TraversalOp = 'preorder' | 'inorder' | 'postorder';
+export const traversalOps: TraversalOp[] = ['preorder', 'inorder', 'postorder'];
+export type BstState = { root: STree; path: number[]; result: string; calls?: number[] };
 
 export const MAX_NODES = 15;
 export const MAX_ABS = 999;
@@ -84,7 +86,15 @@ def delete(node, value):
             replaceNodeInParent(node, node.rightChild)
             # This works when node.rightChild is also None`;
 
+const traversalFn = (name: TraversalOp, body: string[]) => `def ${name}(node):
+    if node is None:
+        return
+${body.map((l) => `    ${l}`).join('\n')}`;
+
 export const bstCode: Record<Op, string> = {
+  preorder: traversalFn('preorder', ['print(node.label)', 'preorder(node.leftChild)', 'preorder(node.rightChild)']),
+  inorder: traversalFn('inorder', ['inorder(node.leftChild)', 'print(node.label)', 'inorder(node.rightChild)']),
+  postorder: traversalFn('postorder', ['postorder(node.leftChild)', 'postorder(node.rightChild)', 'print(node.label)']),
   search: `${nodeClass}\n\n${searchFn}`,
   insert: `${nodeClass}\n\n${insertFn}`,
   min: `${minFn}\n\n\n${maxFn}`,
@@ -134,7 +144,42 @@ export function isTree(v: unknown): boolean {
 
 export const contains = (t: STree, v: number): boolean => (t ? t.label === v || contains(v < t.label ? t.left : t.right, v) : false);
 
+const traversalName: Record<TraversalOp, string> = { preorder: 'پیش‌ترتیب', inorder: 'میان‌ترتیب', postorder: 'پس‌ترتیب' };
+
+// پیمایش‌ها: شماره‌ی کنار هر گره، ترتیب چاپ شدنش است
+function traversalSteps(tree: STree, kind: TraversalOp): Step<BstState>[] {
+  const steps: Step<BstState>[] = [];
+  const out: number[] = [];
+  const order: number[] = [];
+  const calls: number[] = [];
+  const L = (text: string) => lineOf(kind, text);
+  const push = (line: number, message: string, hl: number[] = []) =>
+    steps.push({ state: { root: tree, path: [...order], result: out.length ? `خروجی: ${out.join(' ')}` : '', calls: [...calls] }, highlight: hl.map(String), codeLine: line, message });
+  const visit = (n: STree) => {
+    if (n) calls.push(n.id);
+    push(L('if node is None:'), n ? `${kind}(${n.label}) فراخوانی شد؛ آیا node برابر None است؟ خیر` : `${kind}(None): فرزندی نیست و node برابر None است.`, n ? [n.id] : []);
+    if (!n) return push(L('return'), 'چیزی برای دیدن نیست؛ به گره‌ی بالاتر برمی‌گردیم.');
+    const print = () => {
+      out.push(n.label);
+      order.push(n.id);
+      push(L('print(node.label)'), `${n.label} چاپ شد.`, [n.id]);
+    };
+    const go = (child: STree, side: 'leftChild' | 'rightChild') => {
+      push(L(`${kind}(node.${side})`), `به زیردرخت ${side === 'leftChild' ? 'چپ' : 'راست'}ِ ${n.label} می‌رویم${child ? '' : ' (خالی است)'}.`, [n.id]);
+      visit(child);
+    };
+    if (kind === 'preorder') { print(); go(n.left, 'leftChild'); go(n.right, 'rightChild'); }
+    else if (kind === 'inorder') { go(n.left, 'leftChild'); print(); go(n.right, 'rightChild'); }
+    else { go(n.left, 'leftChild'); go(n.right, 'rightChild'); print(); }
+    calls.pop();
+  };
+  visit(tree);
+  push(0, `پیمایش ${traversalName[kind]} تمام شد.`);
+  return steps;
+}
+
 export function bstSteps(tree: STree, op: Op, value: number): Step<BstState>[] {
+  if (op === 'preorder' || op === 'inorder' || op === 'postorder') return traversalSteps(tree, op);
   let root = build(tree);
   let nextId = maxId(tree) + 1;
   let path: number[] = [];
@@ -299,3 +344,37 @@ export const finalTree = (tree: STree, op: Op, value: number): STree => bstSteps
 export function fromSequence(values: number[]): STree {
   return values.reduce<STree>((t, v) => finalTree(t, 'insert', v), null);
 }
+
+// ---- وضعیت ذخیره‌شده‌ی صفحه: درخت + آخرین درجی که آن را ساخته (اگر معلوم باشد) ----
+export type Added = { before: STree; value: number };
+export type BstEntry = { tree: STree; add: Added | null };
+
+const isAdded = (v: unknown): boolean => {
+  if (v === null) return true;
+  const a = v as Record<string, unknown>;
+  return typeof a === 'object' && Number.isInteger(a.value) && isTree(a.before);
+};
+export const isEntry = (v: unknown): boolean => {
+  if (v === null || typeof v !== 'object') return false;
+  const e = v as Record<string, unknown>;
+  return 'tree' in e && isTree(e.tree) && isAdded(e.add ?? null);
+};
+// ذخیره‌های قدیمی فقط خود درخت بودند
+export const toEntry = (v: unknown): BstEntry =>
+  v !== null && typeof v === 'object' && 'tree' in (v as object) ? { tree: (v as BstEntry).tree, add: (v as BstEntry).add ?? null } : { tree: v as STree, add: null };
+
+// آخرین گره در پیمایش سطحی همیشه یک برگ است؛ برداشتن و دوباره درج‌کردنش همان درخت را می‌سازد
+export function lastLeaf(tree: STree): Added | null {
+  if (!tree) return null;
+  const queue: NonNullable<STree>[] = [tree];
+  let last = tree;
+  for (let i = 0; i < queue.length; i += 1) {
+    last = queue[i]!;
+    if (last.left) queue.push(last.left);
+    if (last.right) queue.push(last.right);
+  }
+  return { before: finalTree(tree, 'delete', last.label), value: last.label };
+}
+
+// درجِ پیش‌فرضی که صفحه نشان می‌دهد
+export const defaultAdd = (e: BstEntry): Added | null => e.add ?? lastLeaf(e.tree);
