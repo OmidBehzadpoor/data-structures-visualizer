@@ -16,6 +16,10 @@ const field = 'rounded-xl border border-line bg-bg px-3 py-2';
 const main = 'rounded-xl bg-brand px-4 py-2 font-bold text-bg';
 const faDigits = (n: number) => n.toLocaleString('fa-IR');
 const start = fromSequence([28, 20, 34, 17, 25, 30, 70, 19, 22, 32, 50]);
+const startKey = JSON.stringify(start);
+const traversals: [Op, string][] = [['preorder', 'پیش‌ترتیب (Preorder)'], ['inorder', 'میان‌ترتیب (Inorder)'], ['postorder', 'پس‌ترتیب (Postorder)']];
+
+const nodeLabel = (t: STree, id: number): number | undefined => (t ? (t.id === id ? t.label : nodeLabel(t.left, id) ?? nodeLabel(t.right, id)) : undefined);
 
 type Run = { tree: STree; op: Op; value: number; id: number };
 
@@ -27,8 +31,9 @@ function Simulator({ tree, op, value }: { tree: STree; op: Op; value: number }) 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
-        <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} done={last && step.state.result !== ''} />
+        <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} calls={step.state.calls} done={last && step.state.result !== ''} />
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
+        {step.state.calls && step.state.calls.length > 0 && <p className="text-center text-sm text-muted" dir="auto">پشته‌ی فراخوانی: {step.state.calls.map((id) => nodeLabel(step.state.root, id)).join(' ‹ ')}</p>}
         {step.state.result && <p className="text-center font-bold" dir="auto">{step.state.result}</p>}
         <Player player={player} />
       </section>
@@ -60,7 +65,7 @@ export default function BstPage() {
     }
     if (op === 'insert' && contains(tree, v)) return setError(`${faDigits(v)} در درخت هست و مقدار تکراری ذخیره نمی‌شود.`);
     if (op === 'insert' && countNodes(tree) >= MAX_NODES) return setError(`درخت حداکثر ${faDigits(MAX_NODES)} گره دارد.`);
-    if ((op === 'min' || op === 'max') && !tree) return setError('درخت خالی است؛ ابتدا چند عدد درج کنید.');
+    if ((op === 'min' || op === 'max' || traversals.some(([o]) => o === op)) && !tree) return setError('درخت خالی است؛ ابتدا چند عدد درج کنید.');
     setError('');
     setRun({ tree, op, value: v, id: (run?.id ?? 0) + 1 });
     if (op === 'insert' || op === 'delete') history.push(finalTree(tree, op, v));
@@ -96,11 +101,22 @@ export default function BstPage() {
               <button className={`${field} hover:bg-soft disabled:opacity-50`} disabled={!history.canUndo} onClick={() => { history.undo(); setRun(null); }}>↶ برگشت</button>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted">نمونه‌ی سریع:</span>
-              {([['search', 22, 'جستجوی ۲۲'], ['insert', 26, 'درج ۲۶'], ['delete', 20, 'حذف ۲۰ (دو بچه)'], ['delete', 17, 'حذف ۱۷ (یک بچه)']] as [Op, number, string][]).map(([o, v, l]) => (
-                <button key={l} className="rounded-full border border-line px-3 py-1 hover:bg-soft" onClick={() => { setValue(String(v)); execute(o, v); }}>{l}</button>
-              ))}
+              <span className="text-muted">پیمایش درخت:</span>
+              {traversals.map(([o, l]) => <button key={o} className={main} onClick={() => execute(o)}>{l}</button>)}
             </div>
+            {JSON.stringify(tree) === startKey ? (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted">نمونه‌ی سریع:</span>
+                {([['search', 22, 'جستجوی ۲۲'], ['insert', 26, 'درج ۲۶'], ['delete', 20, 'حذف ۲۰ (دو بچه)'], ['delete', 17, 'حذف ۱۷ (یک بچه)']] as [Op, number, string][]).map(([o, v, l]) => (
+                  <button key={l} className="rounded-full border border-line px-3 py-1 hover:bg-soft" onClick={() => { setValue(String(v)); execute(o, v); }}>{l}</button>
+                ))}
+              </div>
+            ) : (
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                نمونه‌های سریع فقط برای درخت مثال‌اند و درخت شما تغییر کرده است.
+                <button className="rounded-full border border-line px-3 py-1 text-ink hover:bg-soft" onClick={() => { setRun(null); history.push(start); }}>بازگشت به درخت مثال</button>
+              </p>
+            )}
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
             <details>
               <summary className="cursor-pointer text-sm text-muted">ساخت درخت از چند عدد</summary>
@@ -123,6 +139,7 @@ export default function BstPage() {
         lesson={<section className={panel}>
           <div className="space-y-2">{bstLesson.definition.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>
           <div className="space-y-2">{bstLesson.operations.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>
+          <div className="space-y-2">{bstLesson.traversals.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</div>
           <p className="text-sm text-muted">{bstLesson.duplicates}</p>
         </section>}
         analysis={<>

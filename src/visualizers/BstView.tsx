@@ -19,9 +19,9 @@ function place(t: STree): Placed[] {
   return out;
 }
 
-type Props = { root: STree; path?: number[]; highlight?: string[]; done?: boolean };
+type Props = { root: STree; path?: number[]; highlight?: string[]; done?: boolean; calls?: number[] };
 
-export default function BstView({ root, path = [], highlight = [], done = false }: Props) {
+export default function BstView({ root, path = [], highlight = [], done = false, calls = [] }: Props) {
   const nodes = place(root);
   const at = new Map(nodes.map((n) => [n.id, n]));
   const width = Math.max(320, nodes.length * STEP_X + PAD);
@@ -41,6 +41,7 @@ export default function BstView({ root, path = [], highlight = [], done = false 
           const order = path.indexOf(n.id) + 1;
           return (
             <g key={n.id}>
+              {calls.includes(n.id) && !now && <circle cx={n.x} cy={n.y} r="25" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="4 3" />}
               <circle cx={n.x} cy={n.y} r="19" fill={now ? (done ? '#35d6a4' : '#ffc247') : '#6f86ff'} stroke="#fff" strokeWidth={order ? 3 : 1} />
               <text x={n.x} y={n.y + 5} textAnchor="middle" fill="#0d1436" fontWeight="bold" fontSize={String(n.label).length > 3 ? 12 : 15}>{n.label}</text>
               {now && <text x={n.x} y={n.y + 36} textAnchor="middle" fill="#fff" fontSize="14" fontWeight="bold">{done ? '✓' : '؟'}</text>}
@@ -50,7 +51,7 @@ export default function BstView({ root, path = [], highlight = [], done = false 
         })}
         {!root && <text x={width / 2} y={height / 2} textAnchor="middle" fill="#cbd5e1" fontSize="16">درخت خالی است</text>}
       </svg>
-      <p className="text-xs text-muted">عدد کنار گره: ترتیب بازدید · ؟ در حال بررسی · ✓ نتیجه · خط سفید ضخیم: مسیر طی‌شده</p>
+      <p className="text-xs text-muted">عدد کنار گره: ترتیب بازدید یا چاپ · ؟ در حال بررسی · ✓ نتیجه · خط سفید ضخیم: مسیر طی‌شده · حلقه‌ی خط‌چین: فراخوانی در انتظار</p>
       <p dir="ltr" className="font-mono text-sm" aria-label="پیمایش میان‌ترتیب">Inorder: {sorted || '—'}</p>
     </div>
   );
