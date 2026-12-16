@@ -14,9 +14,9 @@ export default function QueueView({ step }: { step: Step<QueueState> }) {
           {cells.map((value, i) => {
             const active = step.highlight.includes(`cell-${i}`);
             const used = inQueue(i);
-            const style = active ? 'bg-compare text-deep font-bold ring-2 ring-white' : used ? 'bg-bar text-white' : 'border border-dashed border-white/40 text-slate-400';
+            const style = active ? 'bg-compare text-deep font-bold ring-2 ring-st1' : used ? 'bg-bar text-white' : 'border border-dashed border-st-dash text-st4';
             return (
-              <li key={i} className="flex w-16 flex-col items-center gap-1 text-xs text-slate-200">
+              <li key={i} className="flex w-16 flex-col items-center gap-1 text-xs text-st2">
                 <span className="h-4">{num > 0 && i === first ? 'first ▼' : ''}</span>
                 <div className={`flex h-12 w-full items-center justify-center rounded-lg px-1 text-sm transition-colors ${style}`}>
                   <span className="truncate font-mono" title={value}>{value}</span>
@@ -28,7 +28,7 @@ export default function QueueView({ step }: { step: Step<QueueState> }) {
           })}
         </ol>
       </div>
-      <p className="text-center text-xs text-slate-300">tail = (num + first) % max_size = {tail} · خانه‌ی بعد از آخرین خانه، دوباره خانه‌ی ۰ است.</p>
+      <p className="text-center text-xs text-st3">tail = (num + first) % max_size = {tail} · خانه‌ی بعد از آخرین خانه، دوباره خانه‌ی ۰ است.</p>
     </div>
   );
 }

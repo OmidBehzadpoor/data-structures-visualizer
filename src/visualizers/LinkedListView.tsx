@@ -63,13 +63,13 @@ export default function LinkedListView({ step }: { step: Step<ListState> }) {
                 <text x={p.x + W / 2} y={p.y + H / 2 + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill={active ? '#111a45' : '#fff'}>
                   {node.id === 'head' ? 'head' : (node.data ?? '').slice(0, 9)}
                 </text>
-                {tags && <text x={p.x + W / 2} y={p.y + H + 18} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">▲ {tags}</text>}
+                {tags && <text x={p.x + W / 2} y={p.y + H + 18} textAnchor="middle" fontSize="13" fontWeight="700" className="fill-st1">▲ {tags}</text>}
               </g>
             );
           })}
         </svg>
       </div>
-      <p className="text-center text-xs text-slate-300">خط‌چین سبز: prev · خط زرد: next · گره‌ی خط‌چین: هنوز به لیست وصل نشده</p>
+      <p className="text-center text-xs text-st3">خط‌چین سبز: prev · خط زرد: next · گره‌ی خط‌چین: هنوز به لیست وصل نشده</p>
     </div>
   );
 }

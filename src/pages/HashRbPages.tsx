@@ -138,7 +138,7 @@ function Tree({ root, hl }: { root?: RB; hl: string[] }) {
   const desc = pts.map(({ n }) => `${n.k} ${n.red ? 'قرمز' : 'سیاه'}`).join('، ');
   return (
     <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${Math.max(480, pts.length * 42 + 40)} ${(Math.max(0, ...pts.map((q) => q.y)) + 1) * 58 + 20}`} className="stage mx-auto w-full max-w-3xl rounded-2xl" role="img" aria-label={root ? `درخت قرمز-سیاه: ${desc}` : 'درخت خالی'}>
-      {pts.flatMap(({ n }) => [n.l, n.r].filter(Boolean).map((c) => <line key={`${n.k}-${c!.k}`} x1={at.get(n)![0]} y1={at.get(n)![1]} x2={at.get(c!)![0]} y2={at.get(c!)![1]} stroke="#aab4e8" strokeWidth="2" />))}
+      {pts.flatMap(({ n }) => [n.l, n.r].filter(Boolean).map((c) => <line key={`${n.k}-${c!.k}`} x1={at.get(n)![0]} y1={at.get(n)![1]} x2={at.get(c!)![0]} y2={at.get(c!)![1]} strokeWidth="2" className="stroke-st-edge" />))}
       {pts.map(({ n }) => {
         const [x, y] = at.get(n)!, now = hl.includes(String(n.k));
         return (
@@ -149,7 +149,7 @@ function Tree({ root, hl }: { root?: RB; hl: string[] }) {
           </g>
         );
       })}
-      {!root && <text x="240" y="60" textAnchor="middle" fill="#cbd5e1" fontSize="16">درخت خالی است</text>}
+      {!root && <text x="240" y="60" textAnchor="middle" className="fill-st3" fontSize="16">درخت خالی است</text>}
     </svg>
   );
 }

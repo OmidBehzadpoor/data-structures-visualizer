@@ -40,15 +40,15 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
       <section className={`${panel} min-w-0 space-y-4`} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="ستون‌ها مقدارها را نشان می‌دهند. زرد (؟): دو عنصر در حال مقایسه، صورتی (⇄): جابه‌جایی، سبز (✓): جای نهایی. شمارنده‌ها دور، مقایسه و جابه‌جایی تا این مرحله‌اند." />
         <div className="stage rounded-2xl p-3 sm:p-5">
-          <dl className="mb-3 flex flex-wrap gap-x-6 text-sm text-slate-300">
+          <dl className="mb-3 flex flex-wrap gap-x-6 text-sm text-st3">
             {([['دور', s.pass], ['مقایسه', s.comparisons], ['جابه‌جایی', s.swaps]] as const).map(([label, v]) => (
               <div key={label} className="flex items-baseline gap-2">
-                <dt>{label}</dt><dd className="text-xl font-black text-white">{fa(v)}</dd>
+                <dt>{label}</dt><dd className="text-xl font-black text-st1">{fa(v)}</dd>
               </div>
             ))}
           </dl>
           <ArrayBars items={s.items} highlight={step.highlight} swapping={s.action === 'swap'} sorted={s.sorted} />
-          <ul className="mt-3 flex flex-wrap justify-center gap-x-4 text-xs text-slate-300">
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-4 text-xs text-st3">
             {[['bg-compare', '؟ مقایسه'], ['bg-swap', '⇄ جابه‌جایی'], ['bg-sorted sorted-stripes', '✓ در جای نهایی'], ['bg-bar', 'بررسی‌نشده']].map(([c, t]) => (
               <li key={t} className="flex items-center gap-1.5"><span className={`size-3 rounded-full ${c}`} />{t}</li>
             ))}

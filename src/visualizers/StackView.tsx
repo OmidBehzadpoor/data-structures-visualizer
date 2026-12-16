@@ -12,15 +12,15 @@ export default function StackView({ step }: { step: Step<StackState> }) {
         {rows.map((i) => {
           const used = i < num;
           const active = step.highlight.includes(`cell-${i}`);
-          const style = active ? 'bg-compare text-deep font-bold ring-2 ring-white' : used ? 'bg-bar text-white' : 'border border-dashed border-white/40 text-slate-400';
+          const style = active ? 'bg-compare text-deep font-bold ring-2 ring-st1' : used ? 'bg-bar text-white' : 'border border-dashed border-st-dash text-st4';
           return (
             <li key={i} className="flex items-center gap-2">
-              <span className="w-6 text-right font-mono text-xs text-slate-300">{i}</span>
+              <span className="w-6 text-right font-mono text-xs text-st3">{i}</span>
               <div className={`flex h-9 min-w-0 flex-1 items-center justify-between rounded-lg px-3 transition-colors ${style}`}>
                 <span className="truncate font-mono" title={cells[i]}>{cells[i]}</span>
                 <span className="text-xs">{active ? '●' : used ? '' : 'خالی'}</span>
               </div>
-              <span className="w-14 text-xs text-slate-200">{num > 0 && i === num - 1 ? '◀ top' : i === num ? '◀ num' : ''}</span>
+              <span className="w-14 text-xs text-st2">{num > 0 && i === num - 1 ? '◀ top' : i === num ? '◀ num' : ''}</span>
             </li>
           );
         })}

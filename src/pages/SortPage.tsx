@@ -22,14 +22,14 @@ function Simulator({ kind, values }: { kind: SortKey; values: number[] }) {
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="ستون‌ها مقدارها را نشان می‌دهند. زرد (؟): دو عنصر در حال مقایسه، صورتی (⇄): جابه‌جایی یا انتقال، سبز (✓): جای نهایی. شمارنده‌ها تعداد مقایسه و جابه‌جایی تا این مرحله‌اند." />
-        <div className="stage rounded-2xl p-3 text-slate-200">
+        <div className="stage rounded-2xl p-3 text-st2">
           <p className="flex flex-wrap gap-x-6 text-sm">{s.stats.map(([label, v]) => <span key={label}>{label}: <b className="text-xl">{v.toLocaleString('fa-IR')}</b></span>)}</p>
           <ArrayBars items={s.items} highlight={step.highlight} swapping={s.moving} sorted={s.sorted} />
           {s.count && (
             <div dir="ltr" className="overflow-x-auto">
               <p className="text-xs">Count</p>
               <div className="flex w-max gap-1">
-                {s.count.map((c, i) => <div key={i} className="min-w-8 rounded-lg bg-white/10 text-center"><b>{c}</b><div className="border-t border-white/20 text-xs">{i}</div></div>)}
+                {s.count.map((c, i) => <div key={i} className="min-w-8 rounded-lg bg-st-chip text-center"><b>{c}</b><div className="border-t border-st-dash text-xs">{i}</div></div>)}
               </div>
             </div>
           )}

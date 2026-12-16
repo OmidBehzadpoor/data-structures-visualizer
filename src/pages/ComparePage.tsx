@@ -30,7 +30,7 @@ function Race({ kind }: { kind: Case }) {
         {runs.map((r, i) => {
           const step = r[Math.min(player.index, r.length - 1)]!;
           return (
-            <div key={i} className="stage min-w-0 rounded-2xl p-3 text-center text-slate-100">
+            <div key={i} className="stage min-w-0 rounded-2xl p-3 text-center text-st1">
               <b>{algorithms[i]!.name}</b>
               <p className="text-sm">مقایسه: {step.count.toLocaleString('fa-IR')} {player.index >= r.length - 1 && '· تمام شد ✓'}</p>
               <ArrayBars compact items={step.state.items} highlight={step.highlight} sorted={step.state.sorted} />
@@ -64,12 +64,12 @@ export default function ComparePage() {
         <p className="text-sm text-muted">تعداد مقایسه‌های حبابی (ساده) و انتخابی همیشه برابر است: n(n−1)/2</p>
         <div className="grid gap-3 md:grid-cols-3">
           {lines.map((l, i) => (
-            <figure key={i} className="stage rounded-2xl p-2 text-center text-slate-100">
+            <figure key={i} className="stage rounded-2xl p-2 text-center text-st1">
               <figcaption className="font-bold" style={{ color: algorithms[i]!.color }}>{algorithms[i]!.name}</figcaption>
               <svg style={{ direction: 'ltr' }} viewBox="0 0 300 240" className="w-full" role="img" aria-label={`${algorithms[i]!.name}: ${l.join('، ')}`}>
                 <polyline fill="none" stroke={algorithms[i]!.color} strokeWidth="4" points={l.map((v, j) => `${30 + j * 48},${200 - (v / max) * 170}`).join(' ')} />
                 {l.map((v, j) => (
-                  <g key={j} fill="#fff" fontSize="11" textAnchor="middle">
+                  <g key={j} className="fill-st1" fontSize="11" textAnchor="middle">
                     <circle cx={30 + j * 48} cy={200 - (v / max) * 170} r="4" />
                     <text x={30 + j * 48} y={190 - (v / max) * 170}>{v}</text>
                     <text x={30 + j * 48} y="228">{sizes[j]}</text>

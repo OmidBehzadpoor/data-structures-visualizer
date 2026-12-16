@@ -39,18 +39,18 @@ function Chart({ chosen, N, log, logX }: { chosen: FnKey[]; N: number; log: bool
     <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${W} ${H}`} className="stage w-full rounded-2xl" role="img" aria-label={`نمودار رشد ${chosen.map((k) => fns[k].label).join('، ')} برای n از ۱ تا ${N}`}>
       {yTicks.map((t) => (
         <g key={t}>
-          <line x1={L} x2={W - R} y1={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity)} y2={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity)} stroke="#aab4e8" strokeOpacity="0.25" />
-          <text x={L - 8} y={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity) + 4} fill="#cbd5f5" fontSize="12" textAnchor="end">{log ? (t === 0 ? '1' : `10^${t}`) : short(t)}</text>
+          <line x1={L} x2={W - R} y1={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity)} y2={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity)} className="stroke-st-edge" strokeOpacity="0.25" />
+          <text x={L - 8} y={Y(log ? t : t > 0 ? Math.log10(t) : -Infinity) + 4} className="fill-st3" fontSize="12" textAnchor="end">{log ? (t === 0 ? '1' : `10^${t}`) : short(t)}</text>
         </g>
       ))}
       {xTicks.map((t) => (
         <g key={t}>
-          <line x1={X(t)} x2={X(t)} y1={T} y2={H - B} stroke="#aab4e8" strokeOpacity="0.12" />
-          <text x={X(t)} y={H - B + 18} fill="#cbd5f5" fontSize="12" textAnchor="middle">{t.toLocaleString('en')}</text>
+          <line x1={X(t)} x2={X(t)} y1={T} y2={H - B} className="stroke-st-edge" strokeOpacity="0.12" />
+          <text x={X(t)} y={H - B + 18} className="fill-st3" fontSize="12" textAnchor="middle">{t.toLocaleString('en')}</text>
         </g>
       ))}
-      <text x={W / 2} y={H - 6} fill="#cbd5f5" fontSize="12" textAnchor="middle">n{logX ? ' (مقیاس لگاریتمی)' : ''}</text>
-      <text x="14" y={H / 2} fill="#cbd5f5" fontSize="12" textAnchor="middle" transform={`rotate(-90 14 ${H / 2})`}>{log ? 'f(n) (لگاریتمی)' : 'f(n)'}</text>
+      <text x={W / 2} y={H - 6} className="fill-st3" fontSize="12" textAnchor="middle">n{logX ? ' (مقیاس لگاریتمی)' : ''}</text>
+      <text x="14" y={H / 2} className="fill-st3" fontSize="12" textAnchor="middle" transform={`rotate(-90 14 ${H / 2})`}>{log ? 'f(n) (لگاریتمی)' : 'f(n)'}</text>
       {chosen.map((k) => (
         <polyline key={k} fill="none" stroke={fns[k].color} strokeWidth="3" strokeLinejoin="round" points={ns.filter((n) => (log ? log10Fns[k](n) <= top : 10 ** log10Fns[k](n) <= top * 1.0001)).map((n) => `${X(n).toFixed(1)},${Y(log10Fns[k](n)).toFixed(1)}`).join(' ')} />
       ))}

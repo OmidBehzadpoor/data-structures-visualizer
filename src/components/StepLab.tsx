@@ -24,7 +24,7 @@ export default function StepLab<S extends object>({ build, View, code, codeNote,
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className={panel} aria-label="شبیه‌ساز">
         <Heading title="شبیه‌ساز" help="صحنه‌ی ساختار است. «پخش» مرحله‌ها را خودکار اجرا می‌کند؛ با دکمه‌های قدم بعد و قدم قبل یا نوار زیرش خودتان مرحله را انتخاب می‌کنید. گره‌ها یا خانه‌های رنگی همان‌هایی‌اند که در این مرحله بررسی می‌شوند و جمله‌ی زیر صحنه می‌گوید چه اتفاقی افتاد." />
-        <div className="stage rounded-2xl p-3 text-slate-200"><View step={step} /></div>
+        <div className="stage rounded-2xl p-3 text-st2"><View step={step} /></div>
         <p aria-live={player.playing ? 'off' : 'polite'} className="rounded-2xl bg-soft p-3 text-center text-lg">{step.message}</p>
         <Player player={player} />
       </section>

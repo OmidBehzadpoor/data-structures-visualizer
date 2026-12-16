@@ -50,11 +50,11 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
               style={{ width: `${slot}%` }} initial={false} animate={{ left: `${index * slot}%` }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
               <div className="flex h-full flex-col justify-end">
-                <span className={`mb-1 text-center font-bold text-white ${n > 20 ? 'text-[11px]' : 'text-sm'}`}>{item.value}</span>
+                <span className={`mb-1 text-center font-bold text-st1 ${n > 20 ? 'text-[11px]' : 'text-sm'}`}>{item.value}</span>
                 <div className={`rounded-t-full rounded-b-md transition-colors ${color}`}
                   style={{ height: `${14 + (72 * (item.value - min)) / span}%` }} />
               </div>
-              <span className="absolute inset-x-0 bottom-1 text-center text-[11px] text-slate-300">
+              <span className="absolute inset-x-0 bottom-1 text-center text-[11px] text-st3">
                 {active ? (swapping ? '⇄' : '?') : done ? '✓' : index}
               </span>
             </motion.div>

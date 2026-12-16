@@ -19,11 +19,11 @@ export default function SinglyListView({ step }: { step: Step<SListState> }) {
       <svg viewBox={`0 0 ${width} ${loose.length ? TOP + ROW + 90 : TOP + 90}`} style={{ minWidth: Math.min(width, 900) }} className="w-full" role="img"
         aria-label={`لیست پیوندی ساده: ${chain.map((id) => nodes[id]!.data).join(' ← ') || 'خالی'}`}>
         <defs><marker id="sl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc247" /></marker></defs>
-        <text x={width / 2} y="22" textAnchor="middle" fill="#e2e8ff" fontSize="14" fontFamily="monospace">{op ? `${op} · ` : ''}n = {n}</text>
+        <text x={width / 2} y="22" textAnchor="middle" className="fill-st2" fontSize="14" fontFamily="monospace">{op ? `${op} · ` : ''}n = {n}</text>
         <rect x="14" y={TOP} width="64" height={H} rx="8" fill="#a78bfa" stroke="#fff" />
         <text x="46" y={TOP + 27} textAnchor="middle" fill="#0d1436" fontWeight="bold">Head</text>
         <path d={chain.length ? `M 78 ${TOP + H / 2} H ${X0 - 4}` : `M 78 ${TOP + H / 2} H ${X0 - 30}`} stroke="#ffc247" strokeWidth="2" fill="none" markerEnd={chain.length ? 'url(#sl-arrow)' : undefined} />
-        {!chain.length && <text x={X0 - 22} y={TOP + H / 2 + 5} fill="#e2e8ff" fontSize="16">∅ NULL</text>}
+        {!chain.length && <text x={X0 - 22} y={TOP + H / 2 + 5} className="fill-st2" fontSize="16">∅ NULL</text>}
         {[...chain, ...loose].map((id) => {
           const [x, y] = at(id), nd = nodes[id]!, hot = step.highlight.includes(id), isLoose = loose.includes(id);
           const nx = nd.next;
@@ -36,12 +36,12 @@ export default function SinglyListView({ step }: { step: Step<SListState> }) {
                 ? <text x={x + W - 12} y={y + 28} textAnchor="middle" fill="#0d1436" fontSize="18">∅</text>
                 : <path d={nodes[nx] && at(nx)[1] === y ? `M ${x + W - 12} ${y + H / 2} H ${at(nx)[0] - 4}` : `M ${x + W - 12} ${y + H / 2} L ${at(nx)[0] + W / 2} ${at(nx)[1] + (at(nx)[1] > y ? 0 : H)}`}
                     stroke="#ffc247" strokeWidth="2" fill="none" markerEnd="url(#sl-arrow)" />}
-              {tags(id) && <text x={x + W / 2} y={y + H + 20} textAnchor="middle" fill="#fff" fontWeight="bold">▲ {tags(id)}</text>}
+              {tags(id) && <text x={x + W / 2} y={y + H + 20} textAnchor="middle" className="fill-st1" fontWeight="bold">▲ {tags(id)}</text>}
             </g>
           );
         })}
       </svg>
-      <p className="text-center text-xs text-slate-300">خانه‌ی راست هر گره: اشاره‌گر next · ∅ یعنی NULL · خط‌چین: گره‌ی هنوز وصل‌نشده</p>
+      <p className="text-center text-xs text-st3">خانه‌ی راست هر گره: اشاره‌گر next · ∅ یعنی NULL · خط‌چین: گره‌ی هنوز وصل‌نشده</p>
     </div>
   );
 }
