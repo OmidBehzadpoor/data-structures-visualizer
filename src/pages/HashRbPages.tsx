@@ -144,7 +144,7 @@ function Tree({ root, hl }: { root?: RB; hl: string[] }) {
         return (
           <g key={n.k}>
             {now && <circle cx={x} cy={y} r="24" fill="none" stroke="#ffc247" strokeWidth="4" />}
-            <circle cx={x} cy={y} r="18" fill={n.red ? '#e5484d' : '#050505'} className="stroke-rb-ring" strokeWidth={n.red ? 1.5 : 4} />
+            <circle cx={x} cy={y} r="18" fill={n.red ? '#ff4d63' : '#050505'} className="stroke-rb-ring" strokeWidth={n.red ? 1.5 : 4} />
             <text x={x} y={y + 5} textAnchor="middle" fill="#fff" fontSize={String(n.k).length > 2 ? 12 : 15} fontWeight="bold">{n.k}</text>
           </g>
         );
@@ -155,7 +155,7 @@ function Tree({ root, hl }: { root?: RB; hl: string[] }) {
 }
 const Legend = () => (
   <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-    <span><span className="inline-block size-3 rounded-full bg-[#e5484d] align-middle" /> گره‌ی قرمز (Red)</span>
+    <span><span className="inline-block size-3 rounded-full bg-[#ff4d63] align-middle" /> گره‌ی قرمز (Red)</span>
     <span><span className="inline-block size-3 rounded-full border-2 border-rb-ring bg-black align-middle" /> گره‌ی سیاه (Black، با حلقه‌ی ضخیم)</span>
     <span>حلقه‌ی زرد: گره‌های درگیر در این مرحله</span>
   </p>
