@@ -1,9 +1,8 @@
 import Heading from '../components/Help';
 import { useMemo, useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
-import { hashChainCode, hashSteps, MAX_SLOTS, type HashMode } from '../algorithms/hash';
+import { hashChainCode, hashSteps, MAX_SLOTS, type HashMode, type HashOp } from '../algorithms/hash';
 import { parseInput } from '../algorithms/parseInput';
-import { parseOps } from '../algorithms/parseOps';
 import { rbCode, rbRun, rbTree, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
@@ -14,18 +13,9 @@ import { usePlayer } from '../player/usePlayer';
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
 const Notes = ({ t }: { t: string[] }) => <section className={panel}>{t.map((x) => <p key={x} className="border-s-4 border-brand ps-3 leading-8">{x}</p>)}</section>;
-function Shell({ title, sub, notes, controls, error, children }: { title: string; sub: string; notes: string[]; controls: React.ReactNode; error: string; children?: React.ReactNode }) {
-  return (
-    <div className="space-y-5">
-      <h1 className="text-3xl font-black sm:text-5xl">{title}<span className="block text-base font-normal text-muted">({sub})</span></h1>
-      <Tabs lesson={<Notes t={notes} />} sim={<><Block n="۱" title="ورودی را بدهید" help="مقدارهای این بخش را عوض کنید؛ شبیه‌ساز با همان ورودی از اول اجرا می‌شود و هر خانه‌ی جدول را مرحله‌به‌مرحله نشان می‌دهد.">{controls}{error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}</Block>{children}</>} />
-    </div>
-  );
-}
-
-function HashSim({ mode, m, ops, pr }: { mode: HashMode; m: number; ops: { name: string; k: number }[]; pr: { c1: number; c2: number } }) {
+function HashSim({ mode, m, ops, pr, start = 0 }: { mode: HashMode; m: number; ops: HashOp[]; pr: { c1: number; c2: number }; start?: number }) {
   const steps = useMemo(() => hashSteps(mode, m, ops, pr), [mode, m, ops, pr]);
-  const player = usePlayer(steps.length);
+  const player = usePlayer(steps.length, start);
   const s = steps[player.index]!;
   return (
     <section className={panel} aria-label="شبیه‌ساز">
@@ -45,32 +35,93 @@ function HashSim({ mode, m, ops, pr }: { mode: HashMode; m: number; ops: { name:
   );
 }
 
+const hashModes: [HashMode, string][] = [['chain', 'زنجیره‌سازی (Chaining)'], ['linear', 'کاوش خطی (Linear Probing)'], ['quadratic', 'کاوش درجه‌دوم (Quadratic Probing)'], ['double', 'درهم‌سازی دوگانه (Double Hashing)']];
+const hashNotes = [
+  'تابع درهم‌ساز (Hash Function) کلید را به آدرس تبدیل می‌کند: h: U → {0, …, m−1}. اگر دو کلید به یک خانه بروند، برخورد (Collision) رخ می‌دهد.',
+  'در زنجیره‌سازی (Chaining) همه‌ی عنصرهای یک خانه در یک لیست پیوندی‌اند و درج در ابتدای لیست است؛ جستجو و حذف به طول لیست بستگی دارد.',
+  'ضریب بار (Load Factor) α = n/m است و جستجوی ناموفق در حالت میانگین (1 + α) طول می‌کشد.',
+  'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود. کاوش خطی مشکل خوشه‌بندی اولیه (Primary Clustering) دارد.',
+  'کاوش درجه‌دوم (Quadratic Probing): h(k,i) = (h′(k) + c₁i + c₂i²) mod m؛ خوشه‌بندی ثانویه (Secondary Clustering) دارد.',
+  'درهم‌سازی دوگانه (Double Hashing): h(k,i) = (h₁(k) + i·h₂(k)) mod m؛ از خوشه‌بندی پرهیز می‌کند. در شبیه‌ساز h₂(k) = 1 + (k mod 11) است (مثال درس برای m = 13).',
+];
+const hashExample: HashOp[] = [['insert', 10], ['insert', 17], ['insert', 3], ['search', 17], ['delete', 10], ['search', 3]].map(([name, k]) => ({ name: name as string, k: k as number }));
+const hashExercise: HashOp[] = [4, 15, 28, 17, 31, 10, 22, 88, 59].map((k) => ({ name: 'insert', k }));
+const hashOpName: Record<string, string> = { insert: 'درج', search: 'جستجو', delete: 'حذف' };
+const MAX_HASH_OPS = 30;
+
 export function HashPage() {
   const [mode, setMode] = useState<HashMode>('chain');
-  const [m, setM] = useState('7');
-  const [text, setText] = useState('insert 10, insert 17, insert 3, search 17, delete 10, search 3');
+  const [m, setM] = useState(7);
   const [c1, setC1] = useState('1');
   const [c2, setC2] = useState('1');
-  const mm = Number(m);
-  const r = parseOps(text, { insert: 1, search: 1, delete: 1 });
-  const ops = r.ok ? r.ops.map((o) => ({ name: o.name, k: Number(o.args[0]) })) : [];
-  const error = !Number.isInteger(Number(c1)) || !Number.isInteger(Number(c2)) || Math.abs(Number(c1)) > 9 || Math.abs(Number(c2)) > 9 ? 'ثابت‌های c1 و c2 باید عدد صحیح (حداکثر یک رقم) باشند.' : !Number.isInteger(mm) || mm < 2 || mm > MAX_SLOTS ? `تعداد خانه‌ها باید بین ۲ و ${MAX_SLOTS} باشد.` : !r.ok ? r.error : ops.some((o) => !Number.isInteger(o.k) || Math.abs(o.k) > 999) ? 'کلیدها باید عدد صحیح (حداکثر ۳ رقم) باشند.' : '';
+  const [ops, setOps] = useState<HashOp[]>(hashExample);
+  const [start, setStart] = useState(0);
+  const [key, setKey] = useState('');
+  const [error, setError] = useState('');
+  const pr = { c1: Number(c1), c2: Number(c2) };
+  const badC = [c1, c2].some((v) => !/^-?\d$/.test(v.trim()));
+
+  const change = (fn: () => void) => { fn(); setStart(0); setError(''); };
+  const add = (name: string) => {
+    const t = key.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/−/g, '-');
+    if (!/^-?\d{1,3}$/.test(t)) return setError('یک عدد صحیح بین ‎−۹۹۹ و ۹۹۹ بنویسید.');
+    if (ops.length >= MAX_HASH_OPS) return setError(`حداکثر ${MAX_HASH_OPS.toLocaleString('fa-IR')} عمل مجاز است. «از نو» را بزنید.`);
+    setError('');
+    setStart(badC ? 0 : hashSteps(mode, m, ops, pr).length - 1); // فقط عمل تازه پخش شود
+    setOps([...ops, { name, k: Number(t) }]);
+    setKey('');
+  };
+  const stepper = 'grid size-10 place-items-center rounded-xl border border-line text-xl font-bold hover:bg-soft disabled:opacity-40';
+  const chip = 'rounded-full border border-line px-3 py-1 text-sm hover:bg-soft';
   return (
-    <Shell title="درهم‌سازی" sub="Hashing" error={error} notes={[
-      'تابع درهم‌ساز (Hash Function) کلید را به آدرس تبدیل می‌کند: h: U → {0, …, m−1}. اگر دو کلید به یک خانه بروند، برخورد (Collision) رخ می‌دهد.',
-      'در زنجیره‌سازی (Chaining) همه‌ی عنصرهای یک خانه در یک لیست پیوندی‌اند و درج در ابتدای لیست است؛ جستجو و حذف به طول لیست بستگی دارد.',
-      'ضریب بار (Load Factor) α = n/m است و جستجوی ناموفق در حالت میانگین (1 + α) طول می‌کشد.',
-      'در آدرس‌دهی باز (Open Addressing) عنصرها در خود جدول‌اند؛ در کاوش خطی (Linear Probing) h(k,i) = (h(k) + i) mod m است و حذف با علامت «deleted» انجام می‌شود. کاوش خطی مشکل خوشه‌بندی اولیه (Primary Clustering) دارد.',
-      'کاوش درجه‌دوم (Quadratic Probing): h(k,i) = (h′(k) + c₁i + c₂i²) mod m؛ خوشه‌بندی ثانویه (Secondary Clustering) دارد.',
-      'درهم‌سازی دوگانه (Double Hashing): h(k,i) = (h₁(k) + i·h₂(k)) mod m؛ از خوشه‌بندی پرهیز می‌کند. در شبیه‌ساز h₂(k) = 1 + (k mod 11) است (مثال درس برای m = 13).',
-    ]} controls={<div className="flex flex-wrap gap-3">
-      <label>روش <select className={field} value={mode} onChange={(e) => setMode(e.target.value as HashMode)}><option value="chain">زنجیره‌سازی (Chaining)</option><option value="linear">کاوش خطی (Linear Probing)</option><option value="quadratic">کاوش درجه‌دوم (Quadratic Probing)</option><option value="double">درهم‌سازی دوگانه (Double Hashing)</option></select></label>
-      <label>تعداد خانه‌ها (m) <input dir="ltr" className={`${field} w-20`} value={m} onChange={(e) => setM(e.target.value)} /></label>
-      {mode === 'quadratic' && ['c1', 'c2'].map((n, i) => <label key={n}>{n} <input dir="ltr" className={`${field} w-16`} value={i ? c2 : c1} onChange={(e) => (i ? setC2 : setC1)(e.target.value)} /></label>)}
-      <label className="block w-full">دستورها (با کاما)<input dir="ltr" className={`${field} w-full font-mono`} value={text} onChange={(e) => setText(e.target.value)} /></label></div>}>
-      {!error && <HashSim key={`${mode}|${m}|${text}|${c1}|${c2}`} mode={mode} m={mm} ops={ops} pr={{ c1: Number(c1), c2: Number(c2) }} />}
-      <section className={panel}><p>تمرین: با کاوش خطی و h₁(k) = k، کلید ۸۸ و سپس ۵۹ را در جدول ۱۱ خانه‌ی درس درج کنید. <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => { setMode('linear'); setM('11'); setText('insert 4, insert 15, insert 28, insert 17, insert 31, insert 10, insert 22, insert 88, insert 59'); }}>بارگذاری تمرین</button></p></section>
-    </Shell>
+    <div className="space-y-5">
+      <h1 className="text-3xl font-black sm:text-5xl">درهم‌سازی<span className="block text-base font-normal text-muted">(Hashing)</span></h1>
+      <Tabs lesson={<Notes t={hashNotes} />} sim={<>
+        <Block n="۱" title="جدول را تنظیم کنید" help="روش برخورد را انتخاب کنید و تعداد خانه‌های جدول (m) را با دکمه‌های + و − عوض کنید. با تغییر هرکدام، همه‌ی عمل‌ها دوباره از اول روی جدول جدید اجرا می‌شوند. در روش درجه‌دوم دو ثابت c1 و c2 هم دارید.">
+          <div role="group" aria-label="روش" className="flex flex-wrap gap-2">
+            {hashModes.map(([v, label]) => (
+              <button key={v} aria-pressed={mode === v} onClick={() => change(() => setMode(v))}
+                className={`rounded-full border border-line px-4 py-1.5 ${mode === v ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{label}</button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="flex items-center gap-2">تعداد خانه‌ها (m)
+              <button className={stepper} aria-label="کمتر" disabled={m <= 2} onClick={() => change(() => setM(m - 1))}>−</button>
+              <b className="w-8 text-center text-xl">{m.toLocaleString('fa-IR')}</b>
+              <button className={stepper} aria-label="بیشتر" disabled={m >= MAX_SLOTS} onClick={() => change(() => setM(m + 1))}>＋</button>
+            </div>
+            {mode === 'quadratic' && ['c1', 'c2'].map((n, i) => (
+              <label key={n} dir="ltr" className="flex items-center gap-2">{n}
+                <input aria-label={n} inputMode="numeric" className={`${field} w-16 font-mono`} value={i ? c2 : c1} onChange={(e) => change(() => (i ? setC2 : setC1)(e.target.value))} />
+              </label>
+            ))}
+          </div>
+          {badC && mode === 'quadratic' && <p role="alert" className="font-bold text-swap">⚠ ثابت‌های c1 و c2 باید عدد صحیح یک‌رقمی باشند.</p>}
+        </Block>
+        <Block n="۲" title="یک عمل را اجرا کنید" help="یک کلید (عدد صحیح تا سه رقم) بنویسید و «درج»، «جستجو» یا «حذف» را بزنید. عمل به انتهای فهرست اضافه می‌شود و همان لحظه روی جدول اجرا و پخش می‌شود. با Enter هم کلید درج می‌شود.">
+          <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); add('insert'); }}>
+            <input aria-label="کلید" placeholder="کلید" dir="ltr" inputMode="numeric" autoComplete="off" className={`${field} w-28 font-mono`} value={key} onChange={(e) => setKey(e.target.value)} />
+            <button type="submit" className="rounded-xl bg-brand px-5 py-2 font-bold text-bg">درج</button>
+            <button type="button" onClick={() => add('search')} className="rounded-xl bg-brand px-5 py-2 font-bold text-bg">جستجو</button>
+            <button type="button" onClick={() => add('delete')} className="rounded-xl bg-brand px-5 py-2 font-bold text-bg">حذف</button>
+          </form>
+          {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
+        </Block>
+        <Block n="۳" title="عمل‌های انجام‌شده" help="عمل‌ها به ترتیب اجرا شده‌اند. «حذف آخرین عمل» یکی را برمی‌دارد، «از نو» جدول را خالی می‌کند و نمونه‌ها یک جدول آماده‌ی درس را بارگذاری می‌کنند.">
+          <ol dir="ltr" className="flex flex-wrap gap-2 font-mono text-sm">
+            {ops.length === 0 && <li dir="rtl" className="text-muted">هنوز عملی انجام نشده است.</li>}
+            {ops.map((o, i) => <li key={i} className="rounded-lg bg-soft px-2 py-1">{o.name} {o.k}</li>)}
+          </ol>
+          <div className="flex flex-wrap gap-2">
+            <button className={chip} disabled={!ops.length} onClick={() => change(() => setOps(ops.slice(0, -1)))}>↶ حذف آخرین عمل</button>
+            <button className={chip} onClick={() => change(() => setOps([]))}>از نو (خالی)</button>
+            <button className={chip} onClick={() => change(() => { setMode('chain'); setM(7); setOps(hashExample); })}>نمونه: مثال درس</button>
+            <button className={chip} onClick={() => change(() => { setMode('linear'); setM(11); setOps(hashExercise); })}>نمونه: تمرین کاوش خطی (۸۸ و ۵۹)</button>
+          </div>
+        </Block>
+        {!(badC && mode === 'quadratic') && <HashSim key={`${mode}|${m}|${c1}|${c2}|${JSON.stringify(ops)}`} mode={mode} m={m} ops={ops} pr={pr} start={start} />}
+      </>} />
+    </div>
   );
 }
 
