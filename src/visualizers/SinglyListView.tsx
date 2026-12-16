@@ -12,11 +12,12 @@ export default function SinglyListView({ step }: { step: Step<SListState> }) {
     const c = chain.indexOf(id);
     return c >= 0 ? [X0 + c * (W + GAP), TOP] : [X0 + loose.indexOf(id) * (W + GAP), TOP + ROW];
   };
+  // SVG هیچ‌وقت از اندازه‌ی طبیعی‌اش بزرگ‌تر نمی‌شود (وگرنه لیست کوتاه گره‌های غول‌پیکر می‌سازد)
   const width = Math.max(chain.length, loose.length, 1) * (W + GAP) + X0 + 60;
   const tags = (id: string) => marks.filter(([, m]) => m === id).map(([v]) => v).join(', ');
   return (
     <div dir="ltr" className="overflow-x-auto">
-      <svg viewBox={`0 0 ${width} ${loose.length ? TOP + ROW + 90 : TOP + 90}`} style={{ minWidth: Math.min(width, 900) }} className="w-full" role="img"
+      <svg viewBox={`0 0 ${width} ${loose.length ? TOP + ROW + 90 : TOP + 90}`} style={{ maxWidth: width, minWidth: Math.min(width, 700) }} className="mx-auto block w-full" role="img"
         aria-label={`لیست پیوندی ساده: ${chain.map((id) => nodes[id]!.data).join(' ← ') || 'خالی'}`}>
         <defs><marker id="sl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc247" /></marker></defs>
         <text x={width / 2} y="22" textAnchor="middle" className="fill-st2" fontSize="14" fontFamily="monospace">{op ? `${op} · ` : ''}n = {n}</text>
