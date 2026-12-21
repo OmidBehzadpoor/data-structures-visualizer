@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { play } from '../audio/sfx';
 import { analyzeInsertion } from '../algorithms/insertionAnalysis';
 import { parseInput } from '../algorithms/parseInput';
 import Block from '../components/Block';
@@ -31,6 +32,7 @@ export default function InsertionAnalysisPage() {
     if (!r.ok) return setError(r.error);
     setError('');
     setValues(r.values);
+    play('sorted'); // نتیجه‌ی تحلیل تازه نشان داده شد
   };
   const { rows, counts } = analyzeInsertion(values);
   const maxT = Math.max(1, ...rows.map((r) => r.t));

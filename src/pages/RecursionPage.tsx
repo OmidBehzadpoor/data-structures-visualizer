@@ -1,5 +1,6 @@
 import katex from 'katex';
 import { useState } from 'react';
+import { useOutcomeSound } from '../audio/useOutcomeSound';
 import { constTex, evalRecurrence, solveMaster } from '../algorithms/master';
 import Block from '../components/Block';
 import CodeBlock from '../components/CodeBlock';
@@ -67,6 +68,7 @@ export default function RecursionPage() {
   const [p, setP] = useState(2);
   const [k, setK] = useState(0);
   const res = solveMaster({ a, b, p, k });
+  useOutcomeSound(res.applies);
   const rows = Array.from({ length: 8 }, (_, i) => i + 1);
   const compare = res.applies && res.caseNo === 1 ? 'کندتر از' : res.applies && res.caseNo === 3 ? 'تندتر از' : 'هم‌مرتبه با';
 

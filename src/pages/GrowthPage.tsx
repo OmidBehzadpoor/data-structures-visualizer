@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useOutcomeSound } from '../audio/useOutcomeSound';
 import { CHECK_UP_TO, checkBound, fns, log10Fns, MAX_N, pairs, sampleNs, type FnKey, type Mode } from '../algorithms/growth';
 import Block from '../components/Block';
 import Formula from '../components/Formula';
@@ -76,6 +77,7 @@ export default function GrowthPage() {
   const pick = (i: number) => { const p = pairs[i]!; setPi(i); setMode(p.mode); setC(String(p.c)); setC2(String(p.c2)); setN0(String(p.n0)); };
   const valid = [c, n0, ...(mode === 'Theta' ? [c2] : [])].every((s) => Number.isFinite(num(s))) && num(c) > 0 && num(n0) >= 1 && Number.isInteger(num(n0)) && num(n0) <= CHECK_UP_TO && (mode !== 'Theta' || num(c2) > 0);
   const result = valid ? checkBound({ ...base, mode, c: num(c), c2: num(c2), n0: num(n0) }) : null;
+  useOutcomeSound(result ? result.ok : null);
 
   return (
     <div className="space-y-5">
