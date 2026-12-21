@@ -1,4 +1,10 @@
-/** افکت‌های صوتی سایت: همه با Web Audio ساخته می‌شوند و هیچ فایل صوتی‌ای در کار نیست. */
+/**
+ * افکت‌های صوتی سایت: بدون هیچ فایل صوتی و بدون سرور. موتور اصلی Tone.js است (در اولین استفاده بارگذاری می‌شود)
+ * و تا آماده شدن آن، یا اگر بارگذاری نشد، همان صداهای ساده‌ی Web Audio پخش می‌شوند.
+ */
+import type { Engine } from './toneEngine';
+
+
 export type Sfx =
   | 'click' | 'tab' | 'nav' | 'select' | 'toggleOn' | 'toggleOff' | 'open' | 'close'
   | 'play' | 'pause' | 'back' | 'tick' | 'swap' | 'push' | 'pop' | 'sorted' | 'match'
@@ -61,8 +67,21 @@ function context(): AudioContext | null {
   return ctx;
 }
 
+let engine: Engine | null = null;
+let loading = false, failed = false;
+function loadEngine() {
+  if (engine || loading || failed) return;
+  loading = true;
+  import('./toneEngine').then((m) => m.createEngine()).then((e) => { engine = e; void e.unlock().catch(() => undefined); })
+    .catch(() => { failed = true; }).finally(() => { loading = false; });
+}
+
 /** مرورگرها قبل از اولین تعامل کاربر صدا را قفل می‌کنند؛ این تابع بعد از اولین کلیک یا کلید قفل را باز می‌کند. */
-export function unlockAudio() { const c = context(); if (c && c.state === 'suspended') void c.resume().catch(() => undefined); }
+export function unlockAudio() {
+  loadEngine();
+  if (engine) void engine.unlock().catch(() => undefined);
+  else if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+}
 
 function note(c: AudioContext, out: AudioNode, t0: number, n: Note) {
   const osc = c.createOscillator(), g = c.createGain();
@@ -77,16 +96,24 @@ function note(c: AudioContext, out: AudioNode, t0: number, n: Note) {
   osc.start(start); osc.stop(start + n.dur + 0.02);
 }
 
-/** pitch (۰ تا ۱) فقط برای 'tick' است و زیر و بمی صدا را بر اساس مقدار عنصر تعیین می‌کند. */
-export function play(name: Sfx, pitch = 0.5) {
-  if (!enabled) return;
+function playFallback(name: Sfx, pitch: number) {
   const c = context();
   if (!c || !master || c.state !== 'running') { if (c?.state === 'suspended') void c.resume().catch(() => undefined); return; }
-  const now = c.currentTime, pri = priority(name);
-  if (now - lastAt < MIN_GAP && pri <= lastPri) return;
-  lastAt = now; lastPri = pri;
+  const now = c.currentTime;
   const notes: Note[] = name === 'tick'
     ? [{ f: 300 + 600 * Math.min(1, Math.max(0, pitch)), dur: 0.055, gain: 0.3 }]
     : recipes[name];
   for (const n of notes) note(c, master, now, n);
+}
+
+/** pitch (۰ تا ۱) فقط برای 'tick' است و زیر و بمی صدا را بر اساس مقدار عنصر تعیین می‌کند. */
+export function play(name: Sfx, pitch = 0.5) {
+  if (!enabled) return;
+  const now = performance.now() / 1000, pri = priority(name);
+  if (now - lastAt < MIN_GAP && pri <= lastPri) return;
+  loadEngine();
+  if (engine?.running()) { lastAt = now; lastPri = pri; engine.play(name, pitch); return; }
+  if (engine) void engine.unlock().catch(() => undefined);
+  lastAt = now; lastPri = pri;
+  playFallback(name, pitch);
 }
