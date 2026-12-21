@@ -89,7 +89,7 @@ export default function GrowthPage() {
             <div className="flex flex-wrap gap-2">
               {keys.map((k) => (
                 <button key={k} aria-pressed={chosen.includes(k)} onClick={() => setChosen(chosen.includes(k) ? chosen.filter((x) => x !== k) : [...chosen, k])}
-                  className="rounded-full border-2 px-3 py-1 font-bold" style={{ borderColor: fns[k].color, background: chosen.includes(k) ? fns[k].color : undefined, color: chosen.includes(k) ? '#111a45' : undefined }}>{fns[k].label}</button>
+                  className="rounded-full border-2 px-3 py-1 font-bold" style={{ borderColor: fns[k].color, background: chosen.includes(k) ? fns[k].color : undefined, color: chosen.includes(k) ? '#111a45' : undefined }}><bdi dir="ltr">{fns[k].label}</bdi></button>
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -103,7 +103,7 @@ export default function GrowthPage() {
               <Chart chosen={chosen} N={N} log={log} logX={logX} />
               <div className="overflow-x-auto"><table dir="ltr" className="w-full border-collapse text-center font-mono text-sm">
                 <caption className="pb-1 text-right text-muted">مقدار توابع در n = {N.toLocaleString('en')}</caption>
-                <tbody><tr>{chosen.map((k) => <th key={k} scope="col" className="border border-line bg-soft p-1" style={{ color: fns[k].color }}>{fns[k].label}</th>)}</tr>
+                <tbody><tr>{chosen.map((k) => <th key={k} scope="col" className="border border-line bg-soft p-1" style={{ color: fns[k].color }}><bdi dir="ltr">{fns[k].label}</bdi></th>)}</tr>
                   <tr>{chosen.map((k) => <td key={k} className="border border-line p-1">{sci(log10Fns[k](N))}</td>)}</tr></tbody>
               </table></div>
             </>}
