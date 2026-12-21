@@ -4,6 +4,7 @@ import { bubbleSortSteps } from '../algorithms/bubbleSort';
 import { parseInput } from '../algorithms/parseInput';
 import CodeBlock from '../components/CodeBlock';
 import Formula from '../components/Formula';
+import { withInput } from '../content/sorts';
 import { analysisCode, costRows, derivation, exampleInput, improvedCode, lesson, simpleCode } from '../content/bubbleSort';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
@@ -63,7 +64,7 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
       <div className="min-w-0 space-y-5">
         <section className={panel}>
           <h2 className="mb-3 text-lg font-bold">کد</h2>
-          <CodeBlock code={improved ? improvedCode : simpleCode} activeLine={step.codeLine} />
+          <CodeBlock code={withInput(improved ? improvedCode : simpleCode, values)} activeLine={step.codeLine} />
           <p className="mt-2 text-xs text-muted">آرایه‌ی داخل کد، مثال درس است؛ شبیه‌ساز روی داده‌ی شما اجرا می‌شود.</p>
         </section>
         <section className={panel}>

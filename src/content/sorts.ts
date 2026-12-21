@@ -76,3 +76,7 @@ def Selection_sort(A):
   },
 };
 export type SortKey = keyof typeof sorts;
+
+/** خط اول کد (A = [...]) را با داده‌ی واقعی ورودی کاربر جایگزین می‌کند؛ تعداد خط‌ها ثابت می‌ماند. */
+export const withInput = (code: string, values: readonly number[]) =>
+  code.replace(/^A = \[[^\n]*\]/, `A = [${values.join(', ')}]`);

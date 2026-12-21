@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { parseInput } from '../algorithms/parseInput';
 import CodeBlock from '../components/CodeBlock';
 import Formula from '../components/Formula';
-import { sorts, type SortKey } from '../content/sorts';
+import { sorts, withInput, type SortKey } from '../content/sorts';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 import ArrayBars from '../visualizers/ArrayBars';
@@ -39,8 +39,8 @@ function Simulator({ kind, values }: { kind: SortKey; values: number[] }) {
         <Player player={player} gif={(i) => { const t = steps[i]!; return barsFrame(t.state.items, t.highlight, t.state.moving, t.state.sorted, t.message); }} />
       </section>
       <section className={panel}>
-        <CodeBlock code={code} activeLine={step.codeLine} />
-        <p className="text-xs text-muted">آرایه‌ی داخل کد، مثال درس است؛ شبیه‌ساز روی داده‌ی شما اجرا می‌شود.</p>
+        <CodeBlock code={withInput(code, values)} activeLine={step.codeLine} />
+        <p className="text-xs text-muted">خط اول کد همیشه همان داده‌ی ورودی شماست.</p>
         {s.printed.length > 0 && <div dir="ltr" className="max-h-52 overflow-auto rounded-2xl bg-soft p-3 text-left font-mono text-xs">{s.printed.map((r, i) => <div key={i} className="whitespace-nowrap">{r}</div>)}</div>}
       </section>
     </div>
