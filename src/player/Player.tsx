@@ -13,8 +13,9 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
   const [busy, setBusy] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [sampled, setSampled] = useState(false);
+  const cancel = useRef(false);
   const download = async () => {
-    setFailed(false); setBusy(0); setSampled(false);
+    setFailed(false); setBusy(0); setSampled(false); cancel.current = false;
     const back = index, delay = 800 / speed;
     try {
       const panel = root.current?.closest('section') ?? root.current?.parentElement ?? null;
@@ -24,23 +25,34 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
       const picks = pickFrames(length);
       setSampled(picks.length < length);
       const writer = await createGifWriter();
+      // خط لوله: عکس‌گرفتن از DOM همزمان با صبر مرحله‌ی بعد انجام می‌شود؛ رسم و کدگذاری فریم قبلی در پس‌زمینه ادامه دارد
+      let tail: Promise<void> = Promise.resolve();
       for (const [k, i] of picks.entries()) {
-        let c: HTMLCanvasElement;
-        if (gif) c = gif(i);
+        if (cancel.current) break;
+        let made: Promise<HTMLCanvasElement>;
+        if (gif) made = Promise.resolve(gif(i));
         else {
           player.seek(i); await nextPaint();
           if (useSvg) {
             const now = panel!.querySelector<SVGSVGElement>('svg[role=img]')!;
-            c = await svgFrame(now, panel!.querySelector('[aria-live]')?.textContent ?? '');
+            made = svgFrame(now, panel!.querySelector('[aria-live]')?.textContent ?? '');
           } else {
             await new Promise((r) => setTimeout(r, 220)); // پایان انیمیشن‌های نرم
-            c = await domFrame(panel as HTMLElement, root.current);
+            made = domFrame(panel as HTMLElement, root.current);
           }
         }
-        writer.add(c.getContext('2d')!.getImageData(0, 0, c.width, c.height), k === picks.length - 1 ? 2000 : delay);
-        setBusy((k + 1) / picks.length);
-        if (gif) await new Promise((r) => setTimeout(r, 0)); // اجازه‌ی به‌روزرسانی نوار پیشرفت
+        made.catch(() => undefined); // خطا در tail گرفته می‌شود
+        const last = k === picks.length - 1;
+        tail = tail.then(async () => {
+          const c = await made;
+          writer.add(c.getContext('2d')!.getImageData(0, 0, c.width, c.height), last ? 2000 : delay);
+          setBusy((k + 1) / picks.length);
+        });
+        if (gif || k % 8 === 7) await tail; // جلوگیری از جمع شدن فریم‌های منتظر در حافظه و اجازه‌ی به‌روزرسانی نوار پیشرفت
+        if (gif) await new Promise((r) => setTimeout(r, 0));
       }
+      await tail;
+      if (cancel.current) return;
       const blob = writer.finish();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = 'simulation.gif'; a.click(); play('success');
@@ -67,6 +79,7 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
         <button onClick={download} disabled={busy !== null} className="rounded-lg border border-line px-3 py-1 hover:bg-soft disabled:opacity-60">
           {busy === null ? 'دریافت GIF' : `در حال ساخت… ${Math.round(busy * 100).toLocaleString('fa-IR')}٪`}
         </button>
+        {busy !== null && <button onClick={() => { cancel.current = true; }} className="rounded-lg border border-line px-3 py-1 hover:bg-soft">لغو</button>}
         {sampled && busy === null && <span className="font-bold text-muted">شبیه‌سازی خیلی بلند بود؛ برای حجم مناسب، مرحله‌ها با فاصله‌ی یکسان نمونه‌برداری شدند.</span>}
         {failed && <span role="alert" className="font-bold text-swap">ساخت GIF ناموفق بود.</span>}
         <div className="flex items-center gap-1" role="group" aria-label="سرعت">
