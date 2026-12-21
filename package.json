@@ -11,6 +11,7 @@
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
+    "@fontsource/vazirmatn": "^5.3.1",
     "gifenc": "^1.0.3",
     "katex": "^0.19.1",
     "motion": "^15.0.2",
