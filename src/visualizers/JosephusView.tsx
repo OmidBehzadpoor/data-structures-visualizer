@@ -5,7 +5,7 @@ const CX = 300, CY = 215, R = 160;
 
 // شماره‌ها مثل شکل اسلاید: نفر ۱ بالا و شماره‌ها در جهت حرکت عقربه‌های ساعت زیاد می‌شوند
 export default function JosephusView({ step }: { step: Step<JosephusState> }) {
-  const { total, alive, order, cur, target, pointer, pass, num, status } = step.state;
+  const { total, k, alive, order, cur, target, pointer, count, num, status } = step.state;
   const r = total > 20 ? 13 : 17;
   const at = (id: number, radius = R): [number, number] => {
     const a = -Math.PI / 2 + ((id - 1) / total) * 2 * Math.PI;
@@ -25,8 +25,9 @@ export default function JosephusView({ step }: { step: Step<JosephusState> }) {
         aria-label={`دایره‌ی ${total} نفره؛ باقی‌مانده: ${alive.join('، ')}${order.length ? `؛ حذف‌شده‌ها به ترتیب: ${order.join('، ')}` : ''}`}>
         <defs><marker id="jo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc247" /></marker></defs>
         <circle cx={CX} cy={CY} r={R} fill="none" className="stroke-st-edge" strokeWidth="1.5" strokeDasharray="3 6" />
-        <text x={CX} y={CY - 8} textAnchor="middle" className="fill-st2" fontSize="15" fontWeight="bold">{`Pass ${pass}`}</text>
-        <text x={CX} y={CY + 16} textAnchor="middle" className="fill-st3" fontSize="14">{`${num} نفر در دایره`}</text>
+        <text x={CX} y={CY - 14} textAnchor="middle" className="fill-st2" fontSize="15" fontWeight="bold">{`${num} نفر در دایره`}</text>
+        <text x={CX} y={CY + 10} textAnchor="middle" className="fill-st3" fontSize="14">{`k = ${k}`}</text>
+        {count > 0 && <text x={CX} y={CY + 34} textAnchor="middle" className="fill-st1" fontSize="15" fontWeight="bold">{`شمارش ${count} از ${k}`}</text>}
         {arrow && <line {...arrow} stroke="#ffc247" strokeWidth="2.5" markerEnd="url(#jo-arrow)" />}
         {Array.from({ length: total }, (_, i) => i + 1).map((id) => {
           const [x, y] = at(id);
@@ -52,7 +53,7 @@ export default function JosephusView({ step }: { step: Step<JosephusState> }) {
         })}
         {cur !== null && !order.includes(cur) && (() => { const [x, y] = at(cur, R - r - 14); return <text x={x} y={y + 4} textAnchor="middle" className="fill-st1" fontSize="12" fontWeight="bold">cur</text>; })()}
       </svg>
-      <p className="text-center text-xs text-st3">زرد: cur (شمارش اول، می‌ماند) · صورتی: نفر دوم (حذف می‌شود) · ✕ خط‌چین: حذف‌شده، با عدد قرمز ترتیب حذف · سبز: بازمانده · پیکان: next</p>
+      <p className="text-center text-xs text-st3">زرد: cur · صورتی: نفر k‌ام (بیرون می‌رود) · ✕ خط‌چین: حذف‌شده، با عدد قرمز ترتیب حذف · سبز: بازمانده · پیکان: next</p>
     </div>
   );
 }
