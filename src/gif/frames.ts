@@ -88,16 +88,51 @@ export async function domFrame(el: HTMLElement, hide: HTMLElement | null) {
   return c;
 }
 
-export async function encodeGif(frames: HTMLCanvasElement[], delay: number, onProgress?: (p: number) => void) {
+/** سقف ایمنی برای تعداد فریم‌ها؛ زیر این مقدار هیچ مرحله‌ای حذف نمی‌شود. */
+export const MAX_GIF_FRAMES = 1500;
+
+/** اندیس مرحله‌هایی که ضبط می‌شوند: همه‌ی مرحله‌ها، مگر آنکه تعداد از سقف ایمنی بیشتر باشد (آن‌وقت یکنواخت نمونه‌برداری می‌شود، ولی اولین و آخرین مرحله همیشه هست). */
+export function pickFrames(length: number, cap = MAX_GIF_FRAMES): number[] {
+  if (length <= cap) return Array.from({ length }, (_, i) => i);
+  return Array.from({ length: cap }, (_, k) => Math.round((k * (length - 1)) / (cap - 1)));
+}
+
+export type Rgba = { data: Uint8ClampedArray; width: number; height: number };
+
+/** فریم را در اندازه‌ی W×H می‌گذارد (بالا-چپ)؛ جاهای خالی با رنگ گوشه‌ی بالا-چپ پر می‌شود. فریم هم‌اندازه دست‌نخورده برمی‌گردد. */
+export function fitRgba(img: Rgba, W: number, H: number): Rgba {
+  if (img.width === W && img.height === H) return img;
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < W * H; i++) data.set(img.data.subarray(0, 4), i * 4);
+  const w = Math.min(W, img.width), h = Math.min(H, img.height);
+  for (let y = 0; y < h; y++) data.set(img.data.subarray(y * img.width * 4, (y * img.width + w) * 4), y * W * 4);
+  return { data, width: W, height: H };
+}
+
+/** نویسنده‌ی GIF که هر فریم را همان لحظه کدگذاری می‌کند؛ پس حافظه با طول شبیه‌سازی زیاد نمی‌شود. اندازه‌ی همه‌ی فریم‌ها برابر اولین فریم است. */
+export async function createGifWriter() {
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
   const gif = GIFEncoder();
+  let W = 0, H = 0, count = 0;
+  return {
+    get count() { return count; },
+    add(frame: Rgba, delay: number) {
+      if (!count) { W = frame.width; H = frame.height; }
+      const { data, width, height } = fitRgba(frame, W, H);
+      const palette = quantize(data, 256);
+      gif.writeFrame(applyPalette(data, palette), width, height, { palette, delay });
+      count++;
+    },
+    finish() { gif.finish(); return new Blob([new Uint8Array(gif.bytes())], { type: 'image/gif' }); },
+  };
+}
+
+export async function encodeGif(frames: HTMLCanvasElement[], delay: number, onProgress?: (p: number) => void) {
+  const writer = await createGifWriter();
   for (const [i, c] of frames.entries()) {
-    const { data, width, height } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
-    const palette = quantize(data, 256);
-    gif.writeFrame(applyPalette(data, palette), width, height, { palette, delay: i === frames.length - 1 ? 2000 : delay });
+    writer.add(c.getContext('2d')!.getImageData(0, 0, c.width, c.height), i === frames.length - 1 ? 2000 : delay);
     onProgress?.((i + 1) / frames.length);
     await sleep(0);
   }
-  gif.finish();
-  return new Blob([new Uint8Array(gif.bytes())], { type: 'image/gif' });
+  return writer.finish();
 }

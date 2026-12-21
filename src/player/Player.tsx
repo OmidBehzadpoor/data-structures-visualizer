@@ -1,12 +1,10 @@
 import { useRef, useState } from 'react';
 import Icon from '../components/Icons';
 import { play } from '../audio/sfx';
-import { domFrame, encodeGif, nextPaint, svgFrame } from '../gif/frames';
+import { createGifWriter, domFrame, nextPaint, pickFrames, svgFrame } from '../gif/frames';
 import type { usePlayer } from './usePlayer';
 
 const round = 'grid size-11 place-items-center rounded-full border border-line bg-panel hover:bg-soft';
-
-const MAX_FRAMES = 120, MAX_DOM_FRAMES = 40;
 
 /** gif: سازنده‌ی فریم از روی داده‌ی مرحله؛ اگر نباشد، SVG همین پنل مرحله‌به‌مرحله ضبط می‌شود. */
 export default function Player({ player, gif }: { player: ReturnType<typeof usePlayer>; gif?: (i: number) => HTMLCanvasElement }) {
@@ -14,31 +12,36 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
   const root = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [sampled, setSampled] = useState(false);
   const download = async () => {
-    setFailed(false); setBusy(0);
-    const back = index;
+    setFailed(false); setBusy(0); setSampled(false);
+    const back = index, delay = 800 / speed;
     try {
       const panel = root.current?.closest('section') ?? root.current?.parentElement ?? null;
       const svg = panel?.querySelector<SVGSVGElement>('svg[role=img]');
       const useSvg = !!svg && svg.viewBox.baseVal.width > 0;
-      const cap = gif ? MAX_FRAMES : useSvg ? MAX_FRAMES : MAX_DOM_FRAMES;
-      const picks = Array.from({ length: Math.min(length, cap) }, (_, k) => Math.round((k * (length - 1)) / Math.max(Math.min(length, cap) - 1, 1)));
-      const frames: HTMLCanvasElement[] = [];
+      // همه‌ی مرحله‌ها ضبط می‌شوند و هر فریم همان لحظه کدگذاری می‌شود (بدون نگه‌داشتن همه‌ی تصویرها در حافظه)
+      const picks = pickFrames(length);
+      setSampled(picks.length < length);
+      const writer = await createGifWriter();
       for (const [k, i] of picks.entries()) {
-        if (gif) frames.push(gif(i));
+        let c: HTMLCanvasElement;
+        if (gif) c = gif(i);
         else {
           player.seek(i); await nextPaint();
           if (useSvg) {
             const now = panel!.querySelector<SVGSVGElement>('svg[role=img]')!;
-            frames.push(await svgFrame(now, panel!.querySelector('[aria-live]')?.textContent ?? ''));
+            c = await svgFrame(now, panel!.querySelector('[aria-live]')?.textContent ?? '');
           } else {
             await new Promise((r) => setTimeout(r, 220)); // پایان انیمیشن‌های نرم
-            frames.push(await domFrame(panel as HTMLElement, root.current));
+            c = await domFrame(panel as HTMLElement, root.current);
           }
         }
-        setBusy((k + 1) / picks.length / 2);
+        writer.add(c.getContext('2d')!.getImageData(0, 0, c.width, c.height), k === picks.length - 1 ? 2000 : delay);
+        setBusy((k + 1) / picks.length);
+        if (gif) await new Promise((r) => setTimeout(r, 0)); // اجازه‌ی به‌روزرسانی نوار پیشرفت
       }
-      const blob = await encodeGif(frames, 800 / speed, (p) => setBusy(0.5 + p / 2));
+      const blob = writer.finish();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = 'simulation.gif'; a.click(); play('success');
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -64,6 +67,7 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
         <button onClick={download} disabled={busy !== null} className="rounded-lg border border-line px-3 py-1 hover:bg-soft disabled:opacity-60">
           {busy === null ? 'دریافت GIF' : `در حال ساخت… ${Math.round(busy * 100).toLocaleString('fa-IR')}٪`}
         </button>
+        {sampled && busy === null && <span className="font-bold text-muted">شبیه‌سازی خیلی بلند بود؛ برای حجم مناسب، مرحله‌ها با فاصله‌ی یکسان نمونه‌برداری شدند.</span>}
         {failed && <span role="alert" className="font-bold text-swap">ساخت GIF ناموفق بود.</span>}
         <div className="flex items-center gap-1" role="group" aria-label="سرعت">
           سرعت
