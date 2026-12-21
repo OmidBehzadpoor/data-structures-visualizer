@@ -1,62 +1,65 @@
-# ساختمان داده و الگوریتم — شبیه‌ساز تعاملی
+# Data Structures & Algorithms — Interactive Visualizer
 
-سایت فارسی (راست‌به‌چپ) برای دیدن مرحله‌به‌مرحله‌ی الگوریتم‌ها و ساختمان داده‌های درس ساختمان داده، دانشگاه صنعتی امیرکبیر.
-محتوای درسی سایت از اسلایدهای درس (جلسه‌های ۲ تا ۱۴) گرفته شده است.
+An interactive website (Persian, right-to-left) that shows algorithms and data structures step by step.
+It was built for the Data Structures course at Amirkabir University of Technology (Tehran Polytechnic).
+All course content on the site comes from the course slides (sessions 2–14).
 
-## فصل‌ها
+> The website itself is in Persian. This README is in English for developers.
 
-| بخش | صفحه‌ها |
+## Chapters
+
+| Section | Pages |
 | --- | --- |
-| مرتب‌سازی | حبابی، شمارشی، درجی، انتخابی، مقایسه‌ی مرتب‌سازی‌ها |
-| تحلیل الگوریتم | تحلیل مرتب‌سازی درجی، رشد توابع، تحلیل الگوریتم‌های ترتیبی، بازگشت و قضیه‌ی اصلی |
-| داده‌ساختارها | آرایه و لیست پیوندی، پشته، صف، تطبیق پرانتزها، درهم‌سازی |
-| درخت و گراف | درخت، درخت جستجوی دودویی، هرم و صف اولویت، گراف، درخت قرمز-سیاه |
+| Sorting | Bubble sort, counting sort, insertion sort, selection sort, sorting comparison |
+| Algorithm analysis | Insertion sort analysis, growth of functions, analysis of sequential algorithms, recursion and the master theorem |
+| Data structures | Array and linked list, stack, queue, bracket matching, hashing |
+| Trees and graphs | Tree, binary search tree (BST), heap and priority queue, graph, red-black tree |
 
-## امکانات
+## Features
 
-- پخش مرحله‌به‌مرحله (قبلی/بعدی، پخش خودکار، سرعت) با نمایش خط در حال اجرای کد و توضیح فارسی هر مرحله
-- ورودی دلخواه برای اغلب شبیه‌سازها
-- خروجی GIF از مراحل اجرا (با امکان لغو)
-- فرمول‌ها با KaTeX
-- حالت روشن و تیره، جستجو در سایت، لینک «پرش به محتوا»
-- افکت صوتی با کلید خاموش/روشن
+- Step-by-step player (previous/next, autoplay, speed) with the running line of code highlighted and a Persian explanation for each step
+- Custom input for most simulators
+- GIF export of the run, with a cancel button
+- Math formulas with KaTeX
+- Light and dark themes, site search, "skip to content" link
+- Sound effects with an on/off switch
 
-## اجرا
+## Getting started
 
-نیازمند Node.js (نسخه‌ی ۲۲ در CI استفاده می‌شود).
+You need Node.js (CI uses version 22).
 
 ```bash
-npm ci            # نصب وابستگی‌ها
-npm run dev       # اجرای محلی
-npm test          # تست‌های واحد (Vitest)
-npm run build     # بررسی نوع‌ها و ساخت پوشه‌ی dist
-npm run preview   # دیدن نسخه‌ی ساخته‌شده
-npm run test:e2e  # تست‌های Playwright (اول build می‌گیرد)
+npm ci            # install dependencies
+npm run dev       # run locally
+npm test          # unit tests (Vitest)
+npm run build     # type-check and build into dist/
+npm run preview   # preview the production build
+npm run test:e2e  # Playwright tests (runs a build first)
 ```
 
-برای اولین بار تست e2e باید مرورگر نصب شود: `npx playwright install chromium`
+Before the first e2e run, install the browser: `npx playwright install chromium`
 
-## ساختار پروژه
+## Project structure
 
 ```
 src/
-  algorithms/   منطق الگوریتم‌ها؛ هر الگوریتم لیستی از مرحله‌ها (Step) تولید می‌کند
-  content/      متن درس‌ها، کدها و آزمون‌ها
-  pages/        صفحه‌ی هر فصل
-  components/   اجزای مشترک رابط
-  visualizers/  نمایش گرافیکی ساختارها
-  player/       پخش‌کننده‌ی مرحله‌ها
-  gif/          خروجی GIF
-  audio/        افکت صوتی
-tests/          تست‌های واحد
-e2e/            تست‌های Playwright
+  algorithms/   algorithm logic; each algorithm produces a list of steps (Step)
+  content/      lesson texts, code samples and quizzes
+  pages/        one page per chapter
+  components/   shared UI components
+  visualizers/  graphic views of the data structures
+  player/       the step player
+  gif/          GIF export
+  audio/        sound effects
+tests/          unit tests
+e2e/            Playwright tests
 ```
 
-## انتشار
+## Deployment
 
-با هر push روی شاخه‌ی `master`، گردش‌کار GitHub Actions تست‌های واحد، build و تست‌های e2e را اجرا می‌کند
-و در صورت موفقیت سایت را روی GitHub Pages منتشر می‌کند (`.github/workflows/deploy.yml`).
+Every push to the `master` branch runs a GitHub Actions workflow (`.github/workflows/deploy.yml`).
+It runs the unit tests, the build and the e2e tests, and if all pass, it publishes the site to GitHub Pages.
 
-## فونت
+## Font
 
-فونت وزیرمتن از بسته‌ی `@fontsource/vazirmatn` داخل خود پروژه قرار می‌گیرد و به Google Fonts نیازی نیست.
+The Vazirmatn font is bundled with the project through the `@fontsource/vazirmatn` package, so the site does not need Google Fonts.
