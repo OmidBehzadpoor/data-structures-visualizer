@@ -12,6 +12,7 @@ const terms: Record<string, string> = {
   '/sequential-analysis': 'تحلیل ترتیبی حلقه for while loop اصل ترتیب',
   '/recursion': 'بازگشت بازگشتی recursion قضیه اصلی master theorem recurrence رابطه',
   '/linked-list': 'linked list آرایه لیست پیوندی گره node next prev',
+  '/josephus': 'josephus ژوزف مسئله ژوزف لیست حلقوی circular دایره حذف بازمانده',
   '/stack': 'stack پشته lifo push pop top',
   '/queue': 'queue صف fifo enqueue dequeue deque',
   '/bracket-matching': 'پرانتز parenthesis bracket تطبیق پشته',

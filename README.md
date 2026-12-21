@@ -12,7 +12,7 @@ All course content on the site comes from the course slides (sessions 2–14).
 | --- | --- |
 | Sorting | Bubble sort, counting sort, insertion sort, selection sort, sorting comparison |
 | Algorithm analysis | Insertion sort analysis, growth of functions, analysis of sequential algorithms, recursion and the master theorem |
-| Data structures | Array and linked list, stack, queue, bracket matching, hashing |
+| Data structures | Array and linked list, Josephus problem, stack, queue, bracket matching, hashing |
 | Trees and graphs | Tree, binary search tree (BST), heap and priority queue, graph, red-black tree |
 
 ## Features

@@ -17,6 +17,7 @@ export const chapterGroups: ChapterGroup[] = [
   ] },
   { title: 'داده‌ساختارها', chapters: [
     { title: 'آرایه و لیست پیوندی', path: '/linked-list' },
+    { title: 'مسئله‌ی ژوزف', path: '/josephus' },
     { title: 'پشته', path: '/stack' },
     { title: 'صف', path: '/queue' },
     { title: 'تطبیق پرانتزها', path: '/bracket-matching' },
