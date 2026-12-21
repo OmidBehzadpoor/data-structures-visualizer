@@ -8,6 +8,8 @@ import { findRoot, layout, subtree } from '../algorithms/tree';
 import { useHistory } from '../player/useHistory';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
+import { searchCue } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 import { lessons } from '../content/treeGraph';
 import Network, { type Pos } from '../visualizers/Network';
 
@@ -17,6 +19,7 @@ const field = 'rounded-xl border border-line bg-bg px-3 py-2';
 function Simulator(p: { adj: Adj; pos?: Pos; directed: boolean; start: string; end: string; mode: Mode; code?: string }) {
   const steps = useMemo(() => search(p.adj, p.start, p.end, p.mode), [p.adj, p.start, p.end, p.mode]);
   const player = usePlayer(steps.length);
+  useStepSound(player.index, steps, searchCue);
   const step = steps[player.index]!;
   const s = step.state;
   return (

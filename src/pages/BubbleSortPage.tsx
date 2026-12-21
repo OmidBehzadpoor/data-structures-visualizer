@@ -8,6 +8,8 @@ import { withInput } from '../content/sorts';
 import { analysisCode, costRows, derivation, exampleInput, improvedCode, lesson, simpleCode } from '../content/bubbleSort';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
+import { bubbleCue } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 import ArrayBars from '../visualizers/ArrayBars';
 import { barsFrame } from '../gif/frames';
 
@@ -27,6 +29,7 @@ const presets = [
 function Simulator({ values, improved }: { values: number[]; improved: boolean }) {
   const steps = useMemo(() => bubbleSortSteps(values, improved), [values, improved]);
   const player = usePlayer(steps.length);
+  useStepSound(player.index, steps, bubbleCue);
   const step = steps[player.index] ?? steps[0]!;
   const s = step.state;
 

@@ -1,6 +1,8 @@
 import { useMemo, type ComponentType } from 'react';
 import type { Step } from '../algorithms/types';
 import Player from '../player/Player';
+import { structCue, type CueFn } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 import { usePlayer } from '../player/usePlayer';
 import Heading from './Help';
 import CodeBlock from './CodeBlock';
@@ -12,12 +14,15 @@ type Props<S extends object> = {
   code?: string;
   codeNote?: string;
   start?: number;
+  /** صدای هر مرحله؛ پیش‌فرض برای پشته، صف، لیست و پرانتزها مناسب است */
+  cue?: CueFn<S>;
 };
 
 // شبیه‌ساز مشترک: صحنه + توضیح + پخش‌کننده در یک ستون، کد و خروجی در ستون دیگر
-export default function StepLab<S extends object>({ build, View, code, codeNote, start = 0 }: Props<S>) {
+export default function StepLab<S extends object>({ build, View, code, codeNote, start = 0, cue }: Props<S>) {
   const steps = useMemo(build, [build]);
   const player = usePlayer(steps.length, start);
+  useStepSound(player.index, steps, cue ?? (structCue as unknown as CueFn<S>));
   const step = steps[player.index]!;
   const output = (step.state as { output?: string[] }).output ?? [];
   return (

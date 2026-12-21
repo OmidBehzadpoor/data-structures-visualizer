@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Icon from './components/Icons';
 import SiteSearch from './components/SiteSearch';
+import SoundToggle from './components/SoundToggle';
+import { installUiSounds } from './audio/uiSounds';
 import { chapterGroups } from './content/chapters';
 const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
@@ -33,6 +35,7 @@ export default function App() {
     try { localStorage.setItem('theme', theme); } catch { /* ذخیره اختیاری است */ }
   }, [theme]);
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => installUiSounds(), []);
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -47,11 +50,14 @@ export default function App() {
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
         <SiteSearch onDone={() => setOpen(false)} />
         <NavLink to="/" end className={({ isActive }) => `mb-3 block rounded-xl px-3 py-2 font-bold ${isActive ? 'bg-brand text-bg' : 'bg-soft'}`}>⌂ صفحه‌ی اصلی</NavLink>
-        <button role="switch" aria-checked={theme === 'dark'} aria-label="حالت تیره" dir="ltr" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className={`relative mb-4 block h-9 w-20 rounded-full border border-line shadow-inner transition-colors ${theme === 'dark' ? 'bg-deep' : 'bg-sky-300'}`}>
+        <div className="mb-4 flex items-center gap-3">
+          <button role="switch" aria-checked={theme === 'dark'} aria-label="حالت تیره" dir="ltr" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className={`relative block h-9 w-20 rounded-full border border-line shadow-inner transition-colors ${theme === 'dark' ? 'bg-deep' : 'bg-sky-300'}`}>
           <span className={`absolute top-1 grid size-6 place-items-center rounded-full text-sm shadow-md transition-all duration-300 ${theme === 'dark' ? 'left-12 bg-slate-200' : 'left-1 bg-amber-300'}`}>{theme === 'dark' ? '🌙' : '☀️'}</span>
           <span className={`absolute top-1.5 text-xs ${theme === 'dark' ? 'left-3 text-white' : 'right-3 text-slate-900'}`}>{theme === 'dark' ? '✦ ✧' : '☁'}</span>
         </button>
+          <SoundToggle />
+        </div>
         <nav aria-label="فصل‌ها">
           {chapterGroups.map((group) => (
             <div key={group.title} className="mb-4">

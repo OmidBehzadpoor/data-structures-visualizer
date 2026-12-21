@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Icon from '../components/Icons';
+import { play } from '../audio/sfx';
 import { domFrame, encodeGif, nextPaint, svgFrame } from '../gif/frames';
 import type { usePlayer } from './usePlayer';
 
@@ -39,7 +40,7 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
       }
       const blob = await encodeGif(frames, 800 / speed, (p) => setBusy(0.5 + p / 2));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'simulation.gif'; a.click();
+      a.href = URL.createObjectURL(blob); a.download = 'simulation.gif'; a.click(); play('success');
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } catch (e) { console.warn('GIF', e); setFailed(true); } finally { player.seek(back); setBusy(null); }
   };
@@ -49,13 +50,13 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
         <input type="range" aria-label="مرحله" className="w-full accent-(--brand)" min={0} max={length - 1} value={index}
           onChange={(e) => player.seek(Number(e.target.value))} />
         <div className="mt-2 flex items-center justify-center gap-2">
-          <button className={round} onClick={() => player.seek(0)} disabled={index === 0} aria-label="شروع دوباره" title="شروع دوباره"><Icon name="restart" /></button>
-          <button className={round} onClick={() => player.seek(index - 1)} disabled={index === 0} aria-label="قدم قبل" title="قدم قبل"><Icon name="prev" /></button>
-          <button onClick={player.toggle} aria-label={playing ? 'توقف' : 'پخش'} title={playing ? 'توقف' : 'پخش'}
+          <button className={round} data-sfx="none" onClick={() => player.seek(0)} disabled={index === 0} aria-label="شروع دوباره" title="شروع دوباره"><Icon name="restart" /></button>
+          <button className={round} data-sfx="none" onClick={() => player.seek(index - 1)} disabled={index === 0} aria-label="قدم قبل" title="قدم قبل"><Icon name="prev" /></button>
+          <button data-sfx={playing ? 'pause' : 'play'} onClick={player.toggle} aria-label={playing ? 'توقف' : 'پخش'} title={playing ? 'توقف' : 'پخش'}
             className="grid size-14 place-items-center rounded-full bg-brand text-bg shadow-lg shadow-brand/30 hover:brightness-110">
             <Icon name={playing ? 'pause' : 'play'} />
           </button>
-          <button className={round} onClick={() => player.seek(index + 1)} disabled={index === length - 1} aria-label="قدم بعد" title="قدم بعد"><Icon name="next" /></button>
+          <button className={round} data-sfx="none" onClick={() => player.seek(index + 1)} disabled={index === length - 1} aria-label="قدم بعد" title="قدم بعد"><Icon name="next" /></button>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">

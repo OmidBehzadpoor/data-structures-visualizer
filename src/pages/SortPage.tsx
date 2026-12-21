@@ -7,6 +7,8 @@ import Formula from '../components/Formula';
 import { sorts, withInput, type SortKey } from '../content/sorts';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
+import { sortCue } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 import ArrayBars from '../visualizers/ArrayBars';
 import { barsFrame } from '../gif/frames';
 
@@ -16,6 +18,7 @@ function Simulator({ kind, values }: { kind: SortKey; values: number[] }) {
   const { run, code } = sorts[kind];
   const steps = useMemo(() => run(values), [run, values]);
   const player = usePlayer(steps.length);
+  useStepSound(player.index, steps, sortCue);
   const step = steps[player.index]!;
   const s = step.state;
   return (

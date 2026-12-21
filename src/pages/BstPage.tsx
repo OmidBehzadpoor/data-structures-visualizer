@@ -11,6 +11,8 @@ import { bstAnalysis, bstLesson, bstPresets } from '../content/bst';
 import Player from '../player/Player';
 import { useHistory } from '../player/useHistory';
 import { usePlayer } from '../player/usePlayer';
+import { bstCue } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 import BstView from '../visualizers/BstView';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
@@ -30,6 +32,7 @@ type Run = { tree: STree; op: Op; value: number; id: number };
 function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; value: number; atEnd?: boolean }) {
   const steps = useMemo(() => bstSteps(tree, op, value), [tree, op, value]);
   const player = usePlayer(steps.length, atEnd ? steps.length - 1 : 0);
+  useStepSound(player.index, steps, bstCue);
   const step = steps[player.index]!;
   const last = player.index === steps.length - 1;
   return (

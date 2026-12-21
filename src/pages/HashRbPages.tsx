@@ -9,6 +9,8 @@ import Tabs from '../components/Tabs';
 import { useHistory } from '../player/useHistory';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
+import { hashCue, rbCue } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
@@ -16,6 +18,7 @@ const Notes = ({ t }: { t: string[] }) => <section className={panel}>{t.map((x) 
 function HashSim({ mode, m, ops, pr, start = 0 }: { mode: HashMode; m: number; ops: HashOp[]; pr: { c1: number; c2: number }; start?: number }) {
   const steps = useMemo(() => hashSteps(mode, m, ops, pr), [mode, m, ops, pr]);
   const player = usePlayer(steps.length, start);
+  useStepSound(player.index, steps, hashCue);
   const s = steps[player.index]!;
   return (
     <section className={panel} aria-label="شبیه‌ساز">
@@ -167,6 +170,7 @@ const Legend = () => (
 function RbSim({ before, op }: { before: RBOp[]; op: RBOp }) {
   const steps = useMemo(() => rbRun([...before, op], before.length), [before, op]);
   const player = usePlayer(steps.length);
+  useStepSound(player.index, steps, rbCue);
   const s = steps[player.index]!;
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">

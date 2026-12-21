@@ -8,6 +8,8 @@ import CodeBlock from '../components/CodeBlock';
 import { useHistory } from '../player/useHistory';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
+import { heapCue } from '../audio/cues';
+import { useStepSound } from '../audio/useStepSound';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
@@ -26,6 +28,7 @@ const exercises = [['تمرین: آرایه را مرحله‌به‌مرحله 
 function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: number; at: number; kind: Kind }) {
   const steps = useMemo(() => heapSteps(values, op, k, at, kind), [values, op, k, at, kind]);
   const player = usePlayer(steps.length);
+  useStepSound(player.index, steps, heapCue);
   const step = steps[player.index]!;
   const { a, size } = step.state;
   const xy = (i: number): [number, number] => {
