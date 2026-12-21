@@ -33,12 +33,18 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('theme', theme); } catch { /* ذخیره اختیاری است */ }
+    // رنگ نوار مرورگر موبایل هم‌رنگ سربرگ سایت شود
+    const panel = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
+    if (panel) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', panel);
   }, [theme]);
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => installUiSounds(), []);
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      {/* با HashRouter نمی‌شود href="#main" گذاشت (آدرس را عوض می‌کند)، پس فوکوس را دستی می‌بریم */}
+      <a href={`#${pathname}`} data-sfx="none" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-bold focus:text-bg">پرش به محتوای اصلی</a>
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
         <Link to="/" className="font-black text-brand">آزمایشگاه الگوریتم</Link>
         <button className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="منوی فصل‌ها">
@@ -49,19 +55,19 @@ export default function App() {
       <aside className={`${open ? 'fixed inset-x-0 bottom-0 top-[57px] z-20 block' : 'hidden'} overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
         <SiteSearch onDone={() => setOpen(false)} />
-        <NavLink to="/" end className={({ isActive }) => `mb-3 block rounded-xl px-3 py-2 font-bold ${isActive ? 'bg-brand text-bg' : 'bg-soft'}`}>⌂ صفحه‌ی اصلی</NavLink>
+        <NavLink to="/" end className={({ isActive }) => `mb-3 block rounded-xl px-3 py-2 font-bold ${isActive ? 'bg-brand text-bg' : 'bg-soft'}`}><span className="flex items-center gap-2"><Icon name="home" className="size-4" />صفحه‌ی اصلی</span></NavLink>
         <div className="mb-4 flex items-center gap-3">
           <button role="switch" aria-checked={theme === 'dark'} aria-label="حالت تیره" dir="ltr" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           className={`relative block h-9 w-20 rounded-full border border-line shadow-inner transition-colors ${theme === 'dark' ? 'bg-deep' : 'bg-sky-300'}`}>
-          <span className={`absolute top-1 grid size-6 place-items-center rounded-full text-sm shadow-md transition-all duration-300 ${theme === 'dark' ? 'left-12 bg-slate-200' : 'left-1 bg-amber-300'}`}>{theme === 'dark' ? '🌙' : '☀️'}</span>
-          <span className={`absolute top-1.5 text-xs ${theme === 'dark' ? 'left-3 text-white' : 'right-3 text-slate-900'}`}>{theme === 'dark' ? '✦ ✧' : '☁'}</span>
+          <span className={`absolute top-1 grid size-6 place-items-center rounded-full shadow-md transition-all duration-300 ${theme === 'dark' ? 'left-12 bg-slate-200 text-slate-800' : 'left-1 bg-amber-300 text-amber-900'}`}><Icon name={theme === 'dark' ? 'moon' : 'sun'} className="size-4" /></span>
+          <span className={`absolute top-2.5 opacity-60 ${theme === 'dark' ? 'left-3 text-white' : 'right-3 text-slate-900'}`}><Icon name={theme === 'dark' ? 'sun' : 'moon'} className="size-4" /></span>
         </button>
           <SoundToggle />
         </div>
         <nav aria-label="فصل‌ها">
-          {chapterGroups.map((group) => (
-            <div key={group.title} className="mb-4">
-              <h2 className="text-sm font-black">{group.title}</h2>
+          {chapterGroups.map((group, gi) => (
+            <div key={group.title} role="group" aria-labelledby={`nav-group-${gi}`} className="mb-4">
+              <p id={`nav-group-${gi}`} className="text-sm font-black">{group.title}</p>
               <ul>
                 {group.chapters.map((c) => (
                   <li key={c.title}>
@@ -76,7 +82,7 @@ export default function App() {
         </nav>
       </aside>
 
-      <main className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-8">
+      <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl p-4 outline-none sm:p-8">
         <Suspense fallback={<p>در حال بارگذاری…</p>}><Routes>
           <Route path="/bubble-sort" element={<BubbleSortPage />} />
           {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
