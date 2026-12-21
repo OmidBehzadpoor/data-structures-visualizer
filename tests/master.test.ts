@@ -30,3 +30,12 @@ it('قانون منظم‌بودن مورد ۳ کمتر از ۱ است', () => {
   const r = solveMaster({ a: 4, b: 2, p: 3, k: 0 });
   expect(r.applies && r.regularity).toBe(0.5);
 });
+
+import { constTex } from '../src/algorithms/master';
+it('ثابت منظم‌بودن وقتی خیلی کوچک است صفر نوشته نمی‌شود', () => {
+  expect(constTex(0.5)).toBe('0.500');
+  expect(constTex(0.0123)).toBe('0.012');
+  const r = solveMaster({ a: 1, b: 27, p: 6, k: 0 });
+  expect(r.applies && r.regularity).toBeCloseTo(27 ** -6, 15);
+  expect(constTex(27 ** -6)).toBe('2.58\\times 10^{-9}');
+});

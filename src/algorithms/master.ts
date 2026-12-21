@@ -39,3 +39,10 @@ export function evalRecurrence({ a, b, p, k }: MasterInput, m: number): number {
   }
   return t;
 }
+
+/** عدد ثابت را به صورت TeX می‌نویسد؛ مقدارهای کوچک (مثل ۱٫۸۸×۱۰⁻⁹) به صورت علمی تا صفر نشان داده نشوند. */
+export function constTex(x: number): string {
+  if (x >= 0.01) return x.toFixed(3);
+  const [mantissa, exp] = x.toExponential(2).split('e') as [string, string];
+  return `${mantissa}\\times 10^{${Number(exp)}}`;
+}

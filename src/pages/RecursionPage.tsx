@@ -1,6 +1,6 @@
 import katex from 'katex';
 import { useState } from 'react';
-import { evalRecurrence, solveMaster } from '../algorithms/master';
+import { constTex, evalRecurrence, solveMaster } from '../algorithms/master';
 import Block from '../components/Block';
 import CodeBlock from '../components/CodeBlock';
 import Formula from '../components/Formula';
@@ -84,8 +84,8 @@ export default function RecursionPage() {
             </div>
             <div className="rounded-2xl bg-soft p-3 text-xl"><Formula tex={`T(n)=${a}\\,T\\!\\left(\\tfrac{n}{${b}}\\right)+${fTex(p, k)}`} /></div>
             <div className="flex flex-wrap gap-x-8 gap-y-3">
-              <Num label="a (تعداد زیرمسئله)" value={a} min={1} max={20} set={setA} />
-              <Num label="b (تقسیم n بر)" value={b} min={2} max={10} set={setB} />
+              <Num label="a (تعداد زیرمسئله)" value={a} min={1} max={27} set={setA} />
+              <Num label="b (تقسیم n بر)" value={b} min={2} max={27} set={setB} />
             </div>
             <fieldset className="space-y-3 rounded-2xl border border-line p-3">
               <legend className="px-2 font-bold">f(n) را بسازید</legend>
@@ -107,7 +107,7 @@ export default function RecursionPage() {
                   : <><Tex tex={`f(n) = ${fTex(p, k)}`} /> هم‌مرتبه‌ی <Tex tex={fTex(res.logba, 0)} /> است ولی با ضریب <Tex tex={fTex(0, k)} /> کوچک‌تر می‌شود.</>}</p></li>
               <li className="rounded-2xl bg-soft p-3"><b>گام ۳ — حالت قضیه‌ی اصلی.</b>
                 <p className="mt-1">{res.applies ? <>حالت {res.caseNo.toLocaleString('fa-IR')}: <Mix t={cases[res.caseNo - 1]!} /></> : <>در هیچ‌کدام از سه حالت نمی‌گنجد. <Mix t={res.reason} /></>}</p>
-                {res.applies && res.caseNo === 3 && <p className="mt-1">شرط منظم‌بودن: c = <bdi dir="ltr" className="font-mono">{res.regularity!.toFixed(3)}</bdi> کوچک‌تر از ۱ است{k < 0 ? ' (برای n به اندازه‌ی کافی بزرگ)' : ''} ✓</p>}</li>
+                {res.applies && res.caseNo === 3 && <p className="mt-1">شرط منظم‌بودن: c = <Tex tex={constTex(res.regularity!)} /> کوچک‌تر از ۱ است{k < 0 ? ' (برای n به اندازه‌ی کافی بزرگ)' : ''} ✓</p>}</li>
             </ol>
             {res.applies
               ? <p dir="ltr" className="rounded-2xl bg-brand p-4 text-center text-2xl font-black text-bg"><Tex tex={`T(n) = \\Theta\\left(${res.caseNo === 3 ? fTex(p, k) : fTex(res.logba, res.caseNo === 2 ? k + 1 : 0)}\\right)`} /></p>
@@ -115,14 +115,14 @@ export default function RecursionPage() {
             {res.applies && (
               <details>
                 <summary className="cursor-pointer text-sm text-muted">بررسی عددی: آیا جواب درست است؟</summary>
-                <table dir="ltr" className="mt-2 w-full text-center">
+                <div className="overflow-x-auto"><table dir="ltr" className="mt-2 w-full text-center">
                   <caption className="mb-1 text-right text-sm text-muted">مقدار دقیق T(n) با T(1)=1؛ ستون آخر باید به یک عدد ثابت نزدیک شود.</caption>
                   <thead className="text-muted"><tr><th>n</th><th>T(n)</th><th>T(n) / جواب</th></tr></thead>
                   <tbody>{rows.map((m) => {
                     const t = evalRecurrence({ a, b, p, k }, m);
                     return <tr key={m} className="border-t border-line"><td>{b ** m}</td><td>{t.toLocaleString('en', { maximumFractionDigits: 0 })}</td><td>{(t / res.theta(b ** m)).toFixed(3)}</td></tr>;
                   })}</tbody>
-                </table>
+                </table></div>
               </details>
             )}
           </Block>
