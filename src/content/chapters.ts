@@ -30,4 +30,10 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'گراف', path: '/graph' },
     { title: 'درخت قرمز-سیاه', path: '/red-black' },
   ] },
+  { title: 'تقسیم و حل', chapters: [
+    { title: 'مقدمه‌ی تقسیم و حل', path: '/divide-conquer' },
+    { title: 'مرتب‌سازی ادغامی', path: '/merge-sort' },
+    { title: 'مسئله‌ی توان', path: '/power' },
+    { title: 'ضرب ماتریس و استراسن', path: '/strassen' },
+  ] },
 ];

@@ -103,3 +103,38 @@ export const structCue: CueFn<Struct> = (cur, prev) => {
   }
   return cur.highlight.length && cur.highlight.join() !== prev?.highlight.join() ? tick(0.5) : null;
 };
+
+type MergeSnd = { nodes: { done: boolean }[]; placed: number; lastPlaced: number | null; max: number; finished: boolean };
+/** تقسیم: push؛ تمام‌شدن یک بخش (تک‌عنصری یا ادغام کامل): sorted؛ نوشتن در نتیجه: تیک با زیر و بمی مقدار؛ پایان: success */
+export const mergeCue: CueFn<MergeSnd> = (cur, prev) => {
+  if (cur.state.finished) return { sfx: 'success' };
+  if (!prev) return null;
+  const done = (x: MergeSnd) => x.nodes.filter((n) => n.done).length;
+  if (cur.state.nodes.length > prev.state.nodes.length) return { sfx: 'push' };
+  if (done(cur.state) > done(prev.state)) return { sfx: 'sorted' };
+  if (cur.state.lastPlaced !== null && cur.state.placed > prev.state.placed) return tick(Math.min(1, Math.abs(cur.state.lastPlaced) / cur.state.max));
+  if (cur.highlight.length) return tick(0.5);
+  return null;
+};
+
+type PowSnd = { frames: { value: string | null }[]; phase: string };
+/** تقسیم: push؛ ساخته‌شدن هر جواب در ترکیب: pop؛ پایان: success */
+export const powCue: CueFn<PowSnd> = (cur, prev) => {
+  if (cur.state.phase === 'done') return { sfx: 'success' };
+  if (!prev) return null;
+  if (cur.state.frames.length > prev.state.frames.length) return { sfx: 'push' };
+  const known = (x: PowSnd) => x.frames.filter((f) => f.value !== null).length;
+  if (known(cur.state) > known(prev.state)) return { sfx: 'pop' };
+  return null;
+};
+
+type StrSnd = { M: unknown[]; C: unknown[]; verified: boolean | null };
+/** ساخته‌شدن هر M: tick؛ ساخته‌شدن هر C: sorted؛ پایان: success */
+export const strassenCue: CueFn<StrSnd> = (cur, prev) => {
+  if (cur.state.verified !== null) return { sfx: cur.state.verified ? 'success' : 'error' };
+  if (!prev) return null;
+  const known = (a: unknown[]) => a.filter((x) => x !== null).length;
+  if (known(cur.state.C) > known(prev.state.C)) return { sfx: 'sorted' };
+  if (known(cur.state.M) > known(prev.state.M)) return tick(0.3 + 0.1 * known(cur.state.M));
+  return null;
+};

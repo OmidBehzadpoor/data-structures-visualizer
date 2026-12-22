@@ -18,6 +18,10 @@ const StackPage = lazy(() => import('./pages/StackPage'));
 const QueuePage = lazy(() => import('./pages/QueuePage'));
 const LinkedListPage = lazy(() => import('./pages/LinkedListPage'));
 const JosephusPage = lazy(() => import('./pages/JosephusPage'));
+const DivideConquerPage = lazy(() => import('./pages/DivideConquerPage'));
+const MergeSortPage = lazy(() => import('./pages/MergeSortPage'));
+const PowerPage = lazy(() => import('./pages/PowerPage'));
+const StrassenPage = lazy(() => import('./pages/StrassenPage'));
 const BracketPage = lazy(() => import('./pages/BracketPage'));
 const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.HashPage })));
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
@@ -95,6 +99,10 @@ export default function App() {
           <Route path="/queue" element={<QueuePage />} />
           <Route path="/linked-list" element={<LinkedListPage />} />
           <Route path="/josephus" element={<JosephusPage />} />
+          <Route path="/divide-conquer" element={<DivideConquerPage />} />
+          <Route path="/merge-sort" element={<MergeSortPage />} />
+          <Route path="/power" element={<PowerPage />} />
+          <Route path="/strassen" element={<StrassenPage />} />
           <Route path="/bracket-matching" element={<BracketPage />} />
           <Route path="/insertion-analysis" element={<InsertionAnalysisPage />} />
           <Route path="/sequential-analysis" element={<SequentialAnalysisPage />} />

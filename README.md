@@ -14,6 +14,7 @@ All course content on the site comes from the course slides (sessions 2–14).
 | Algorithm analysis | Insertion sort analysis, growth of functions, analysis of sequential algorithms, recursion and the master theorem |
 | Data structures | Array and linked list, Josephus problem, stack, queue, bracket matching, hashing |
 | Trees and graphs | Tree, binary search tree (BST), heap and priority queue, graph, red-black tree |
+| Divide and conquer | Introduction, merge sort, the power problem, matrix multiplication and Strassen's algorithm |
 
 ## Features
 
