@@ -3,6 +3,14 @@ export const MAX_PEOPLE = 30;
 export const MIN_K = 1;
 export const MAX_K = 10;
 
+/** نمونه‌های آماده‌ی صفحه (باید در محدوده‌ی بالا بمانند؛ تست آن را بررسی می‌کند) */
+export const josephusPresets = [
+  { n: 13, k: 2 }, // مثال درس
+  { n: 8, k: 2 },
+  { n: 7, k: 3 },
+  { n: 10, k: 1 },
+];
+
 /** مثال درس: ۱۳ نفر و هر بار نفر دوم بیرون می‌رود */
 export const SLIDE_PEOPLE = 13;
 export const SLIDE_K = 2;

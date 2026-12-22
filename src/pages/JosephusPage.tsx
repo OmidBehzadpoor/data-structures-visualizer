@@ -4,16 +4,11 @@ import CodeBlock from '../components/CodeBlock';
 import StepLab from '../components/StepLab';
 import Tabs from '../components/Tabs';
 import { panel } from '../components/ui';
-import { MAX_K, MAX_PEOPLE, MIN_K, MIN_PEOPLE, SLIDE_K, SLIDE_PEOPLE, josephusCode, josephusLesson } from '../content/josephus';
+import { MAX_K, MAX_PEOPLE, MIN_K, MIN_PEOPLE, SLIDE_K, SLIDE_PEOPLE, josephusCode, josephusLesson, josephusPresets } from '../content/josephus';
 import JosephusView from '../visualizers/JosephusView';
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
-const presets = [
-  { label: `مثال درس: ${fa(SLIDE_PEOPLE)} نفر، k = ${fa(SLIDE_K)}`, n: SLIDE_PEOPLE, k: SLIDE_K },
-  { label: `${fa(8)} نفر، k = ${fa(2)}`, n: 8, k: 2 },
-  { label: `${fa(7)} نفر، k = ${fa(3)}`, n: 7, k: 3 },
-  { label: `${fa(10)} نفر، k = ${fa(1)}`, n: 10, k: 1 },
-];
+const presets = josephusPresets.map((p) => ({ ...p, label: p.n === SLIDE_PEOPLE && p.k === SLIDE_K ? `مثال درس: ${fa(p.n)} نفر، k = ${fa(p.k)}` : `${fa(p.n)} نفر، k = ${fa(p.k)}` }));
 const field = 'w-24 rounded-xl border border-line bg-bg px-4 py-2 font-mono';
 
 const parse = (raw: string, min: number, max: number) => {

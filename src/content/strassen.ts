@@ -1,7 +1,15 @@
 import type { Mat } from '../algorithms/strassen';
 
 export const strassenSizes = [2, 4] as const;
-export const MAX_CELL = 9;
+/** فقط برای اینکه عددها در نمایش جا شوند و حساب با Number دقیق بماند؛ مثال‌های آماده خیلی کوچک‌تر از این‌اند */
+export const MAX_CELL = 9999;
+
+const toLatin = (t: string) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[−–]/g, '-').trim();
+/** خانه‌های متنی ماتریس را به عدد صحیح تبدیل می‌کند؛ اگر خانه‌ای درست نباشد null */
+export function parseMatrixGrid(g: string[][]): Mat | null {
+  const out = g.map((r) => r.map((t) => (/^-?\d+$/.test(toLatin(t)) ? Number(toLatin(t)) : NaN)));
+  return out.every((r) => r.every((v) => Number.isInteger(v) && Math.abs(v) <= MAX_CELL)) ? out : null;
+}
 
 export const strassenPresets: Record<number, { A: Mat; B: Mat }> = {
   2: { A: [[1, 2], [3, 4]], B: [[5, 6], [7, 8]] },

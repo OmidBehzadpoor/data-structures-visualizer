@@ -5,26 +5,22 @@ import Formula from '../components/Formula';
 import StepLab from '../components/StepLab';
 import Tabs from '../components/Tabs';
 import { panel } from '../components/ui';
-import { MAX_CELL, cTex, classicTex, mTex, strassenLesson, strassenPresets, strassenSizes, strassenTex } from '../content/strassen';
+import { MAX_CELL, cTex, classicTex, mTex, parseMatrixGrid, strassenLesson, strassenPresets, strassenSizes, strassenTex } from '../content/strassen';
 import StrassenView from '../visualizers/StrassenView';
 
 type Grid = string[][];
 const fa = (n: number) => n.toLocaleString('fa-IR');
 const toGrid = (m: Mat): Grid => m.map((r) => r.map(String));
 const randomMat = (n: number): Mat => Array.from({ length: n }, () => Array.from({ length: n }, () => Math.floor(Math.random() * 15) - 5));
-const parseGrid = (g: Grid): Mat | null => {
-  const out = g.map((r) => r.map((t) => (/^-?\d+$/.test(t.trim().replace(/−/g, '-')) ? Number(t.trim().replace(/−/g, '-')) : NaN)));
-  return out.every((r) => r.every((v) => Number.isInteger(v) && Math.abs(v) <= MAX_CELL)) ? out : null;
-};
 
 function MatrixInput({ name, grid, onChange }: { name: string; grid: Grid; onChange: (r: number, c: number, v: string) => void }) {
   return (
     <fieldset className="space-y-1">
       <legend className="font-bold">{name}</legend>
-      <div dir="ltr" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${grid.length}, 3.5rem)` }}>
+      <div dir="ltr" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${grid.length}, 5rem)` }}>
         {grid.map((row, r) => row.map((v, c) => (
           <input key={`${r}-${c}`} aria-label={`${name} سطر ${fa(r + 1)} ستون ${fa(c + 1)}`} inputMode="numeric" value={v} onChange={(e) => onChange(r, c, e.target.value)}
-            className="w-14 rounded-lg border border-line bg-bg px-2 py-1 text-center font-mono" />
+            className="w-20 rounded-lg border border-line bg-bg px-2 py-1 text-center font-mono" />
         )))}
       </div>
     </fieldset>
@@ -40,8 +36,8 @@ export default function StrassenPage() {
   const load = (size: number, A: Mat, B: Mat) => { setN(size); setA(toGrid(A)); setB(toGrid(B)); setError(''); setRun({ A, B }); };
   const edit = (set: (f: (g: Grid) => Grid) => void) => (r: number, c: number, v: string) => set((g) => g.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)));
   const apply = () => {
-    const A = parseGrid(a), B = parseGrid(b);
-    if (!A || !B) return setError(`همه‌ی خانه‌ها باید عدد صحیح بین ${fa(-MAX_CELL)} و ${fa(MAX_CELL)} باشند.`);
+    const A = parseMatrixGrid(a), B = parseMatrixGrid(b);
+    if (!A || !B) return setError(`همه‌ی خانه‌ها باید عدد صحیح باشند (مثبت یا منفی، تا ${fa(MAX_CELL)}).`);
     setError('');
     setRun({ A, B });
   };
