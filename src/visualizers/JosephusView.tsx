@@ -56,7 +56,7 @@ export default function JosephusView({ step }: { step: Step<JosephusState> }) {
           return <text key={name} x={x} y={y + 4} textAnchor="middle" className="fill-st1" fontSize="12" fontWeight="bold">{name}</text>;
         })}
       </svg>
-      <p className="text-center text-xs text-st3">زرد: cur (در حال شمارش) · بنفش: prev (نفر قبلی) · صورتی: نفر k‌ام (بیرون می‌رود) · ✕ خط‌چین: حذف‌شده، با عدد قرمز ترتیب حذف · سبز: بازمانده · پیکان: next</p>
+      <p dir="rtl" className="stage-note text-center text-xs text-st3">زرد: cur (در حال شمارش) · بنفش: prev (نفر قبلی) · صورتی: نفر k‌ام (بیرون می‌رود) · ✕ خط‌چین: حذف‌شده، با عدد قرمز ترتیب حذف · سبز: بازمانده · پیکان: next</p>
     </div>
   );
 }

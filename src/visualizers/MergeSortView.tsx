@@ -50,7 +50,7 @@ export default function MergeSortView({ step }: { step: Step<MergeState> }) {
           {merge ? `i = ${merge.i}, j = ${merge.j}, k = ${merge.k}   ·   ` : ''}{`comparisons = ${compares}`}
         </text>
       </svg>
-      <p className="text-center text-xs text-st3">{'زرد: در حال مقایسه یا نوشتن · سبز: مرتب شده یا در نتیجه نوشته شده · کادر زرد: تابعِ در حال اجرا'}</p>
+      <p dir="rtl" className="stage-note text-center text-xs text-st3">{'زرد: در حال مقایسه یا نوشتن · سبز: مرتب شده یا در نتیجه نوشته شده · کادر زرد: تابعِ در حال اجرا'}</p>
     </div>
   );
 }

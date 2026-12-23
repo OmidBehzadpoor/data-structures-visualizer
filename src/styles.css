@@ -76,3 +76,36 @@ button:disabled { cursor: not-allowed; opacity: .4; }
 .sorted-stripes { background-image: repeating-linear-gradient(135deg, #00000022 0 4px, transparent 4px 9px); }
 
 .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .3rem; }
+
+/* لمس و گوشی */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, input, select, summary { touch-action: manipulation; }
+.safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+body { padding-inline: env(safe-area-inset-right) env(safe-area-inset-left); padding-bottom: env(safe-area-inset-bottom); }
+
+/* نوار پخش روی گوشی و تبلت پایین صفحه می‌چسبد */
+@media (max-width: 1023px) {
+  .player-bar { position: sticky; bottom: 0; z-index: 10; background: var(--panel); border-top: 1px solid var(--line); padding: 0.25rem 0 calc(0.25rem + env(safe-area-inset-bottom)); }
+}
+
+/* صحنه‌ی بزرگ‌شده: شکل با اندازه‌ی خوانا و قابل جابه‌جایی با انگشت */
+/* direction: ltr لازم است: در ظرف راست‌به‌چپ، بخشی که از راست بیرون بزند قابل اسکرول نیست */
+.stage[data-zoom] { overflow-x: auto; overscroll-behavior-x: contain; direction: ltr; }
+.stage[data-zoom] svg[role='img'] { width: var(--zoom-w) !important; min-width: var(--zoom-w); max-width: none !important; }
+.stage[data-zoom] .stage-note { width: var(--zoom-w); }
+
+/* انگشت: هدف لمسی دست‌کم ۴۴ پیکسل و متن ورودی ۱۶ پیکسل (تا iOS خودکار زوم نکند) */
+@media (pointer: coarse) {
+  button:not([role='switch']), summary, select, input:not([type='checkbox']):not([type='radio']) { min-height: 44px; }
+  button:not([role='switch']) { min-width: 44px; }
+  summary { padding-block: 0.5rem; }
+  input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; }
+  input:not([type='range']):not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px !important; }
+  aside nav a { min-height: 44px; display: flex; align-items: center; }
+  button[role='switch'] { position: relative; }
+  button[role='switch']::after { content: ''; position: absolute; inset: -6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -15,12 +15,12 @@ const randomMat = (n: number): Mat => Array.from({ length: n }, () => Array.from
 
 function MatrixInput({ name, grid, onChange }: { name: string; grid: Grid; onChange: (r: number, c: number, v: string) => void }) {
   return (
-    <fieldset className="space-y-1">
+    <fieldset className="w-full min-w-0 space-y-1 sm:w-auto">
       <legend className="font-bold">{name}</legend>
-      <div dir="ltr" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${grid.length}, 5rem)` }}>
+      <div dir="ltr" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${grid.length}, minmax(0, 5rem))` }}>
         {grid.map((row, r) => row.map((v, c) => (
           <input key={`${r}-${c}`} aria-label={`${name} سطر ${fa(r + 1)} ستون ${fa(c + 1)}`} inputMode="numeric" value={v} onChange={(e) => onChange(r, c, e.target.value)}
-            className="w-20 rounded-lg border border-line bg-bg px-2 py-1 text-center font-mono" />
+            className="w-full min-w-0 rounded-lg border border-line bg-bg px-1 py-1 text-center font-mono" />
         )))}
       </div>
     </fieldset>

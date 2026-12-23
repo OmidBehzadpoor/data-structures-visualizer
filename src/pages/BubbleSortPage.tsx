@@ -1,5 +1,5 @@
 import Heading from '../components/Help';
-import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { bubbleSortSteps } from '../algorithms/bubbleSort';
 import { parseInput } from '../algorithms/parseInput';
 import CodeBlock from '../components/CodeBlock';
@@ -33,14 +33,8 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
   const step = steps[player.index] ?? steps[0]!;
   const s = step.state;
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.target instanceof HTMLInputElement) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); player.seek(player.index + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); player.seek(player.index - 1); }
-  };
-
   return (
-    <div onKeyDown={onKey} className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <section className={`${panel} min-w-0 space-y-4`} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="ستون‌ها مقدارها را نشان می‌دهند. زرد (؟): دو عنصر در حال مقایسه، صورتی (⇄): جابه‌جایی، سبز (✓): جای نهایی. شمارنده‌ها دور، مقایسه و جابه‌جایی تا این مرحله‌اند." />
         <div className="stage rounded-2xl p-3 sm:p-5">

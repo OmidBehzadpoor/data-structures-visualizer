@@ -3,6 +3,7 @@ import Icon from '../components/Icons';
 import { play } from '../audio/sfx';
 import { createGifWriter, domFrame, nextPaint, pickFrames, svgFrame } from '../gif/frames';
 import type { usePlayer } from './usePlayer';
+import { useStageControls } from './useStageControls';
 
 const round = 'grid size-11 place-items-center rounded-full border border-line bg-panel hover:bg-soft';
 
@@ -14,6 +15,8 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
   const [failed, setFailed] = useState(false);
   const [sampled, setSampled] = useState(false);
   const cancel = useRef(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const { canZoom, zoomed, toggleZoom } = useStageControls(bar, { index, length, busy: busy !== null, seek: player.seek, toggle: player.toggle });
   const download = async () => {
     setFailed(false); setBusy(0); setSampled(false); cancel.current = false;
     const back = index, delay = 800 / speed;
@@ -59,9 +62,10 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } catch (e) { console.warn('GIF', e); setFailed(true); } finally { player.seek(back); setBusy(null); }
   };
+  // روی گوشی، نوار دکمه‌ها پایین صفحه می‌چسبد تا همراه صحنه در دسترس بماند (contents تا sticky نسبت به کل پنل باشد)
   return (
-    <div ref={root} aria-label="پخش‌کننده‌ی مراحل">
-      <div dir="ltr">
+    <div ref={root} aria-label="پخش‌کننده‌ی مراحل" className="max-lg:contents">
+      <div ref={bar} dir="ltr" role="group" aria-label="کنترل مراحل" className="player-bar mt-3">
         <input type="range" aria-label="مرحله" className="w-full accent-(--brand)" min={0} max={length - 1} value={index}
           onChange={(e) => player.seek(Number(e.target.value))} />
         <div className="mt-2 flex items-center justify-center gap-2">
@@ -72,6 +76,7 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
             <Icon name={playing ? 'pause' : 'play'} />
           </button>
           <button className={round} data-sfx="none" onClick={() => player.seek(index + 1)} disabled={index === length - 1} aria-label="قدم بعد" title="قدم بعد"><Icon name="next" /></button>
+          {canZoom && <button className={round} onClick={toggleZoom} aria-pressed={zoomed} aria-label="بزرگ‌نمایی شکل" title="بزرگ‌نمایی شکل"><Icon name={zoomed ? 'zoomOut' : 'zoomIn'} /></button>}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">

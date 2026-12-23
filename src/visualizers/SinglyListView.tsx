@@ -42,7 +42,7 @@ export default function SinglyListView({ step }: { step: Step<SListState> }) {
           );
         })}
       </svg>
-      <p className="text-center text-xs text-st3">خانه‌ی راست هر گره: اشاره‌گر next · ∅ یعنی NULL · خط‌چین: گره‌ی هنوز وصل‌نشده</p>
+      <p dir="rtl" className="stage-note text-center text-xs text-st3">خانه‌ی راست هر گره: اشاره‌گر next · ∅ یعنی NULL · خط‌چین: گره‌ی هنوز وصل‌نشده</p>
     </div>
   );
 }

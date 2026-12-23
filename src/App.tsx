@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Icon from './components/Icons';
 import SiteSearch from './components/SiteSearch';
@@ -28,7 +28,7 @@ const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ def
 const BstPage = lazy(() => import('./pages/BstPage'));
 import HomePage from './pages/HomePage';
 
-const iconButton = 'grid size-10 place-items-center rounded-full border border-line hover:bg-soft';
+const iconButton = 'grid size-11 place-items-center rounded-full border border-line hover:bg-soft';
 
 export default function App() {
   const [open, setOpen] = useState(false);
@@ -42,7 +42,38 @@ export default function App() {
     const panel = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
     if (panel) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', panel);
   }, [theme]);
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    setOpen(false);
+    window.scrollTo(0, 0);
+    const chapter = chapterGroups.flatMap((g) => g.chapters).find((c) => c.path === pathname);
+    document.title = chapter ? `${chapter.title} | ساختمان داده و الگوریتم` : 'ساختمان داده و الگوریتم';
+    // بعد از رفتن به صفحه‌ی دیگر، فوکوس روی محتوا می‌رود تا کیبورد و صفحه‌خوان از ابتدای آن شروع کنند
+    if (lastPath.current !== pathname) { lastPath.current = pathname; document.getElementById('main')?.focus({ preventScroll: true }); }
+  }, [pathname]);
+  // منوی گوشی: با Escape بسته می‌شود و تا باز است، صفحه‌ی پشت آن نه اسکرول می‌شود و نه فوکوس می‌گیرد
+  useEffect(() => {
+    if (!open) return;
+    const main = document.getElementById('main');
+    main?.setAttribute('inert', '');
+    document.body.style.overflow = 'hidden';
+    menu.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) { setOpen(false); menuButton.current?.focus(); }
+    };
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const onWide = () => { if (wide.matches) setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => {
+      main?.removeAttribute('inert');
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+    };
+  }, [open]);
   useEffect(() => installUiSounds(), []);
 
   return (
@@ -50,14 +81,15 @@ export default function App() {
       {/* با HashRouter نمی‌شود href="#main" گذاشت (آدرس را عوض می‌کند)، پس فوکوس را دستی می‌بریم */}
       <a href={`#${pathname}`} data-sfx="none" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-bold focus:text-bg">پرش به محتوای اصلی</a>
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
+      <header className="safe-top sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
         <Link to="/" className="font-black text-brand">آزمایشگاه الگوریتم</Link>
-        <button className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="منوی فصل‌ها">
+        <button ref={menuButton} className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="منوی فصل‌ها">
           <Icon name={open ? 'close' : 'menu'} />
         </button>
       </header>
 
-      <aside className={`${open ? 'fixed inset-x-0 bottom-0 top-[57px] z-20 block' : 'hidden'} overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
+      <aside ref={menu} tabIndex={-1} aria-label="منو" onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}
+        className={`${open ? 'fixed inset-x-0 bottom-0 top-[calc(53px+max(0.5rem,env(safe-area-inset-top)))] z-20 block' : 'hidden'} overscroll-contain overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
         <SiteSearch onDone={() => setOpen(false)} />
         <NavLink to="/" end className={({ isActive }) => `mb-3 block rounded-xl px-3 py-2 font-bold ${isActive ? 'bg-brand text-bg' : 'bg-soft'}`}><span className="flex items-center gap-2"><Icon name="home" className="size-4" />صفحه‌ی اصلی</span></NavLink>

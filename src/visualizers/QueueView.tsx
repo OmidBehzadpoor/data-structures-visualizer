@@ -28,7 +28,7 @@ export default function QueueView({ step }: { step: Step<QueueState> }) {
           })}
         </ol>
       </div>
-      <p className="text-center text-xs text-st3">tail = (num + first) % max_size = {tail} · خانه‌ی بعد از آخرین خانه، دوباره خانه‌ی ۰ است.</p>
+      <p dir="rtl" className="stage-note text-center text-xs text-st3"><bdi dir="ltr">tail = (num + first) % max_size = {tail}</bdi> · خانه‌ی بعد از آخرین خانه، دوباره خانه‌ی ۰ است.</p>
     </div>
   );
 }

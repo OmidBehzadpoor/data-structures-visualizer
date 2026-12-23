@@ -69,7 +69,7 @@ export default function LinkedListView({ step }: { step: Step<ListState> }) {
           })}
         </svg>
       </div>
-      <p className="text-center text-xs text-st3">خط‌چین سبز: prev · خط زرد: next · گره‌ی خط‌چین: هنوز به لیست وصل نشده</p>
+      <p dir="rtl" className="stage-note text-center text-xs text-st3">خط‌چین سبز: prev · خط زرد: next · گره‌ی خط‌چین: هنوز به لیست وصل نشده</p>
     </div>
   );
 }
