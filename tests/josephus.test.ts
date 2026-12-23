@@ -42,20 +42,39 @@ describe('مسئله‌ی ژوزف', () => {
     expect(s.output).toHaveLength(8);
     for (let i = 1; i < steps.length; i++) expect(steps[i]!.state.num).toBeLessThanOrEqual(steps[i - 1]!.state.num);
   });
-  it('تعداد شمارش‌ها در هر دور k − 1 قدم cur است', () => {
-    const steps = josephusSteps(5, 4);
-    expect(steps.filter((st) => st.codeLine === 16)).toHaveLength(4 * 3); // ۴ بیرون‌رفتن × (k−1)
+  it('شمارش از خود نفر ۱ شروع می‌شود: با k = ۱ اولین کسی که شمرده و حذف می‌شود نفر ۱ است', () => {
+    const first = josephusSteps(10, 1).find((st) => st.state.count === 1)!.state;
+    expect(first.cur).toBe(1);
+    expect(first.target).toBe(1);
+    expect(first.prev).toBe(10);
+  });
+  it('در هر شمارش، cur همان نفری است که شمرده می‌شود و در شمارش k همان cur حذف می‌شود', () => {
+    for (const [n, k] of [[10, 1], [10, 2], [7, 3], [5, 7]] as const) {
+      const counts = josephusSteps(n, k).filter((st) => st.codeLine === 16 || st.codeLine === 18);
+      expect(counts).toHaveLength((n - 1) * k);
+      const alive = Array.from({ length: n }, (_, i) => i + 1);
+      let from = 0; // اندیس کسی که شمارش ۱ این دور است
+      for (let r = 0; r < n - 1; r++) {
+        for (let j = 1; j <= k; j++) expect(counts[r * k + j - 1]!.state.cur, `n=${n} k=${k} r=${r} j=${j}`).toBe(alive[(from + j - 1) % alive.length]);
+        const out = (from + k - 1) % alive.length;
+        expect(counts[r * k + k - 1]!.state.target).toBe(alive[out]);
+        alive.splice(out, 1);
+        from = out % alive.length;
+      }
+    }
   });
   it('شماره‌ی خط هر مرحله داخل کد است و خط‌ها همان دستورها را نشان می‌دهند', () => {
     const lines = josephusCode.split('\n');
     for (const st of josephusSteps(5, 3)) { expect(st.codeLine).toBeGreaterThanOrEqual(1); expect(st.codeLine).toBeLessThanOrEqual(lines.length); }
     expect(lines[6]).toContain('head = Node(1)');
-    expect(lines[11]).toContain('cur.next = head');
-    expect(lines[13]).toContain('while cur.next is not cur');
-    expect(lines[15]).toContain('cur = cur.next');
-    expect(lines[16]).toContain('removed = cur.next');
-    expect(lines[17]).toContain('cur.next = removed.next');
-    expect(lines[18]).toContain('return cur.id');
+    expect(lines[11]).toContain('prev.next = head');
+    expect(lines[12]).toContain('cur = head');
+    expect(lines[14]).toContain('while cur.next is not cur');
+    expect(lines[15]).toContain('for _ in range(k - 1)');
+    expect(lines[17]).toContain('cur = cur.next');
+    expect(lines[18]).toContain('prev.next = cur.next');
+    expect(lines[19]).toContain('cur = cur.next');
+    expect(lines[20]).toContain('return cur.id');
   });
   it('دو نفر: k = ۲ ← نفر ۲ بیرون می‌رود و نفر ۱ می‌ماند', () => {
     expect(last(2, 2).order).toEqual([2]);

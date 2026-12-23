@@ -1,18 +1,17 @@
-import { person, type JosephusState } from '../algorithms/josephus';
+import type { JosephusState } from '../algorithms/josephus';
 import type { Step } from '../algorithms/types';
 
 const CX = 300, CY = 215, R = 160;
 
 // شماره‌ها مثل شکل اسلاید: نفر ۱ بالا و شماره‌ها در جهت حرکت عقربه‌های ساعت زیاد می‌شوند
 export default function JosephusView({ step }: { step: Step<JosephusState> }) {
-  const { total, k, alive, order, cur, target, pointer, count, num, status } = step.state;
+  const { total, k, alive, order, cur, prev, target, pointer, count, num, status } = step.state;
   const r = total > 20 ? 13 : 17;
   const at = (id: number, radius = R): [number, number] => {
     const a = -Math.PI / 2 + ((id - 1) / total) * 2 * Math.PI;
     return [CX + radius * Math.cos(a), CY + radius * Math.sin(a)];
   };
-  const hot = (id: number) => step.highlight.includes(person(id));
-  const fill = (id: number) => (status === 'ok' && alive[0] === id ? '#35d6a4' : id === target ? '#ff6b81' : id === cur || hot(id) ? '#ffc247' : '#6f86ff');
+  const fill = (id: number) => (status === 'ok' && alive[0] === id ? '#35d6a4' : id === target ? '#ff6b81' : id === cur ? '#ffc247' : id === prev ? '#c4a5ff' : '#6f86ff');
   // پیکان next از اولی به دومی، کمی کوتاه تا زیر دایره‌ها نرود
   const arrow = pointer && (() => {
     const [x1, y1] = at(pointer[0]), [x2, y2] = at(pointer[1]);
@@ -43,7 +42,7 @@ export default function JosephusView({ step }: { step: Step<JosephusState> }) {
               </g>
             );
           }
-          const now = id === cur || id === target;
+          const now = id === cur || id === prev;
           return (
             <g key={id}>
               <circle cx={x} cy={y} r={r} fill={fill(id)} stroke="#fff" strokeWidth={now ? 3 : 1.5} />
@@ -51,9 +50,13 @@ export default function JosephusView({ step }: { step: Step<JosephusState> }) {
             </g>
           );
         })}
-        {cur !== null && !order.includes(cur) && (() => { const [x, y] = at(cur, R - r - 14); return <text x={x} y={y + 4} textAnchor="middle" className="fill-st1" fontSize="12" fontWeight="bold">cur</text>; })()}
+        {([['cur', cur], ['prev', prev === cur ? null : prev]] as const).map(([name, id]) => {
+          if (id === null || order.includes(id)) return null;
+          const [x, y] = at(id, R - r - 14);
+          return <text key={name} x={x} y={y + 4} textAnchor="middle" className="fill-st1" fontSize="12" fontWeight="bold">{name}</text>;
+        })}
       </svg>
-      <p className="text-center text-xs text-st3">زرد: cur · صورتی: نفر k‌ام (بیرون می‌رود) · ✕ خط‌چین: حذف‌شده، با عدد قرمز ترتیب حذف · سبز: بازمانده · پیکان: next</p>
+      <p className="text-center text-xs text-st3">زرد: cur (در حال شمارش) · بنفش: prev (نفر قبلی) · صورتی: نفر k‌ام (بیرون می‌رود) · ✕ خط‌چین: حذف‌شده، با عدد قرمز ترتیب حذف · سبز: بازمانده · پیکان: next</p>
     </div>
   );
 }

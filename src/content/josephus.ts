@@ -25,17 +25,19 @@ export const josephusCode = `class Node:
 
 def josephus(n, k):
     head = Node(1)
-    cur = head
+    prev = head
     for i in range(2, n + 1):
-        cur.next = Node(i)
-        cur = cur.next
-    cur.next = head              # دایره بسته شد؛ cur آخرین نفر است
+        prev.next = Node(i)
+        prev = prev.next
+    prev.next = head             # دایره بسته شد؛ prev آخرین نفر است
+    cur = head                   # شمارش از نفر ۱ شروع می‌شود
 
     while cur.next is not cur:   # بیش از یک نفر مانده
-        for _ in range(k - 1):
-            cur = cur.next       # یک شمارش جلو می‌رویم
-        removed = cur.next       # نفر k‌ام
-        cur.next = removed.next  # او را از دایره جدا می‌کنیم
+        for _ in range(k - 1):   # خودِ cur شمارش ۱ است
+            prev = cur
+            cur = cur.next       # شمارش بعدی
+        prev.next = cur.next     # cur نفر k‌ام است و بیرون می‌رود
+        cur = cur.next           # شمارش دور بعد از نفر بعدی
     return cur.id`;
 
 export const josephusLesson = {
@@ -47,10 +49,10 @@ export const josephusLesson = {
   ],
   how: [
     'نفرها را به‌صورت یک لیست پیوندی حلقوی نگه می‌داریم: next هر نفر به نفر بعدی اشاره می‌کند و آخرین نفر دوباره به نفر ۱ وصل است. درست مثل خود دایره.',
-    'یک اشاره‌گر cur داریم که نشان می‌دهد تا کجا شمرده‌ایم. اول کار cur روی آخرین نفر است، یعنی درست قبل از نفر ۱ که شمارش از او شروع می‌شود.',
-    'هر دور، cur را k − 1 بار یک قدم جلو می‌بریم. حالا cur نفر (k − 1)‌ام است.',
-    'نفر بعد از او، یعنی cur.next، نفر k‌ام است و باید بیرون برود. با cur.next = removed.next او را از لیست جدا می‌کنیم. حذف یک نفر فقط عوض‌کردن یک اشاره‌گر است.',
-    'شمارش دور بعد خودبه‌خود از نفرِ بعد از حذف‌شده شروع می‌شود، چون cur.next همان نفر است.',
+    'دو اشاره‌گر داریم: cur روی کسی است که الان شمرده می‌شود و prev روی نفر قبل از او. اول کار cur روی نفر ۱ است (شمارش ۱) و prev روی آخرین نفر.',
+    'هر دور، تا رسیدن به شمارش k، هر دو اشاره‌گر را یک قدم جلو می‌بریم: prev = cur و cur = cur.next.',
+    'حالا cur نفر k‌ام است و باید بیرون برود. با prev.next = cur.next او را از لیست جدا می‌کنیم. prev را برای همین لازم داشتیم: حذف یک گره یعنی عوض‌کردن next گرهِ قبلی.',
+    'cur = cur.next: نفر بعد از حذف‌شده شمارش ۱ دور بعد است.',
     'وقتی cur.next خودِ cur شد، فقط یک نفر مانده و او برنده است.',
   ],
 };
