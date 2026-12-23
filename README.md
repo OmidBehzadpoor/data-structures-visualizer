@@ -18,6 +18,14 @@
 
 ---
 
+<div align="center">
+
+<img src="docs/screenshots/josephus.gif" width="640" alt="The Josephus problem running: people in a circle are removed one by one until one is left" />
+
+<sub>A GIF exported by the site itself: the Josephus problem with 8 people and k = 2</sub>
+
+</div>
+
 ## Why this project
 
 Reading pseudocode tells you *what* an algorithm does. Watching a pointer move, a subtree rotate or an array split in half shows you *how*.
@@ -36,6 +44,26 @@ This site follows the **Data Structures course at Amirkabir University of Techno
 - 🔊 **Hear the algorithm**, with sound effects you can switch off
 - 🌗 **Light and dark themes**, site-wide search and a skip-to-content link
 - 📐 **Readable math**, rendered with KaTeX
+- ⌨️ **Keyboard friendly**: ← → step through a run; with the simulator focused, Space plays and pauses, Home and End jump to the ends
+- 📱 **Made for phones too**: swipe to step, zoom into large figures, controls that stay within reach, and it can be added to the home screen
+
+## Screenshots
+
+| Home | Merge sort, with its code |
+| --- | --- |
+| <img src="docs/screenshots/home.png" alt="Home page with the list of chapters" /> | <img src="docs/screenshots/merge-sort.png" alt="Merge sort split tree next to the highlighted Python code" /> |
+| **Red-black tree (dark theme)** | **Binary search tree (dark theme)** |
+| <img src="docs/screenshots/red-black-dark.png" alt="Red-black tree insert fix-up in the dark theme" /> | <img src="docs/screenshots/bst-dark.png" alt="Binary search tree insertion in the dark theme" /> |
+
+**Strassen’s matrix multiplication**
+
+<img src="docs/screenshots/strassen.png" alt="Strassen's seven products and the resulting matrix" />
+
+**On a phone**
+
+<div align="center">
+<img src="docs/screenshots/mobile.png" width="720" alt="Three phone screens: home page, merge sort with the player controls, and the chapter menu" />
+</div>
 
 ## Chapters
 

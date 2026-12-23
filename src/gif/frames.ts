@@ -43,6 +43,16 @@ export function barsFrame(items: Item[], highlight: string[], swapping: boolean,
   return c;
 }
 
+/**
+ * SVG جدا از صفحه رسم می‌شود و استایل‌شیت سایت را ندارد؛ بدون این قاعده‌ها نوشته‌ها سیاه و خط‌ها نامرئی می‌شوند.
+ * رنگ‌ها همان رنگ‌های صحنه در حالت تیره‌اند، چون پس‌زمینه‌ی GIF همیشه تیره است.
+ */
+export const GIF_SVG_STYLE = [
+  '.fill-st1{fill:#fff}', '.fill-st2{fill:#e2e8f0}', '.fill-st3{fill:#cbd5e1}', '.fill-st4{fill:#94a3b8}', '.fill-st-edge{fill:#aab4e8}',
+  '.stroke-st1{stroke:#fff}', '.stroke-st3{stroke:#cbd5e1}', '.stroke-st-edge{stroke:#aab4e8}', '.stroke-st-dash{stroke:#ffffff66}',
+  'svg{color:#e2e8f0}', 'text{font-family:Vazirmatn,Tahoma,sans-serif}',
+].join('');
+
 /** فریم از SVG صفحه (درخت، گراف، هرم، …) به‌همراه توضیح همان مرحله. */
 export async function svgFrame(svg: SVGSVGElement, message: string) {
   const vb = svg.viewBox.baseVal, ratio = vb.height / vb.width, h = Math.round(GIF_W * ratio);
@@ -50,6 +60,9 @@ export async function svgFrame(svg: SVGSVGElement, message: string) {
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   copy.setAttribute('width', String(GIF_W)); copy.setAttribute('height', String(h));
   copy.removeAttribute('style'); copy.removeAttribute('class');
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = GIF_SVG_STYLE;
+  copy.prepend(style);
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
   const img = new Image();
   await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('svg')); img.src = url; });
