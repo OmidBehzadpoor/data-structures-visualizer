@@ -30,6 +30,10 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'گراف', path: '/graph' },
     { title: 'درخت قرمز-سیاه', path: '/red-black' },
   ] },
+  { title: 'علاقه‌مندان', chapters: [
+    { title: 'درخت AVL', path: '/avl-tree' },
+    { title: 'درخت B', path: '/b-tree' },
+  ] },
   { title: 'تقسیم و حل', chapters: [
     { title: 'مقدمه‌ی تقسیم و حل', path: '/divide-conquer' },
     { title: 'مرتب‌سازی ادغامی', path: '/merge-sort' },
