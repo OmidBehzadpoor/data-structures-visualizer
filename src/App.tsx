@@ -5,6 +5,7 @@ import SiteSearch from './components/SiteSearch';
 import SoundToggle from './components/SoundToggle';
 import { installUiSounds } from './audio/uiSounds';
 import { chapterGroups } from './content/chapters';
+import NotFoundPage from './pages/NotFoundPage';
 const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
@@ -27,7 +28,6 @@ const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
 const BstPage = lazy(() => import('./pages/BstPage'));
 const BalancedTreePage = lazy(() => import('./pages/BalancedTreePage'));
-import HomePage from './pages/HomePage';
 
 const iconButton = 'grid size-11 place-items-center rounded-full border border-line hover:bg-soft';
 
@@ -82,14 +82,15 @@ export default function App() {
       {/* با HashRouter نمی‌شود href="#main" گذاشت (آدرس را عوض می‌کند)، پس فوکوس را دستی می‌بریم */}
       <a href={`#${pathname}`} data-sfx="none" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-bold focus:text-bg">پرش به محتوای اصلی</a>
-      <header className="safe-top sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
+      <header className="safe-top sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 shadow-sm lg:hidden">
         <Link to="/" className="font-black text-brand">آزمایشگاه الگوریتم</Link>
-        <button ref={menuButton} className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="منوی فصل‌ها">
+        <button ref={menuButton} className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="chapter-menu" aria-label="منوی فصل‌ها">
           <Icon name={open ? 'close' : 'menu'} />
         </button>
       </header>
 
       <aside ref={menu} tabIndex={-1} aria-label="منو" onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}
+        id="chapter-menu"
         className={`${open ? 'fixed inset-x-0 bottom-0 top-[calc(53px+max(0.5rem,env(safe-area-inset-top)))] z-20 block' : 'hidden'} overscroll-contain overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
         <SiteSearch onDone={() => setOpen(false)} />
@@ -121,7 +122,7 @@ export default function App() {
       </aside>
 
       <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl p-4 outline-none sm:p-8">
-        <Suspense fallback={<p>در حال بارگذاری…</p>}><Routes>
+        <Suspense fallback={<div className="grid min-h-64 place-items-center"><p role="status" aria-live="polite" className="flex items-center gap-3 rounded-2xl border border-line bg-panel px-5 py-3 text-muted shadow-sm"><span className="loading-spinner" aria-hidden="true" />در حال بارگذاری…</p></div>}><Routes>
           <Route path="/bubble-sort" element={<BubbleSortPage />} />
           {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
           <Route path="/compare-sorts" element={<ComparePage />} />
@@ -145,7 +146,7 @@ export default function App() {
           <Route path="/red-black" element={<RedBlackPage />} />
           <Route path="/avl-tree" element={<BalancedTreePage key="avl" kind="avl" />} />
           <Route path="/b-tree" element={<BalancedTreePage key="b-tree" kind="b-tree" />} />
-          <Route path="*" element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes></Suspense>
       </main>
     </div>

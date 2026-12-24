@@ -29,3 +29,20 @@ test('کلید تم ایموجی ندارد و رنگ نوار موبایل با
   expect(after).not.toBe(before);
   expect(after).toMatch(/^#[0-9a-f]{6}$/i);
 });
+
+test('جستجوی بدون نتیجه هم وضعیت باز را برای combobox اعلام می‌کند', async ({ page }) => {
+  await page.goto('/#/');
+  const search = page.getByRole('combobox', { name: 'جستجو در فصل‌ها' });
+  await search.fill('هیچ‌چیز-برای-پیدا-شدن');
+  await expect(search).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('listbox', { name: 'نتیجه‌ها' })).toContainText('چیزی پیدا نشد.');
+  await search.fill('');
+  await expect(search).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('فصل‌های صفحهٔ اصلی در کارت‌های قابل‌اسکن نمایش داده می‌شوند', async ({ page }) => {
+  await page.goto('/#/');
+  await expect(page.getByRole('heading', { name: 'فصل‌ها', level: 2 })).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(5);
+  await expect(page.getByRole('article').first().getByRole('link', { name: /مرتب‌سازی حبابی/ })).toBeVisible();
+});

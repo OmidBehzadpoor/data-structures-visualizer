@@ -18,10 +18,10 @@ export default function Tabs(p: Props) {
   };
   return (
     <>
-      <div role="tablist" onKeyDown={onKeyDown} className="flex w-max gap-1 rounded-full border border-line bg-panel p-1">
+      <div role="tablist" onKeyDown={onKeyDown} className="flex w-max max-w-full gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-line bg-panel p-1">
         {keys.map((k) => (
           <button key={k} type="button" role="tab" id={`${id}-tab-${k}`} aria-controls={`${id}-panel-${k}`} tabIndex={tab === k ? 0 : -1} aria-selected={tab === k} onClick={() => setTab(k)}
-            className={`rounded-full px-4 py-1.5 ${tab === k ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{names[k]}</button>
+            className={`shrink-0 rounded-full px-4 py-1.5 ${tab === k ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{names[k]}</button>
         ))}
       </div>
       {/* پنهان می‌شوند نه حذف، تا مرحله‌ی شبیه‌ساز از دست نرود */}
