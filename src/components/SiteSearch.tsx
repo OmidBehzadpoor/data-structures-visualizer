@@ -30,7 +30,7 @@ export default function SiteSearch({ onDone }: { onDone?: () => void }) {
 
   return (
     <div className="relative mb-3">
-      <input ref={input} type="search" role="combobox" aria-expanded={hits.length > 0} aria-controls={listId} aria-autocomplete="list"
+      <input ref={input} type="search" role="combobox" aria-expanded={!!query.trim()} aria-controls={listId} aria-autocomplete="list" aria-keyshortcuts="/"
         aria-activedescendant={hits.length ? `${listId}-${active}` : undefined} aria-label="جستجو در فصل‌ها" placeholder="جستجو… (کلید /)"
         autoComplete="off" spellCheck={false} name="site-search" value={query}
         onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onKeyDown}
