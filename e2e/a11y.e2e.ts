@@ -43,6 +43,6 @@ test('جستجوی بدون نتیجه هم وضعیت باز را برای comb
 test('فصل‌های صفحهٔ اصلی در کارت‌های قابل‌اسکن نمایش داده می‌شوند', async ({ page }) => {
   await page.goto('/#/');
   await expect(page.getByRole('heading', { name: 'فصل‌ها', level: 2 })).toBeVisible();
-  await expect(page.getByRole('article')).toHaveCount(5);
+  await expect(page.getByRole('article')).toHaveCount(6);
   await expect(page.getByRole('article').first().getByRole('link', { name: /مرتب‌سازی حبابی/ })).toBeVisible();
 });

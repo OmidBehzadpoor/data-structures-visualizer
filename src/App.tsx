@@ -28,6 +28,7 @@ const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
 const BstPage = lazy(() => import('./pages/BstPage'));
 const BalancedTreePage = lazy(() => import('./pages/BalancedTreePage'));
+const HomePage = lazy(() => import('./pages/HomePage'));
 
 const iconButton = 'grid size-11 place-items-center rounded-full border border-line hover:bg-soft';
 
@@ -123,6 +124,7 @@ export default function App() {
 
       <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl p-4 outline-none sm:p-8">
         <Suspense fallback={<div className="grid min-h-64 place-items-center"><p role="status" aria-live="polite" className="flex items-center gap-3 rounded-2xl border border-line bg-panel px-5 py-3 text-muted shadow-sm"><span className="loading-spinner" aria-hidden="true" />در حال بارگذاری…</p></div>}><Routes>
+          <Route path="/" element={<HomePage />} />
           <Route path="/bubble-sort" element={<BubbleSortPage />} />
           {(['counting', 'insertion', 'selection'] as const).map((k) => <Route key={k} path={`/${k}-sort`} element={<SortPage key={k} kind={k} />} />)}
           <Route path="/compare-sorts" element={<ComparePage />} />
