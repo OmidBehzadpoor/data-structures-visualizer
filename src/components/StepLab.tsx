@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import { useMemo, type ComponentType } from 'react';
 import type { Step } from '../algorithms/types';
 import Player from '../player/Player';
@@ -30,7 +31,7 @@ export default function StepLab<S extends object>({ build, View, code, codeNote,
       <section className={panel} aria-label="شبیه‌ساز">
         <Heading title="شبیه‌ساز" help="صحنه‌ی ساختار است. «پخش» مرحله‌ها را خودکار اجرا می‌کند؛ با دکمه‌های قدم بعد و قدم قبل یا نوار زیرش خودتان مرحله را انتخاب می‌کنید. گره‌ها یا خانه‌های رنگی همان‌هایی‌اند که در این مرحله بررسی می‌شوند و جمله‌ی زیر صحنه می‌گوید چه اتفاقی افتاد." />
         <div className="stage rounded-2xl p-3 text-st2"><View step={step} /></div>
-        <p aria-live={player.playing ? 'off' : 'polite'} className="rounded-2xl bg-soft p-3 text-center text-lg">{step.message}</p>
+        <p aria-live={player.playing ? 'off' : 'polite'} className="rounded-2xl bg-soft p-3 text-center text-lg">{bidi(step.message)}</p>
         <Player player={player} />
       </section>
       <section className={panel}>
@@ -40,7 +41,7 @@ export default function StepLab<S extends object>({ build, View, code, codeNote,
         {output.length > 0 && <Heading title="خروجی" help="نتیجه‌ی دستورهایی مثل find، get و size که تا این مرحله اجرا شده‌اند، به ترتیب." />}
         {output.length > 0 && (
           <div dir="ltr" className="max-h-52 overflow-auto rounded-2xl bg-soft p-3 text-left font-mono text-xs" aria-label="خروجی">
-            {output.map((r, i) => <div key={i} className="whitespace-nowrap">{r}</div>)}
+            {output.map((r, i) => <div key={i} className="whitespace-nowrap">{bidi(r)}</div>)}
           </div>
         )}
       </section>

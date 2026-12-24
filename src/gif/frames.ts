@@ -1,4 +1,5 @@
 import type { Item } from '../algorithms/types';
+import { bidi } from '../text/bidi';
 
 export const GIF_W = 800;
 const FONT = '"Vazirmatn", Tahoma, sans-serif';
@@ -20,7 +21,7 @@ function caption(g: CanvasRenderingContext2D, text: string, top: number) {
   const lines: string[] = []; let cur = '';
   for (const w of text.split(' ')) { if (g.measureText(`${cur} ${w}`).width > GIF_W - 60 && cur) { lines.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w; }
   lines.push(cur);
-  lines.slice(0, 3).forEach((l, i) => g.fillText(l, GIF_W / 2, top + 30 + i * 30));
+  lines.slice(0, 3).forEach((l, i) => g.fillText(bidi(l), GIF_W / 2, top + 30 + i * 30));
 }
 export const CAPTION_H = 130;
 

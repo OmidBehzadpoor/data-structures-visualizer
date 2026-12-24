@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import { useCallback, useState } from 'react';
 import { josephusSteps } from '../algorithms/josephus';
 import CodeBlock from '../components/CodeBlock';
@@ -56,11 +57,11 @@ export default function JosephusPage() {
         lesson={<>
           <section className={panel}>
             <h2 className="text-lg font-bold">مسئله‌ی ژوزف چیست؟</h2>
-            {josephusLesson.what.map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {josephusLesson.what.map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
           </section>
           <section className={panel}>
             <h2 className="text-lg font-bold">چطور حل می‌شود؟</h2>
-            <ol className="list-decimal space-y-2 ps-5 leading-8">{josephusLesson.how.map((t) => <li key={t}>{t}</li>)}</ol>
+            <ol className="list-decimal space-y-2 ps-5 leading-8">{josephusLesson.how.map((t) => <li key={t}>{bidi(t)}</li>)}</ol>
             <CodeBlock code={josephusCode} />
           </section>
         </>}

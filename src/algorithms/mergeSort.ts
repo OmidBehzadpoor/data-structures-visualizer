@@ -18,7 +18,8 @@ export const cell = (id: string, idx: number) => `${id}:${idx}`;
 const fmt = (a: number[]) => `[${a.join(', ')}]`;
 
 // شماره‌ی خط‌ها مطابق mergeSortCode (محتوا/mergeSort.ts)
-export function mergeSortSteps(input: number[]) {
+/** leftBigger: در آرایه‌ی فرد، نیمه‌ی چپ بزرگ‌تر شود (مثل شکل درس)؛ پیش‌فرض مثل کد درس است */
+export function mergeSortSteps(input: number[], leftBigger = false) {
   const n = input.length;
   const s: MergeState = {
     nodes: [{ id: 'r', depth: 0, lo: 0, hi: n, vals: [...input], done: false }],
@@ -40,13 +41,13 @@ export function mergeSortSteps(input: number[]) {
       return;
     }
     push(s, 2, `${fmt(nd.vals)}: len(arr) = ${nd.vals.length} > 1 است، پس تقسیمش می‌کنیم.`, all(id));
-    const mid = Math.floor(nd.vals.length / 2);
+    const mid = leftBigger ? Math.ceil(nd.vals.length / 2) : Math.floor(nd.vals.length / 2);
     const left = nd.vals.slice(0, mid), right = nd.vals.slice(mid);
     s.nodes.push(
       { id: id + '0', depth: nd.depth + 1, lo: nd.lo, hi: nd.lo + mid, vals: [...left], done: false },
       { id: id + '1', depth: nd.depth + 1, lo: nd.lo + mid, hi: nd.hi, vals: [...right], done: false },
     );
-    push(s, 4, `mid = len(arr) // 2 = ${mid}، پس left_half = ${fmt(left)} و right_half = ${fmt(right)}.`, [...all(id + '0'), ...all(id + '1')]);
+    push(s, 4, `mid = ${leftBigger ? '(len(arr) + 1)' : 'len(arr)'} // 2 = ${mid}، پس left_half = ${fmt(left)} و right_half = ${fmt(right)}.`, [...all(id + '0'), ...all(id + '1')]);
     push(s, 9, 'merge_sort(left_half): نیمه‌ی چپ را مرتب می‌کنیم.', all(id + '0'));
     sort(id + '0');
     s.active = id; s.merge = null; s.lastPlaced = null;

@@ -7,11 +7,17 @@ export const mergePresets = [
   { label: 'مثال ادغام', values: [3, 7, 11, 2, 8, 12, 15] },
 ];
 
+/** دو شیوه‌ی نصف‌کردن آرایه‌ی فرد؛ برای آرایه‌ی زوج هر دو یکی‌اند */
+export const splitModes = [
+  { leftBigger: false, label: 'مثل کد: نیمه‌ی راست بزرگ‌تر' },
+  { leftBigger: true, label: 'مثل شکل: نیمه‌ی چپ بزرگ‌تر' },
+];
+
 // شماره‌ی خط‌ها در mergeSortSteps به همین کد وابسته است؛ با تغییر کد باید آنها هم عوض شوند.
-export const mergeSortCode = (arr: number[]) => `def merge_sort(arr):
+export const mergeSortCode = (arr: number[], leftBigger = false) => `def merge_sort(arr):
     if len(arr) > 1:
         # مرحله تقسیم: تقسیم لیست به دو نیمه
-        mid = len(arr) // 2
+        mid = ${leftBigger ? '(len(arr) + 1)' : 'len(arr)'} // 2
         left_half = arr[:mid]
         right_half = arr[mid:]
 

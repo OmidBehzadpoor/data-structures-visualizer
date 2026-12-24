@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import Heading from '../components/Help';
 import { useMemo, useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
@@ -31,7 +32,7 @@ function HashSim({ mode, m, ops, pr, start = 0 }: { mode: HashMode; m: number; o
           </div>
         ))}
       </div>
-      <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
+      <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(s.message)}</p>
       <Player player={player} />
       <CodeBlock code={mode === 'chain' ? hashChainCode : hashOpenCode} activeLine={s.codeLine} />
     </section>
@@ -177,7 +178,7 @@ function RbSim({ before, op }: { before: RBOp[]; op: RBOp }) {
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="درخت قرمز-سیاه: رنگ هر گره و بازچرخش‌ها در هر مرحله نشان داده می‌شوند." />
         <Tree root={s.state.root} hl={s.highlight} /><Legend />
-        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{s.message}</p>
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(s.message)}</p>
         <Player player={player} />
       </section>
       <section className={panel}><CodeBlock code={rbCode} activeLine={s.codeLine} /></section>

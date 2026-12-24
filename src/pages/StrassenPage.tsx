@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import { useCallback, useState } from 'react';
 import { strassenSteps, type Mat } from '../algorithms/strassen';
 import { strassenCue } from '../audio/cues';
@@ -74,21 +75,21 @@ export default function StrassenPage() {
         lesson={<>
           <section className={panel}>
             <h2 className="text-lg font-bold">راه بدیهی</h2>
-            {strassenLesson.classic.map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {strassenLesson.classic.map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
           </section>
           <section className={panel}>
             <h2 className="text-lg font-bold">تقسیم و حل با هشت ضرب</h2>
-            {strassenLesson.dc.map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {strassenLesson.dc.map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
             <Formula tex={classicTex} />
           </section>
           <section className={panel}>
             <h2 className="text-lg font-bold">الگوریتم استراسن با هفت ضرب</h2>
-            {strassenLesson.strassen.slice(0, 3).map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {strassenLesson.strassen.slice(0, 3).map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
             <div className="grid gap-x-6 sm:grid-cols-2">
               <div>{mTex.map((t) => <Formula key={t} tex={t} />)}</div>
               <div>{cTex.map((t) => <Formula key={t} tex={t} />)}</div>
             </div>
-            {strassenLesson.strassen.slice(3).map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {strassenLesson.strassen.slice(3).map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
             <Formula tex={strassenTex} />
           </section>
         </>}

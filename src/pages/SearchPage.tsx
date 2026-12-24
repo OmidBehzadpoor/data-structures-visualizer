@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import Heading from '../components/Help';
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
@@ -28,7 +29,7 @@ function Simulator(p: { adj: Adj; pos?: Pos; directed: boolean; start: string; e
       <Heading title="شبیه‌ساز" help="درخت یا گراف را می‌بینید. گره‌های رنگی در همین مرحله بررسی می‌شوند؛ «پخش» پیمایش را خودکار اجرا می‌کند و جمله‌ی زیر شکل ترتیب کار را می‌گوید." />
         <Network adj={p.adj} pos={p.pos} directed={p.directed} current={s.current} marked={s.marked} waiting={s.frontier} />
         <p className="text-xs">✓ علامت‌خورده · ؟ در حال بررسی · خط‌چین: در انتظار</p>
-        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(step.message)}</p>
         <Player player={player} />
       </section>
       <section className={panel}>

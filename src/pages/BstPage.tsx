@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import Seq from '../components/Seq';
 import Heading from '../components/Help';
 import { useEffect, useMemo, useState } from 'react';
@@ -40,7 +41,7 @@ function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; va
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="درخت جستجوی دودویی: هر گره از گره‌های سمت چپش بزرگ‌تر و از گره‌های سمت راستش کوچک‌تر است. مرحله‌ها مسیر جستجو و تغییرهای درخت را نشان می‌دهند." />
         <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} calls={step.state.calls} done={last && step.state.result !== ''} />
-        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(step.message)}</p>
         {step.state.calls && step.state.calls.length > 0 && <Seq className="text-sm text-muted" label="پشته‌ی فراخوانی (از ریشه)" values={step.state.calls.map((id) => nodeLabel(step.state.root, id)).join(' → ')} />}
         {step.state.result && <Seq className="font-bold" label="خروجی" values={step.state.result.replace(/^خروجی:\s*/, '')} />}
         <Player player={player} />

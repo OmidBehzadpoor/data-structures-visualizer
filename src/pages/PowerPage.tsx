@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import { useCallback, useState } from 'react';
 import { powerSteps } from '../algorithms/power';
 import { powCue } from '../audio/cues';
@@ -59,11 +60,11 @@ export default function PowerPage() {
         lesson={<>
           <section className={panel}>
             <h2 className="text-lg font-bold">مسئله و راه اول</h2>
-            {powerLesson.problem.map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {powerLesson.problem.map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
           </section>
           <section className={panel}>
             <h2 className="text-lg font-bold">راه تقسیم و حل</h2>
-            {powerLesson.dc.map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {powerLesson.dc.map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
             <Formula tex={powerFormula} />
           </section>
         </>}

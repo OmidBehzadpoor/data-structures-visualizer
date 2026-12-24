@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import Heading from '../components/Help';
 import Tabs from '../components/Tabs';
 import { useMemo, useState } from 'react';
@@ -38,7 +39,7 @@ function Simulator({ kind, values }: { kind: SortKey; values: number[] }) {
           )}
           <p className="mt-2 text-center text-xs">زرد (؟): در حال بررسی · صورتی (⇄): در حال انتقال · سبز (✓): در جای نهایی</p>
         </div>
-        <p aria-live={player.playing ? 'off' : 'polite'} className="rounded-2xl bg-soft p-3 text-center text-lg">{step.message}</p>
+        <p aria-live={player.playing ? 'off' : 'polite'} className="rounded-2xl bg-soft p-3 text-center text-lg">{bidi(step.message)}</p>
         <Player player={player} gif={(i) => { const t = steps[i]!; return barsFrame(t.state.items, t.highlight, t.state.moving, t.state.sorted, t.message); }} />
       </section>
       <section className={panel}>

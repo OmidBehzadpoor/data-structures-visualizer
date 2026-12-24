@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import Heading from '../components/Help';
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
@@ -59,7 +60,7 @@ function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: n
             </div>
           ))}
         </div>
-        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{step.message}</p>
+        <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(step.message)}</p>
         <Player player={player} />
       </section>
       <section className={panel}><CodeBlock code={codeFor(kind)[op]} activeLine={step.codeLine} /></section>

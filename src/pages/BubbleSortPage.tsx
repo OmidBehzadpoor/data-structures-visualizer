@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import Heading from '../components/Help';
 import { useMemo, useState, type FormEvent } from 'react';
 import { bubbleSortSteps } from '../algorithms/bubbleSort';
@@ -53,7 +54,7 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
           </ul>
         </div>
         <p aria-live={player.playing ? 'off' : 'polite'} className="min-h-16 rounded-2xl bg-soft px-4 py-3 text-center text-lg font-medium">
-          {step.message}
+          {bidi(step.message)}
         </p>
         <Player player={player} gif={(i) => { const t = steps[i]!; return barsFrame(t.state.items, t.highlight, t.state.action === 'swap', t.state.sorted, t.message); }} />
       </section>

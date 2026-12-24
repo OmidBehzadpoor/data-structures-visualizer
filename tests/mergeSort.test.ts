@@ -75,3 +75,28 @@ describe('مرتب‌سازی ادغامی (اسلاید جلسه‌ی ۱۵)', (
     for (const st of mergeSortSteps([3, 1, 2])) { expect(st.codeLine).toBeGreaterThanOrEqual(1); expect(st.codeLine).toBeLessThanOrEqual(37); }
   });
 });
+
+import { mergeSortCode as codeFor } from '../src/content/mergeSort';
+
+describe('تقسیم با نیمه‌ی چپ بزرگ‌تر', () => {
+  const initial = (a: number[]) => {
+    const seen = new Map<string, number[]>();
+    for (const st of mergeSortSteps(a, true)) for (const n of st.state.nodes) if (!seen.has(n.id)) seen.set(n.id, [...n.vals]);
+    return seen;
+  };
+  it('درخت ۷ عدد دقیقاً مثل شکل درس است', () => {
+    const t = initial([38, 27, 43, 3, 9, 82, 10]);
+    expect([t.get('r0'), t.get('r1')]).toEqual([[38, 27, 43, 3], [9, 82, 10]]);
+    expect([t.get('r00'), t.get('r01'), t.get('r10'), t.get('r11')]).toEqual([[38, 27], [43, 3], [9, 82], [10]]);
+    expect(['r000', 'r001', 'r010', 'r011', 'r100', 'r101'].map((id) => t.get(id))).toEqual([[38], [27], [43], [3], [9], [82]]);
+    expect(t.size).toBe(13);
+  });
+  it('باز هم درست مرتب می‌کند و کد نمایش‌داده‌شده همان تقسیم را نشان می‌دهد', () => {
+    for (let n = 1; n <= 16; n++) {
+      const a = Array.from({ length: n }, () => Math.floor(Math.random() * 41) - 20);
+      expect(mergeSortSteps(a, true).at(-1)!.state.nodes[0]!.vals).toEqual([...a].sort((x, y) => x - y));
+    }
+    expect(codeFor([1], true).split('\n')[3]).toContain('mid = (len(arr) + 1) // 2');
+    expect(codeFor([1]).split('\n')[3]).toContain('mid = len(arr) // 2');
+  });
+});

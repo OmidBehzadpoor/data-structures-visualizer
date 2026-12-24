@@ -1,3 +1,4 @@
+import { bidi } from '../text/bidi';
 import { useCallback, useState } from 'react';
 import { mergeSortSteps } from '../algorithms/mergeSort';
 import { parseInput } from '../algorithms/parseInput';
@@ -6,7 +7,7 @@ import CodeBlock from '../components/CodeBlock';
 import StepLab from '../components/StepLab';
 import Tabs from '../components/Tabs';
 import { panel } from '../components/ui';
-import { MAX_MERGE_ITEMS, mergeLesson, mergePresets, mergeSortCode } from '../content/mergeSort';
+import { MAX_MERGE_ITEMS, mergeLesson, mergePresets, mergeSortCode, splitModes } from '../content/mergeSort';
 import MergeSortView from '../visualizers/MergeSortView';
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
@@ -15,6 +16,7 @@ export default function MergeSortPage() {
   const [text, setText] = useState(mergePresets[0]!.values.join(' '));
   const [values, setValues] = useState(mergePresets[0]!.values);
   const [error, setError] = useState('');
+  const [leftBigger, setLeftBigger] = useState(false);
   const apply = (raw: string) => {
     setText(raw);
     const r = parseInput(raw);
@@ -23,8 +25,8 @@ export default function MergeSortPage() {
     setError('');
     setValues(r.values);
   };
-  const build = useCallback(() => mergeSortSteps(values), [values]);
-  const code = mergeSortCode(values);
+  const build = useCallback(() => mergeSortSteps(values, leftBigger), [values, leftBigger]);
+  const code = mergeSortCode(values, leftBigger);
   return (
     <div className="space-y-5">
       <header>
@@ -43,18 +45,27 @@ export default function MergeSortPage() {
             <div className="flex flex-wrap gap-2 text-sm">
               {mergePresets.map((p) => <button type="button" key={p.label} onClick={() => apply(p.values.join(' '))} className="rounded-full border border-line px-3 py-1 hover:bg-soft">{p.label}</button>)}
             </div>
+            <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <legend className="mb-1 font-bold">وقتی تعداد فرد است، آرایه چطور نصف شود؟</legend>
+              {splitModes.map((m) => (
+                <label key={m.label} className="flex min-h-11 cursor-pointer items-center gap-2">
+                  <input type="radio" name="split" checked={leftBigger === m.leftBigger} onChange={() => setLeftBigger(m.leftBigger)} />
+                  {m.label}
+                </label>
+              ))}
+            </fieldset>
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
           </form>
-          <StepLab key={values.join(',')} build={build} View={MergeSortView} code={code} cue={mergeCue} />
+          <StepLab key={`${values.join(',')}-${leftBigger}`} build={build} View={MergeSortView} code={code} cue={mergeCue} />
         </>}
         lesson={<>
           <section className={panel}>
             <h2 className="text-lg font-bold">مرتب‌سازی ادغامی چطور کار می‌کند؟</h2>
-            {mergeLesson.what.map((t) => <p key={t} className="leading-8">{t}</p>)}
+            {mergeLesson.what.map((t) => <p key={t} className="leading-8">{bidi(t)}</p>)}
           </section>
           <section className={panel}>
             <h2 className="text-lg font-bold">ادغام دو نیمه‌ی مرتب</h2>
-            <ol className="list-decimal space-y-2 ps-5 leading-8">{mergeLesson.merge.map((t) => <li key={t}>{t}</li>)}</ol>
+            <ol className="list-decimal space-y-2 ps-5 leading-8">{mergeLesson.merge.map((t) => <li key={t}>{bidi(t)}</li>)}</ol>
             <CodeBlock code={code} />
             <p className="text-sm text-muted">{mergeLesson.colors}</p>
           </section>
