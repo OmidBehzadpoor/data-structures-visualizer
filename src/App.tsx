@@ -5,6 +5,7 @@ import SiteSearch from './components/SiteSearch';
 import SoundToggle from './components/SoundToggle';
 import { installUiSounds } from './audio/uiSounds';
 import { chapterGroups } from './content/chapters';
+import NotFoundPage from './pages/NotFoundPage';
 const SortPage = lazy(() => import('./pages/SortPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
@@ -26,7 +27,6 @@ const BracketPage = lazy(() => import('./pages/BracketPage'));
 const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.HashPage })));
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
 const BstPage = lazy(() => import('./pages/BstPage'));
-import HomePage from './pages/HomePage';
 
 const iconButton = 'grid size-11 place-items-center rounded-full border border-line hover:bg-soft';
 
@@ -142,7 +142,7 @@ export default function App() {
           <Route path="/recursion" element={<RecursionPage />} />
           <Route path="/hash" element={<HashPage />} />
           <Route path="/red-black" element={<RedBlackPage />} />
-          <Route path="*" element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes></Suspense>
       </main>
     </div>
