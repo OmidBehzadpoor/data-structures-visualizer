@@ -90,12 +90,12 @@ export default function App() {
         className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-bold focus:text-bg">پرش به محتوای اصلی</a>
       <header className="safe-top sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
         <Link to="/" className="font-black text-brand">آزمایشگاه الگوریتم</Link>
-        <button ref={menuButton} className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="منوی فصل‌ها">
+        <button ref={menuButton} className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="chapter-menu" aria-label="منوی فصل‌ها">
           <Icon name={open ? 'close' : 'menu'} />
         </button>
       </header>
 
-      <aside ref={menu} tabIndex={-1} aria-label="منو" onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}
+      <aside ref={menu} id="chapter-menu" tabIndex={-1} aria-label="منو" onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}
         className={`${open ? 'fixed inset-x-0 bottom-0 top-[calc(53px+max(0.5rem,env(safe-area-inset-top)))] z-20 block' : 'hidden'} overscroll-contain overflow-y-auto border-e border-line bg-panel p-4 lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <Link to="/" className="mb-4 hidden text-lg font-black text-brand lg:block">آزمایشگاه الگوریتم</Link>
         <SiteSearch onDone={() => setOpen(false)} />
