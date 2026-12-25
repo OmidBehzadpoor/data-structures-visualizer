@@ -80,6 +80,9 @@ button:disabled { cursor: not-allowed; opacity: .4; }
 /* لمس و گوشی */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 button, a, input, select, summary { touch-action: manipulation; }
+main h1 { line-height: 1.5; text-wrap: balance; }
+button:not(:disabled):active { transform: scale(0.97); }
+input:not([type='range']):hover, select:hover { border-color: var(--brand); }
 .safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
 body { padding-inline: env(safe-area-inset-right) env(safe-area-inset-left); padding-bottom: env(safe-area-inset-bottom); }
 

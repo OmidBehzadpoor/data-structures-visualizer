@@ -26,6 +26,9 @@ const BracketPage = lazy(() => import('./pages/BracketPage'));
 const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.HashPage })));
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
 const BstPage = lazy(() => import('./pages/BstPage'));
+const AvlPage = lazy(() => import('./pages/ExtraTreePages').then((m) => ({ default: m.AvlPage })));
+const BTreePage = lazy(() => import('./pages/ExtraTreePages').then((m) => ({ default: m.BTreePage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 import HomePage from './pages/HomePage';
 
 const iconButton = 'grid size-11 place-items-center rounded-full border border-line hover:bg-soft';
@@ -142,7 +145,10 @@ export default function App() {
           <Route path="/recursion" element={<RecursionPage />} />
           <Route path="/hash" element={<HashPage />} />
           <Route path="/red-black" element={<RedBlackPage />} />
-          <Route path="*" element={<HomePage />} />
+          <Route path="/avl" element={<AvlPage />} />
+          <Route path="/b-tree" element={<BTreePage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes></Suspense>
       </main>
     </div>

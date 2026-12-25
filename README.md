@@ -76,6 +76,10 @@ This site follows the **Data Structures course at Amirkabir University of Techno
 | **Trees and graphs** | Tree · Binary search tree · Heap and priority queue · Graph · Red-black tree | 9–11, 13–14 |
 | **Divide and conquer** | Introduction · Merge sort · Power problem · Matrix multiplication and Strassen | 15 |
 
+## For the curious (outside the course)
+
+AVL tree and B-tree (order 3, 4 or 5) with step-by-step insert and delete. The slides only name AVL and B+ trees, so these two pages are marked as extra material. An unknown address shows a small snake game whose body is a FIFO queue.
+
 ## Quick start
 
 You need [Node.js](https://nodejs.org/) 22 (the version used in CI).

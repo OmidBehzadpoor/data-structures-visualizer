@@ -14,13 +14,15 @@ type Props<S extends object> = {
   View: ComponentType<{ step: Step<S> }>;
   code?: string;
   codeNote?: string;
+  /** متن راهنمای کادر کد، وقتی کدِ خود درس نیست */
+  codeHelp?: string;
   start?: number;
   /** صدای هر مرحله؛ پیش‌فرض برای پشته، صف، لیست و پرانتزها مناسب است */
   cue?: CueFn<S>;
 };
 
 // شبیه‌ساز مشترک: صحنه + توضیح + پخش‌کننده در یک ستون، کد و خروجی در ستون دیگر
-export default function StepLab<S extends object>({ build, View, code, codeNote, start = 0, cue }: Props<S>) {
+export default function StepLab<S extends object>({ build, View, code, codeNote, codeHelp, start = 0, cue }: Props<S>) {
   const steps = useMemo(build, [build]);
   const player = usePlayer(steps.length, start);
   useStepSound(player.index, steps, cue ?? (structCue as unknown as CueFn<S>));
@@ -35,7 +37,7 @@ export default function StepLab<S extends object>({ build, View, code, codeNote,
         <Player player={player} />
       </section>
       <section className={panel}>
-        {code && <Heading title="کد" help="کد درس است. خط روشن‌شده همان دستوری است که در مرحله‌ی فعلی اجرا می‌شود، پس می‌توانید مرحله‌ها را با کد تطبیق دهید." />}
+        {code && <Heading title="کد" help={codeHelp ?? "کد درس است. خط روشن‌شده همان دستوری است که در مرحله‌ی فعلی اجرا می‌شود، پس می‌توانید مرحله‌ها را با کد تطبیق دهید."} />}
         {code && <CodeBlock code={code} activeLine={step.codeLine} />}
         {codeNote && <p className="text-xs text-muted">{codeNote}</p>}
         {output.length > 0 && <Heading title="خروجی" help="نتیجه‌ی دستورهایی مثل find، get و size که تا این مرحله اجرا شده‌اند، به ترتیب." />}

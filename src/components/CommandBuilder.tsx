@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { builders } from './builders';
 
-const input = 'w-40 rounded-xl border border-line bg-bg px-3 py-2';
+const input = 'min-w-24 flex-1 rounded-xl border border-line bg-bg px-3 py-2';
 
 /** nodes: مقدار گره‌های فعلی لیست به ترتیب؛ گره‌ها با شماره‌ی جایگاه انتخاب می‌شوند تا مقدار تکراری مشکلی نسازد. */
 export default function CommandBuilder({ kind, onAdd, nodes = [] }: { kind: string; onAdd: (command: string) => void; nodes?: string[] }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
   return (
-    <div className="space-y-2">
+    <div className="grid gap-2 lg:grid-cols-2">
       {builders[kind]!.map((a) => (
         <form key={a.label} className="flex flex-wrap items-center gap-2" onSubmit={(e) => {
           e.preventDefault();
@@ -20,9 +20,9 @@ export default function CommandBuilder({ kind, onAdd, nodes = [] }: { kind: stri
           setValues({});
           onAdd(a.make(v));
         }}>
-          <button className="w-48 rounded-xl bg-brand px-4 py-2 font-bold text-bg">{a.label}</button>
+          <button className="w-56 shrink-0 rounded-xl bg-brand px-4 py-2 font-bold text-bg">{a.label}</button>
           {a.fields.map(([placeholder, type], i) => type === 'node' || type === 'nodeOrHead' ? (
-            <select key={placeholder} aria-label={placeholder} className={`${input} w-56`} value={values[a.label + i] ?? ''}
+            <select key={placeholder} aria-label={placeholder} className={input} value={values[a.label + i] ?? ''}
               onChange={(e) => setValues({ ...values, [a.label + i]: e.target.value })}>
               <option value="">{type === 'nodeOrHead' ? 'سر لیست (head)' : nodes.length ? 'یک گره انتخاب کنید…' : 'لیست خالی است'}</option>
               {nodes.map((data, idx) => <option key={idx} value={idx}>{`گره ${(idx + 1).toLocaleString('fa-IR')}: ${data}`}</option>)}
@@ -33,7 +33,7 @@ export default function CommandBuilder({ kind, onAdd, nodes = [] }: { kind: stri
           ))}
         </form>
       ))}
-      {message && <p role="alert" className="font-bold text-swap">⚠ {message}</p>}
+      {message && <p role="alert" className="col-span-full font-bold text-swap">⚠ {message}</p>}
     </div>
   );
 }
