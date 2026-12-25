@@ -25,8 +25,9 @@ const terms: Record<string, string> = {
   '/bst': 'binary search tree bst درخت جستجوی دودویی inorder میان‌ترتیب درج حذف',
   '/heap': 'heap هرم صف اولویت priority queue heapsort max heap',
   '/graph': 'graph گراف vertex edge bfs dfs رأس یال مجاورت',
-  '/avl': 'avl درخت متوازن چرخش ضریب توازن علاقه مندان خارج از درس',
-  '/b-tree': 'b-tree btree بی تری درخت متوازن سرریز ادغام شکستن گره علاقه مندان خارج از درس',
+  '/avl': 'avl درخت متوازن چرخش ضریب توازن علاقه مندان',
+  '/b-plus-tree': 'b+ tree bplus بی پلاس درخت ایندکس پایگاه داده برگ بازه range',
+  '/b-tree': 'b-tree btree بی تری درخت متوازن سرریز ادغام شکستن گره علاقه مندان',
   '/red-black': 'red black tree قرمز سیاه rotation چرخش fixup',
 };
 

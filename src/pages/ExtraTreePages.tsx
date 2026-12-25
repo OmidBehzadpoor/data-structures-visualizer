@@ -2,6 +2,8 @@ import { useCallback, useState, type ComponentType, type ReactNode } from 'react
 import { avlCode, avlSteps, balance, height, type AvlNode, type AvlState, type TreeOp } from '../algorithms/avl';
 import { btreeCode, btreeSteps, minKeys, type BNode, type BState } from '../algorithms/btree';
 import { AvlLesson, BTreeLesson } from './ExtraLessons';
+import { bplusCode, bplusSteps } from '../algorithms/bplus';
+import { BPlusAnalysis, BPlusLesson, BPlusView } from './BPlus';
 import { parseInput } from '../algorithms/parseInput';
 import type { Step } from '../algorithms/types';
 import Block from '../components/Block';
@@ -9,7 +11,7 @@ import StepLab from '../components/StepLab';
 import Tabs from '../components/Tabs';
 import { panel } from '../components/ui';
 
-// بخش علاقه‌مندان: خارج از درس
+// بخش برای علاقه‌مندان
 const fa = (n: number) => n.toLocaleString('fa-IR');
 const chip = 'rounded-full border border-line px-3 py-1 text-sm hover:bg-soft disabled:opacity-40';
 const primary = 'rounded-xl bg-brand px-5 py-2 font-bold text-bg';
@@ -24,12 +26,15 @@ type Props<S extends object> = {
   build: (ops: TreeOp[]) => Step<S>[];
   View: ComponentType<{ step: Step<S> }>;
   settings?: ReactNode;
+  analysis?: ReactNode;
+  /** دکمه‌های جست‌وجو و بازه */
+  queries?: boolean;
   /** با عوض شدن تنظیم درخت، پخش از اول شروع می‌شود */
   variant?: string | number;
 };
 
 /** فهرست عمل‌ها + شبیه‌ساز؛ مشترک بین AVL و B-tree */
-function ExtraLab<S extends object>({ title, lesson, code, example, build, View, settings, variant = '' }: Props<S>) {
+function ExtraLab<S extends object>({ title, lesson, code, example, build, View, settings, analysis, queries, variant = '' }: Props<S>) {
   const [ops, setOps] = useState<TreeOp[]>(example);
   const [from, setFrom] = useState(() => ({ at: build(example).length - 1, variant })); // از ابتدا درخت نمونه دیده می‌شود
   ;
@@ -51,16 +56,22 @@ function ExtraLab<S extends object>({ title, lesson, code, example, build, View,
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-black sm:text-5xl">{title}</h1>
-      <p className="rounded-2xl border-2 border-compare p-4">
-        <b>برای علاقه‌مندان، خارج از درس.</b> اسلایدها نام <span dir="ltr">AVL</span> و <span dir="ltr">B+ tree</span> را به‌عنوان درخت متوازن آورده‌اند، ولی آن‌ها را درس نداده‌اند. این صفحه جزو مطالب درس و امتحان فرض نشده است.
-      </p>
-      <Tabs lesson={lesson} sim={<>
+      <Tabs lesson={lesson} analysis={analysis} sim={<>
         <Block n="۱" title="درخت را تغییر دهید" help="یک یا چند عدد بنویسید و «درج» یا «حذف» را بزنید. عمل روی درخت فعلی انجام می‌شود و فقط مرحله‌های همان عمل پخش می‌شود.">
           {settings}
           <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); run('insert'); }}>
             <input dir="ltr" aria-label="عدد" placeholder="12 7 30" value={text} onChange={(e) => setText(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2 font-mono" />
             <button className={primary}>درج</button>
             <button type="button" className={primary} onClick={() => run('delete')}>حذف</button>
+            {queries && <>
+              <button type="button" className={chip} onClick={() => run('search')}>جست‌وجو</button>
+              <button type="button" className={chip} onClick={() => {
+                const r = parseInput(text);
+                if (!r.ok || r.values.length !== 2) return setError('برای بازه دو عدد بنویسید، مثل 20 50.');
+                const [a, b] = [...r.values].sort((x, y) => x - y);
+                show([...ops, { name: 'range', k: a!, to: b! }], build(ops).length - 1); setText('');
+              }}>بازه</button>
+            </>}
           </form>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={chip} disabled={!ops.length} onClick={() => show(ops.slice(0, -1), build(ops.slice(0, -1)).length - 1)}>↶ حذف آخرین عمل</button>
@@ -185,4 +196,16 @@ export function BTreePage() {
     </div>
   );
   return <ExtraLab title="درخت B-tree" lesson={<BTreeLesson View={BTreeView} />} code={btreeCode} example={btreeExample} build={build} View={BTreeView} settings={settings} variant={m} />;
+}
+
+export function BPlusPage() {
+  const [m, setM] = useState(3);
+  const build = useCallback((ops: TreeOp[]) => bplusSteps(m, ops), [m]);
+  const settings = (
+    <div role="group" aria-label="مرتبه‌ی درخت" className="flex flex-wrap items-center gap-2">
+      <b>مرتبه (m)</b>
+      {orders.map((v) => <button type="button" key={v} aria-pressed={m === v} onClick={() => setM(v)} className={`rounded-full border border-line px-4 py-1 ${m === v ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{fa(v)}</button>)}
+    </div>
+  );
+  return <ExtraLab title="درخت B+ tree" lesson={<BPlusLesson />} analysis={<BPlusAnalysis />} queries code={bplusCode} example={btreeExample} build={build} View={BPlusView} settings={settings} variant={m} />;
 }

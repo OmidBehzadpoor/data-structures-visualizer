@@ -3,7 +3,7 @@ import { recorder } from './recorder';
 // بخش علاقه‌مندان (خارج از درس)
 export type AvlNode = { k: number; l: AvlNode | null; r: AvlNode | null };
 export type AvlState = { root: AvlNode | null; n: number };
-export type TreeOp = { name: 'insert' | 'delete'; k: number };
+export type TreeOp = { name: 'insert' | 'delete' | 'search' | 'range'; k: number; to?: number };
 export const MAX_AVL = 15;
 
 export const avlCode = `insert / delete as in a BST
