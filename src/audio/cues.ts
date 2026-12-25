@@ -150,3 +150,14 @@ export const radixCue: CueFn<RadixSnd> = (cur, prev) => {
   if (s.phase === 'ready' && p.phase === 'collect') return { sfx: 'sorted' };
   return null;
 };
+
+type QuickSnd = { a: number[]; placed: number[]; swaps: number; status: string };
+/** جابه‌جایی: swap؛ قرارگرفتن محور: sorted؛ مقایسه: تیک؛ پایان: success */
+export const quickCue: CueFn<QuickSnd> = (cur, prev) => {
+  if (cur.state.status === 'ok') return { sfx: 'success' };
+  if (!prev) return null;
+  if (cur.state.placed.length > prev.state.placed.length) return { sfx: 'sorted' };
+  if (cur.state.swaps > prev.state.swaps) return { sfx: 'swap' };
+  if (cur.highlight.length) return tick(0.5);
+  return null;
+};

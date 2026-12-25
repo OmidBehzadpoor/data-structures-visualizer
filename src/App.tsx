@@ -22,6 +22,7 @@ const DivideConquerPage = lazy(() => import('./pages/DivideConquerPage'));
 const MergeSortPage = lazy(() => import('./pages/MergeSortPage'));
 const PowerPage = lazy(() => import('./pages/PowerPage'));
 const StrassenPage = lazy(() => import('./pages/StrassenPage'));
+const QuickSortPage = lazy(() => import('./pages/QuickSortPage'));
 const BracketPage = lazy(() => import('./pages/BracketPage'));
 const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.HashPage })));
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
@@ -141,6 +142,7 @@ export default function App() {
           <Route path="/merge-sort" element={<MergeSortPage />} />
           <Route path="/power" element={<PowerPage />} />
           <Route path="/strassen" element={<StrassenPage />} />
+          <Route path="/quick-sort" element={<QuickSortPage />} />
           <Route path="/bracket-matching" element={<BracketPage />} />
           <Route path="/insertion-analysis" element={<InsertionAnalysisPage />} />
           <Route path="/sequential-analysis" element={<SequentialAnalysisPage />} />

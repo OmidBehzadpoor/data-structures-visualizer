@@ -12,7 +12,8 @@ const here = [
   { to: '/power', title: 'مسئله‌ی توان' },
   { to: '/strassen', title: 'ضرب ماتریس و استراسن' },
 ];
-const others = ['مرتب‌سازی سریع (Quick Sort)', 'ضرب چندجمله‌ای‌ها', 'مسئله‌ی کاشی‌کاری', 'مسئله‌ی آسمان‌خراش‌ها', 'زمان‌بندی تورنمنت', 'مسئله‌ی آدم مشهور'];
+const extras = [{ to: '/quick-sort', title: 'مرتب‌سازی سریع' }];
+const others = ['ضرب چندجمله‌ای‌ها', 'مسئله‌ی کاشی‌کاری', 'مسئله‌ی آسمان‌خراش‌ها', 'زمان‌بندی تورنمنت', 'مسئله‌ی آدم مشهور'];
 
 export default function DivideConquerPage() {
   return (
@@ -38,6 +39,10 @@ export default function DivideConquerPage() {
         <p className="leading-8">در این سایت این‌ها را می‌توانید قدم‌به‌قدم ببینید:</p>
         <ul className="flex flex-wrap gap-2">
           {here.map((h) => <li key={h.to}><Link to={h.to} className="inline-block rounded-full bg-brand px-4 py-1.5 font-bold text-bg">{h.title}</Link></li>)}
+        </ul>
+        <p className="leading-8">برای علاقه‌مندان:</p>
+        <ul className="flex flex-wrap gap-2">
+          {extras.map((h) => <li key={h.to}><Link to={h.to} className="inline-block rounded-full border border-line px-4 py-1.5 font-bold hover:bg-soft">{h.title}</Link></li>)}
         </ul>
         <p className="leading-8">نمونه‌های دیگری هم در درس نام برده شده‌اند که شبیه‌ساز ندارند: {others.join('، ')}.</p>
       </section>

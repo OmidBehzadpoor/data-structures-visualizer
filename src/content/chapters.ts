@@ -37,6 +37,7 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'ضرب ماتریس و استراسن', path: '/strassen' },
   ] },
   { title: 'برای علاقه‌مندان', chapters: [
+    { title: 'مرتب‌سازی سریع', path: '/quick-sort' },
     { title: 'درخت AVL', path: '/avl' },
     { title: 'درخت B-tree', path: '/b-tree' },
     { title: 'درخت B+ tree', path: '/b-plus-tree' },
