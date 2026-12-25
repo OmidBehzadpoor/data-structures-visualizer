@@ -112,3 +112,19 @@ body { padding-inline: env(safe-area-inset-right) env(safe-area-inset-left); pad
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* کارت‌های صفحه‌ی اصلی، سایه‌ها، نوار پخش موبایل و نشانگر بارگذاری */
+.home-hero, main section.rounded-3xl, main form.rounded-3xl { box-shadow: 0 14px 36px rgb(34 53 130 / 8%); }
+.home-chapter-card { transition: border-color .18s, box-shadow .18s, transform .18s; }
+.home-chapter-card:hover { border-color: var(--brand); box-shadow: 0 12px 28px rgb(34 53 130 / 12%); transform: translateY(-2px); }
+.home-chapter-link:hover { background: var(--soft); }
+.chapter-arrow { transition: transform .16s; }
+.home-chapter-link:hover .chapter-arrow { transform: translateX(-.2rem); }
+main > div > header { border-block-end: 1px solid var(--line); padding-block-end: .85rem; }
+.stage { border: 1px solid color-mix(in srgb, var(--brand) 13%, transparent); }
+@media (max-width: 63.99rem) {
+  .player-bar { border: 1px solid var(--line); border-radius: 1.25rem 1.25rem 0 0; background: color-mix(in srgb, var(--panel) 94%, transparent); box-shadow: 0 -8px 24px rgb(20 28 58 / 12%); backdrop-filter: blur(12px); padding-inline: .25rem; }
+}
+.loading-spinner { width: 1.1rem; height: 1.1rem; border: 2px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .home-chapter-card:hover, .home-chapter-link:hover .chapter-arrow { transform: none; } .loading-spinner { animation: none; } }

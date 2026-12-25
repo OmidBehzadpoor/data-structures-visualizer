@@ -27,7 +27,7 @@ function Demo() {
 export default function HomePage() {
   return (
     <div className="space-y-10">
-      <section className="stage grid items-center gap-6 rounded-[2rem] p-6 text-st1 sm:p-10 lg:grid-cols-2">
+      <section className="home-hero stage grid items-center gap-6 rounded-[2rem] p-6 text-st1 sm:p-10 lg:grid-cols-2">
         <div>
           <h1 className="text-4xl font-black leading-snug sm:text-5xl">ساختمان داده و الگوریتم</h1>
           <p className="mt-3 text-lg text-st2">مطالب درس را بخوانید، الگوریتم را قدم‌به‌قدم ببینید و داده‌ی خودتان را امتحان کنید.</p>
@@ -38,21 +38,24 @@ export default function HomePage() {
         <Demo />
       </section>
 
-      <section className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-4" aria-label="فصل‌ها">
-        {chapterGroups.map((group) => (
-          <div key={group.title}>
-            <h2 className="mb-2 border-b-4 border-brand pb-1 text-xl font-black">{group.title}</h2>
-            <ul>
-              {group.chapters.map((c) => (
-                <li key={c.title} className="border-b border-line">
-                  {c.path
-                    ? <Link to={c.path} className="flex justify-between py-2 font-bold text-brand hover:underline">{c.title}<span>●</span></Link>
-                    : <span className="flex justify-between gap-2 py-2 text-muted">{c.title}<small>به‌زودی</small></span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <section className="space-y-4" aria-labelledby="chapters-title">
+        <h2 id="chapters-title" className="text-2xl font-black">فصل‌ها</h2>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {chapterGroups.map((group) => (
+            <article key={group.title} className="home-chapter-card rounded-3xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+              <h3 className="mb-3 border-b-2 border-brand/70 pb-2 text-lg font-black">{group.title}</h3>
+              <ul>
+                {group.chapters.map((c) => (
+                  <li key={c.title} className="border-b border-line last:border-b-0">
+                    {c.path
+                      ? <Link to={c.path} className="home-chapter-link group flex min-h-11 items-center justify-between gap-3 rounded-xl px-2 py-2 font-bold text-brand">{c.title}<span className="chapter-arrow shrink-0" aria-hidden="true">←</span></Link>
+                      : <span className="flex min-h-11 items-center justify-between gap-2 px-2 py-2 text-muted">{c.title}<small className="rounded-full bg-soft px-2 py-0.5 text-xs">به‌زودی</small></span>}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );
