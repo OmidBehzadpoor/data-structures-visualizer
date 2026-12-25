@@ -27,6 +27,7 @@ const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
 const BstPage = lazy(() => import('./pages/BstPage'));
 const AvlPage = lazy(() => import('./pages/ExtraTreePages').then((m) => ({ default: m.AvlPage })));
+const BucketSortPage = lazy(() => import('./pages/BucketSortPage'));
 const BPlusPage = lazy(() => import('./pages/ExtraTreePages').then((m) => ({ default: m.BPlusPage })));
 const BTreePage = lazy(() => import('./pages/ExtraTreePages').then((m) => ({ default: m.BTreePage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -149,6 +150,7 @@ export default function App() {
           <Route path="/avl" element={<AvlPage />} />
           <Route path="/b-tree" element={<BTreePage />} />
           <Route path="/b-plus-tree" element={<BPlusPage />} />
+          <Route path="/bucket-sort" element={<BucketSortPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes></Suspense>

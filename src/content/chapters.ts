@@ -40,5 +40,6 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'درخت AVL', path: '/avl' },
     { title: 'درخت B-tree', path: '/b-tree' },
     { title: 'درخت B+ tree', path: '/b-plus-tree' },
+    { title: 'مرتب‌سازی سطلی', path: '/bucket-sort' },
   ] },
 ];

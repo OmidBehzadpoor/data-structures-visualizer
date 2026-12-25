@@ -26,6 +26,7 @@ const terms: Record<string, string> = {
   '/heap': 'heap هرم صف اولویت priority queue heapsort max heap',
   '/graph': 'graph گراف vertex edge bfs dfs رأس یال مجاورت',
   '/avl': 'avl درخت متوازن چرخش ضریب توازن علاقه مندان',
+  '/bucket-sort': 'bucket sort باکت سورت مرتب سازی سطلی سطل پخش یکنواخت',
   '/b-plus-tree': 'b+ tree bplus بی پلاس درخت ایندکس پایگاه داده برگ بازه range',
   '/b-tree': 'b-tree btree بی تری درخت متوازن سرریز ادغام شکستن گره علاقه مندان',
   '/red-black': 'red black tree قرمز سیاه rotation چرخش fixup',
