@@ -1,6 +1,7 @@
 import { useCallback, useState, type ComponentType, type ReactNode } from 'react';
-import { avlCode, avlSteps, balance, height, MAX_AVL, type AvlNode, type AvlState, type TreeOp } from '../algorithms/avl';
-import { btreeCode, btreeSteps, MAX_BTREE, minKeys, type BNode, type BState } from '../algorithms/btree';
+import { avlCode, avlSteps, balance, height, type AvlNode, type AvlState, type TreeOp } from '../algorithms/avl';
+import { btreeCode, btreeSteps, minKeys, type BNode, type BState } from '../algorithms/btree';
+import { AvlLesson, BTreeLesson } from './ExtraLessons';
 import { parseInput } from '../algorithms/parseInput';
 import type { Step } from '../algorithms/types';
 import Block from '../components/Block';
@@ -17,7 +18,7 @@ const inserts = (ks: number[]): TreeOp[] => ks.map((k) => ({ name: 'insert', k }
 
 type Props<S extends object> = {
   title: string;
-  notes: string[];
+  lesson: ReactNode;
   code: string;
   example: TreeOp[];
   build: (ops: TreeOp[]) => Step<S>[];
@@ -28,7 +29,7 @@ type Props<S extends object> = {
 };
 
 /** فهرست عمل‌ها + شبیه‌ساز؛ مشترک بین AVL و B-tree */
-function ExtraLab<S extends object>({ title, notes, code, example, build, View, settings, variant = '' }: Props<S>) {
+function ExtraLab<S extends object>({ title, lesson, code, example, build, View, settings, variant = '' }: Props<S>) {
   const [ops, setOps] = useState<TreeOp[]>(example);
   const [from, setFrom] = useState(() => ({ at: build(example).length - 1, variant })); // از ابتدا درخت نمونه دیده می‌شود
   ;
@@ -53,7 +54,7 @@ function ExtraLab<S extends object>({ title, notes, code, example, build, View, 
       <p className="rounded-2xl border-2 border-compare p-4">
         <b>برای علاقه‌مندان، خارج از درس.</b> اسلایدها نام <span dir="ltr">AVL</span> و <span dir="ltr">B+ tree</span> را به‌عنوان درخت متوازن آورده‌اند، ولی آن‌ها را درس نداده‌اند. این صفحه جزو مطالب درس و امتحان فرض نشده است.
       </p>
-      <Tabs lesson={<section className={panel}>{notes.map((t) => <p key={t} className="border-s-4 border-brand ps-3 leading-8">{t}</p>)}</section>} sim={<>
+      <Tabs lesson={lesson} sim={<>
         <Block n="۱" title="درخت را تغییر دهید" help="یک یا چند عدد بنویسید و «درج» یا «حذف» را بزنید. عمل روی درخت فعلی انجام می‌شود و فقط مرحله‌های همان عمل پخش می‌شود.">
           {settings}
           <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); run('insert'); }}>
@@ -163,15 +164,8 @@ function BTreeView({ step }: { step: Step<BState> }) {
 }
 
 const avlExample = inserts([30, 20, 10, 40, 50, 25]);
-const avlNotes = [
-  'AVL یک درخت جستجوی دودویی متوازن است: در هر گره، اختلاف ارتفاع زیردرخت چپ و راست حداکثر ۱ است.',
-  'ضریب توازن = ارتفاع زیردرخت چپ منهای ارتفاع زیردرخت راست. عدد کنار هر گره در شبیه‌ساز همین است.',
-  'اگر ضریب توازن ۲+ یا ۲− شود، با چرخش درست می‌شود: حالت‌های LL و RR با یک چرخش و حالت‌های LR و RL با دو چرخش.',
-  'چون ارتفاع از مرتبه‌ی log n می‌ماند، جستجو، درج و حذف در بدترین حالت O(log n) هستند.',
-];
-
 export function AvlPage() {
-  return <ExtraLab title="درخت AVL" notes={[...avlNotes, `در شبیه‌ساز حداکثر ${fa(MAX_AVL)} گره جا می‌شود.`]} code={avlCode} example={avlExample} build={avlSteps} View={AvlView} />;
+  return <ExtraLab title="درخت AVL" lesson={<AvlLesson View={AvlView} />} code={avlCode} example={avlExample} build={avlSteps} View={AvlView} />;
 }
 
 const btreeExample = inserts([10, 20, 30, 40, 50, 60, 70, 25, 35]);
@@ -180,13 +174,6 @@ const orders = [3, 4, 5];
 export function BTreePage() {
   const [m, setM] = useState(3);
   const build = useCallback((ops: TreeOp[]) => btreeSteps(m, ops), [m]);
-  const notes = [
-    'B-tree درخت جستجویی است که هر گره آن چند کلید مرتب دارد؛ گره‌ای با k کلید (اگر برگ نباشد) k+1 فرزند دارد.',
-    'در B-tree مرتبه‌ی m هر گره حداکثر m−1 کلید و هر گره غیر از ریشه دست‌کم ⌈m/2⌉−1 کلید دارد. همه‌ی برگ‌ها هم‌عمق‌اند.',
-    'درج همیشه در برگ است. اگر گره سرریز کند، دو نیم می‌شود و کلید میانی به پدر می‌رود؛ درخت فقط از ریشه بلند می‌شود.',
-    'در حذف، اگر گره کم‌کلید شود، از برادرش (از طریق پدر) قرض می‌گیرد؛ اگر برادر هم کلید اضافه نداشت، با او ادغام می‌شود.',
-    `در شبیه‌ساز حداکثر ${fa(MAX_BTREE)} کلید جا می‌شود. توجه: B+ tree که در اسلاید نام آمده، نسخه‌ی دیگری از این درخت است.`,
-  ];
   const settings = (
     <div role="group" aria-label="مرتبه‌ی درخت" className="flex flex-wrap items-center gap-2">
       <b>مرتبه (m)</b>
@@ -197,5 +184,5 @@ export function BTreePage() {
       <span className="text-sm text-muted">هر گره {fa(minKeys(m))} تا {fa(m - 1)} کلید (ریشه می‌تواند کمتر داشته باشد)</span>
     </div>
   );
-  return <ExtraLab title="درخت B-tree" notes={notes} code={btreeCode} example={btreeExample} build={build} View={BTreeView} settings={settings} variant={m} />;
+  return <ExtraLab title="درخت B-tree" lesson={<BTreeLesson View={BTreeView} />} code={btreeCode} example={btreeExample} build={build} View={BTreeView} settings={settings} variant={m} />;
 }
