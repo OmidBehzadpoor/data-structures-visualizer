@@ -78,7 +78,7 @@ This site follows the **Data Structures course at Amirkabir University of Techno
 
 ## For the curious (outside the course)
 
-AVL tree and B-tree (order 3, 4 or 5) with step-by-step insert and delete. The slides only name AVL and B+ trees, so these two pages are marked as extra material. An unknown address shows a small snake game whose body is a FIFO queue.
+Quick sort (last or random pivot, with a measured worst-versus-average comparison), and AVL tree and B-tree (order 3, 4 or 5) with step-by-step insert and delete. The slides only name these topics, so these pages are marked as extra material. An unknown address shows a small snake game whose body is a FIFO queue.
 
 ## Quick start
 
