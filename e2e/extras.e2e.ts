@@ -25,6 +25,34 @@ test('B-tree: تغییر مرتبه تعداد سطح‌ها را عوض می‌
   await expect(stage).toHaveAttribute('aria-label', /۹ کلید و ۲ سطح/);
 });
 
+test('مرتب‌سازی مبنایی: مثال، ورودی دلخواه و خطای عدد منفی', async ({ page }) => {
+  await page.goto('/#/radix-sort');
+  const stage = page.locator('main svg[role="img"]').first();
+  const toEnd = async () => page.locator('input[type="range"]').fill(await page.locator('input[type="range"]').getAttribute('max') ?? '0');
+  await toEnd();
+  await expect(stage).toHaveAttribute('aria-label', 'مرتب شد: 2 24 45 66 75 90 170 802');
+  await page.getByLabel('آرایه', { exact: true }).fill('31 12 31 52 5');
+  await page.getByRole('button', { name: 'اجرا با این داده' }).click();
+  await toEnd();
+  await expect(stage).toHaveAttribute('aria-label', 'مرتب شد: 5 12 31 31 52');
+  await page.getByLabel('آرایه', { exact: true }).fill('4 -2 9');
+  await page.getByRole('button', { name: 'اجرا با این داده' }).click();
+  await expect(page.getByRole('alert')).toContainText('نامنفی');
+  await expect(stage).toHaveAttribute('aria-label', 'مرتب شد: 5 12 31 31 52');
+});
+
+test('مرتب‌سازی مبنایی: ماشین‌حساب مبنا بهترین مبنا را علامت می‌زند', async ({ page }) => {
+  await page.goto('/#/radix-sort');
+  await page.getByRole('tab', { name: 'تحلیل' }).click();
+  await page.getByLabel('تعداد عددها (n)').fill('1000');
+  await page.getByLabel('بزرگ‌ترین مقدار (m)').fill('999');
+  const best = page.locator('tr', { hasText: '✓' });
+  await expect(best).toHaveCount(1);
+  await expect(best.locator('td').first()).toHaveText(/۱.?۰۲۴/);
+  await page.getByLabel('تعداد عددها (n)').fill('abc');
+  await expect(page.getByRole('alert')).toBeVisible();
+});
+
 test('آدرس ناشناخته صفحه‌ی ۴۰۴ و بازی را نشان می‌دهد', async ({ page }) => {
   await page.goto('/#/nothing-here');
   await expect(page.locator('main h1')).toContainText('۴۰۴');

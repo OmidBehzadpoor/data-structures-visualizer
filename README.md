@@ -78,7 +78,7 @@ This site follows the **Data Structures course at Amirkabir University of Techno
 
 ## For the curious (outside the course)
 
-AVL tree and B-tree (order 3, 4 or 5) with step-by-step insert and delete. The slides only name AVL and B+ trees, so these two pages are marked as extra material. An unknown address shows a small snake game whose body is a FIFO queue.
+AVL tree, B-tree (order 3, 4 or 5), B+ tree, Bucket Sort and Radix Sort, each with a step-by-step simulator, a full lesson and a complexity analysis. Radix Sort distributes numbers into ten queues digit by digit, shows the array after every pass, and its analysis tab has a live calculator that compares bases for your own n and maximum value. An unknown address shows a small snake game whose body is a FIFO queue.
 
 ## Quick start
 

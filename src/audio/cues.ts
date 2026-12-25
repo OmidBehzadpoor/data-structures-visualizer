@@ -138,3 +138,15 @@ export const strassenCue: CueFn<StrSnd> = (cur, prev) => {
   if (known(cur.state.M) > known(prev.state.M)) return tick(0.3 + 0.1 * known(cur.state.M));
   return null;
 };
+
+type RadixSnd = { phase: string; taken: number; out: number[]; digits: number; pass: number };
+/** پخش در صف: تیک با زیر و بمی رقم؛ جمع‌آوری: pop؛ پایان هر دور: sorted؛ پایان کار: success */
+export const radixCue: CueFn<RadixSnd> = (cur, prev) => {
+  const s = cur.state, p = prev?.state;
+  if (s.phase === 'done' && p?.phase !== 'done') return { sfx: 'success' };
+  if (!p) return null;
+  if (s.phase === 'distribute' && s.taken > p.taken) return tick(0.15 + 0.08 * (Number(/q(\d)/.exec(cur.highlight.join())?.[1] ?? 0)));
+  if (s.phase === 'collect' && s.out.length > p.out.length) return { sfx: 'pop' };
+  if (s.phase === 'ready' && p.phase === 'collect') return { sfx: 'sorted' };
+  return null;
+};
