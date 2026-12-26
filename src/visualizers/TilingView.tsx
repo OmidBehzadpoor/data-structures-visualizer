@@ -40,7 +40,7 @@ export default function TilingView({ step }: { step: Step<TilingState> }) {
             <path d={`M${xy(region.left + region.size / 2)} ${xy(region.top)}v${region.size * w}M${xy(region.left)} ${xy(region.top + region.size / 2)}h${region.size * w}`} strokeWidth="2.5" strokeDasharray="7 5" />
           </g>
         )}
-        <text x={PAD} y={S + 2 * PAD + 18} className="fill-st3" fontSize="14">{`tiles = ${count} / ${(size * size - 1) / 3}`}</text>
+        <text x={PAD} y={S + 2 * PAD + 18} className="fill-st1" fontSize="16" fontWeight="bold">{`کاشی‌ها: ${count.toLocaleString('fa-IR')} از ${((size * size - 1) / 3).toLocaleString('fa-IR')}`}</text>
       </svg>
       <p dir="rtl" className="stage-note text-center text-xs text-st3">خانه‌ی تیره با ✕: خانه‌ی خالی · کادر زرد: بازه‌ی فعلی و چهار ربع آن · برای عوض کردن خانه‌ی خالی روی یک خانه بزنید</p>
     </div>

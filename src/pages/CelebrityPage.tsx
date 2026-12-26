@@ -26,7 +26,7 @@ function View({ step }: { step: Step<CelebrityState> }) {
   return (
     <svg direction="ltr" viewBox={`0 0 ${left + n * size + 20} ${top + n * size + 30}`} className="mx-auto w-full max-w-xl" role="img"
       aria-label={`جدول آشنایی ${fa(n)} نفر؛ ${fa(questions)} سؤال پرسیده شده`}>
-      <text x="40" y="20" textAnchor="middle" fontSize="12" className="fill-st2">stack</text>
+      <text x="40" y="20" textAnchor="middle" fontSize="15" fontWeight="bold" className="fill-st1">پشته</text>
       {stack.map((v, i) => (
         <g key={v} transform={`translate(15 ${top + (n - 1 - i) * size})`}>
           <rect width="50" height={size - 4} rx="6" fill="#6f86ff" />
@@ -35,7 +35,7 @@ function View({ step }: { step: Step<CelebrityState> }) {
       ))}
       {cand !== null && (
         <text x="40" y={top + n * size + 18} textAnchor="middle" fontSize="13" fontWeight="bold" className="fill-st2">
-          {result === null ? '✗' : result === undefined ? '?' : '★'} P{cand}
+          <tspan>P{cand}</tspan> <tspan>{result === null ? 'رد شد ✗' : result === undefined ? 'نامزد' : 'مشهور ★'}</tspan>
         </text>
       )}
       {m.map((row, a) => (

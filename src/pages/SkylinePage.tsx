@@ -15,26 +15,41 @@ const random = (): Building[] => Array.from({ length: 6 }, () => {
   return [l, 2 + Math.floor(Math.random() * 14), l + 2 + Math.floor(Math.random() * 8)];
 });
 
-const X = (x: number) => 20 + x * 15, Y = (h: number) => 250 - h * 15;
-const path = (p: Point[]) => p.map(([x, h], i) => (i ? `H${X(x)} V${Y(h)}` : `M${X(x)} ${Y(0)} V${Y(h)}`)).join(' ');
+// مقیاس با داده تنظیم می‌شود تا ساختمان‌ها همه‌ی صحنه را پر کنند
+function scale(bs: Building[]) {
+  const maxX = Math.ceil((Math.max(...bs.map((b) => b[2])) + 1) / 5) * 5, maxH = Math.max(...bs.map((b) => b[1])) + 1;
+  return { maxX, maxH, X: (x: number) => 36 + (x * 590) / maxX, Y: (h: number) => 340 - (h * 320) / maxH };
+}
+const path = ({ X, Y }: ReturnType<typeof scale>, p: Point[]) => p.map(([x, h], i) => (i ? `H${X(x)} V${Y(h)}` : `M${X(x)} ${Y(0)} V${Y(h)}`)).join(' ');
 
 function View({ step }: { step: Step<SkylineState> }) {
   const { buildings, lo, hi, a, b, out, x, done } = step.state;
+  const s = scale(buildings), { X, Y, maxX, maxH } = s;
+  const ticks = (max: number) => Array.from({ length: Math.floor(max / 5) + 1 }, (_, i) => i * 5);
   return (
-    <svg direction="ltr" viewBox="0 0 640 275" className="w-full" role="img" aria-label={`${fa(buildings.length)} ساختمان؛ خط آسمان با ${fa(out.length)} نقطه`}>
-      {buildings.map(([l, h, r], i) => (
-        <g key={i} opacity={!done && i >= lo && i < hi ? 1 : 0.3}>
-          <rect x={X(l)} y={Y(h)} width={(r - l) * 15} height={h * 15} fill="#6f86ff" fillOpacity="0.18" stroke="#6f86ff" />
-          <text x={X((l + r) / 2)} y={Y(h) + 14} textAnchor="middle" fontSize="11" className="fill-st2">{i + 1}</text>
+    <svg direction="ltr" viewBox="0 0 640 370" className="w-full" role="img" aria-label={`${fa(buildings.length)} ساختمان؛ خط آسمان با ${fa(out.length)} نقطه`}>
+      {ticks(maxH).map((h) => (
+        <g key={h}>
+          <line x1={X(0)} x2={X(maxX)} y1={Y(h)} y2={Y(h)} className="stroke-st-edge" strokeOpacity="0.3" strokeDasharray="2 6" />
+          <text x="28" y={Y(h) + 5} textAnchor="end" fontSize="15" className="fill-st2">{h}</text>
         </g>
       ))}
-      <line x1="20" x2="620" y1={Y(0)} y2={Y(0)} className="stroke-st-edge" />
-      {[0, 10, 20, 30, 40].map((v) => <text key={v} x={X(v)} y="267" textAnchor="middle" fontSize="11" className="fill-st2">{v}</text>)}
-      {a.length > 0 && <path d={path(a)} fill="none" stroke="#6f86ff" strokeWidth="3" />}
-      {b.length > 0 && <path d={path(b)} fill="none" stroke="#ff6b81" strokeWidth="3" strokeDasharray="7 4" />}
-      {out.length > 0 && <path d={path(out)} fill="none" stroke="#35d6a4" strokeWidth="5" />}
-      {out.map(([px, h]) => <circle key={px} cx={X(px)} cy={Y(h)} r="4.5" fill="#ffc247" />)}
-      {x !== null && <line x1={X(x)} x2={X(x)} y1="5" y2={Y(0)} stroke="#ffc247" strokeWidth="2" strokeDasharray="4 4" />}
+      {buildings.map(([l, h, r], i) => {
+        const on = !done && i >= lo && i < hi;
+        return (
+          <g key={i} opacity={on ? 1 : 0.55}>
+            <rect x={X(l)} y={Y(h)} width={X(r) - X(l)} height={Y(0) - Y(h)} rx="5" fill="#6f86ff" fillOpacity={on ? 0.35 : 0.16} stroke="#6f86ff" strokeWidth={on ? 2 : 1} />
+            <text x={X((l + r) / 2)} y={Y(h) + 20} textAnchor="middle" fontSize="16" fontWeight="bold" className="fill-st1">{i + 1}</text>
+          </g>
+        );
+      })}
+      <line x1={X(0)} x2={X(maxX)} y1={Y(0)} y2={Y(0)} className="stroke-st-edge" strokeWidth="2" />
+      {ticks(maxX).map((v) => <text key={v} x={X(v)} y="362" textAnchor="middle" fontSize="15" className="fill-st2">{v}</text>)}
+      {a.length > 0 && <path d={path(s, a)} fill="none" stroke="#6f86ff" strokeWidth="5" strokeLinejoin="round" />}
+      {b.length > 0 && <path d={path(s, b)} fill="none" stroke="#ff6b81" strokeWidth="5" strokeDasharray="10 6" />}
+      {out.length > 0 && <path d={path(s, out)} fill="none" stroke="#35d6a4" strokeWidth="7" strokeLinejoin="round" />}
+      {out.map(([px, h]) => <circle key={px} cx={X(px)} cy={Y(h)} r="7" fill="#ffc247" stroke="#0d1436" strokeWidth="1.5"><title>{`(${px}, ${h})`}</title></circle>)}
+      {x !== null && <line x1={X(x)} x2={X(x)} y1="4" y2={Y(0)} stroke="#ffc247" strokeWidth="3" strokeDasharray="6 5" />}
     </svg>
   );
 }

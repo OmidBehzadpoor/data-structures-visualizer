@@ -24,7 +24,7 @@ function View({ step }: { step: Step<PolyState> }) {
   return (
     <svg direction="ltr" viewBox={`0 0 ${width} ${Math.max(frames.length, 4) * rows + 24}`} className="mx-auto w-full max-w-xl" role="img"
       aria-label={`پشته‌ی بازگشت با عمق ${frames.length.toLocaleString('fa-IR')}؛ ${mults.toLocaleString('fa-IR')} ضرب اسکالر`}>
-      <text x={width - 8} y="14" textAnchor="end" fontSize="12" className="fill-st2">mults = {mults}</text>
+      <text x={width - 8} y="14" direction="rtl" textAnchor="start" fontSize="13" fontWeight="bold" className="fill-st1">ضرب‌ها: {mults.toLocaleString('fa-IR')}</text>
       {frames.map((f, d) => {
         const top = d === frames.length - 1;
         const parts = (['z0', 'z2', 'zm'] as const).filter((k) => f[k]).map((k) => `${k}=[${f[k]!.join(',')}]`).join('  ');
