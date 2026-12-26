@@ -44,6 +44,7 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'مرتب‌سازی سطلی', path: '/bucket-sort' },
     { title: 'مرتب‌سازی مبنایی', path: '/radix-sort' },
     { title: 'کاشی‌کاری', path: '/tiling' },
+    { title: 'آسمان‌خراش‌ها', path: '/skyline' },
     { title: 'ارزیابی عبارت با پشته', path: '/expression' },
   ] },
 ];

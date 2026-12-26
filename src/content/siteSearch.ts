@@ -16,6 +16,7 @@ const terms: Record<string, string> = {
   '/merge-sort': 'مرتب‌سازی ادغامی merge sort ادغام تقسیم و حل درخت تقسیم',
   '/power': 'مسئله توان power x به توان n تقسیم و حل log n',
   '/strassen': 'ضرب ماتریس matrix multiplication استراسن strassen هفت ضرب',
+  '/skyline': 'آسمان‌خراش خط آسمان skyline ادغام تقسیم و حل علاقه‌مندان',
   '/tiling': 'کاشی‌کاری tiling tromino کاشی L شکل تقسیم و حل علاقه‌مندان',
   '/quick-sort': 'مرتب‌سازی سریع quick sort محور pivot partition تقسیم‌بندی علاقه‌مندان',
   '/josephus': 'josephus ژوزف مسئله ژوزف لیست حلقوی circular دایره حذف بازمانده',
