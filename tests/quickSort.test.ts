@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { countCompares, quickLine, quickSteps, type Pivot } from '../src/algorithms/quickSort';
 import { MAX_QUICK_ITEMS, caseTable, expectedCompares, quickCode, quickPresets } from '../src/content/quickSort';
 
-const modes: Pivot[] = ['last', 'random'];
+const modes: Pivot[] = ['last', 'random', 'median'];
 const rnd = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 41) - 20);
 
 describe('مرتب‌سازی سریع', () => {
@@ -47,7 +47,22 @@ describe('مرتب‌سازی سریع', () => {
     for (const pivot of modes) {
       const lines = quickCode(pivot).split('\n');
       for (const [base, text] of expected) expect(lines[quickLine(base, pivot) - 1], `${pivot} ${base}`).toContain(text);
-      expect(lines[quickLine(7, pivot) + 2 - 1]).toContain(pivot === 'random' ? 'A[r], A[hi]' : 'i = lo - 1');
+      expect(lines[quickLine(7, pivot) + 2 - 1]).toContain(pivot === 'random' ? 'A[r], A[hi]' : pivot === 'median' ? 'key=lambda' : 'i = lo - 1');
+      if (pivot === 'median') expect(lines[quickLine(7, pivot) + 3 - 1]).toContain('A[m], A[hi]');
     }
+  });
+  it('شناسه‌ی ستون‌ها همراه عددشان حرکت می‌کند و جابه‌جایی‌ها علامت‌دارند', () => {
+    for (const pivot of modes) {
+      const steps = quickSteps([4, 1, 4, 3, 2], pivot);
+      for (const s of steps) {
+        expect(s.state.items.map((x) => x.value)).toEqual(s.state.a);
+        expect(new Set(s.state.items.map((x) => x.id)).size).toBe(5);
+        if (s.state.swapping) expect(s.highlight.length).toBeGreaterThan(0);
+      }
+    }
+  });
+  it('میانه‌ی سه روی ورودی مرتب بسیار کمتر از n(n−1)/2 مقایسه می‌کند', () => {
+    const sorted = Array.from({ length: 128 }, (_, i) => i);
+    expect(countCompares(sorted, 'median')).toBeLessThan((128 * 127) / 2 / 4);
   });
 });

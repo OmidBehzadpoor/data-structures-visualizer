@@ -8,9 +8,14 @@ type Props = {
   swapping?: boolean;
   sorted: number;
   compact?: boolean;
+  /** رنگ، نشان زیر ستون و کم‌رنگ‌کردنِ دلخواه برای الگوریتم‌هایی که نقش‌های بیشتری دارند */
+  tone?: (item: Item, index: number) => Tone;
+  /** بازه‌ی فعلی که دورش کادر خط‌چین کشیده می‌شود */
+  range?: [number, number] | null;
 };
+export type Tone = { color?: string; mark?: string; faded?: boolean };
 
-export default function ArrayBars({ items, highlight, swapping = false, sorted, compact = false }: Props) {
+export default function ArrayBars({ items, highlight, swapping = false, sorted, compact = false, tone, range }: Props) {
   const n = items.length;
   const values = items.map((i) => i.value);
   const min = Math.min(...values);
@@ -35,6 +40,11 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
     <div ref={box} dir="ltr" className="-mx-3 -my-6 overflow-x-auto px-3 py-6" role="img" aria-label={`آرایه: ${values.join(', ')}`}>
       <div className={`relative mx-auto ${compact ? 'h-44' : 'h-64 sm:h-80'}`}
         style={{ minWidth: n * (compact ? 18 : 26), maxWidth: n * 68 }}>
+        {range && (
+          <motion.div className="pointer-events-none absolute inset-y-0 rounded-2xl border-2 border-dashed border-st-dash" initial={false}
+            animate={{ left: `${range[0] * slot}%`, width: `${(range[1] - range[0] + 1) * slot}%` }}
+            transition={{ type: 'spring', stiffness: 260, damping: 28 }} />
+        )}
         {lenses.map(([at, w], k) => (
           <motion.div key={k} className="lens pointer-events-none absolute inset-y-0 z-10 rounded-full" initial={false}
             animate={{ left: `${at! * slot}%`, width: `${w! * slot}%` }}
@@ -44,9 +54,10 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
           const index = items.findIndex((x) => x.id === item.id);
           const active = highlight.includes(item.id);
           const done = index < sorted;
-          const color = active ? (swapping ? 'bg-swap' : 'bg-compare') : done ? 'bg-sorted sorted-stripes' : 'bg-bar';
+          const custom = tone?.(item, index);
+          const color = custom?.color ?? (active ? (swapping ? 'bg-swap' : 'bg-compare') : done ? 'bg-sorted sorted-stripes' : 'bg-bar');
           return (
-            <motion.div key={item.id} className="absolute inset-y-0 flex flex-col justify-end px-[2px] pt-3 pb-7"
+            <motion.div key={item.id} className={`absolute inset-y-0 flex flex-col justify-end px-[2px] pt-3 pb-7 transition-opacity ${custom?.faded ? 'opacity-35' : ''}`}
               style={{ width: `${slot}%` }} initial={false} animate={{ left: `${index * slot}%` }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
               <div className="flex h-full flex-col justify-end">
@@ -55,7 +66,7 @@ export default function ArrayBars({ items, highlight, swapping = false, sorted, 
                   style={{ height: `${14 + (72 * (item.value - min)) / span}%` }} />
               </div>
               <span className="absolute inset-x-0 bottom-1 text-center text-[11px] text-st3">
-                {active ? (swapping ? '⇄' : '?') : done ? '✓' : index}
+                {custom?.mark ?? (active ? (swapping ? '⇄' : '?') : done ? '✓' : index)}
               </span>
             </motion.div>
           );

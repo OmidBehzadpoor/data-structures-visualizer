@@ -53,6 +53,25 @@ test('مرتب‌سازی مبنایی: ماشین‌حساب مبنا بهتر�
   await expect(page.getByRole('alert')).toBeVisible();
 });
 
+test('مرتب‌سازی سریع: ستون‌ها، حباب جابه‌جایی، درخت بازگشت و آزمایش تحلیل', async ({ page }) => {
+  await page.goto('/#/quick-sort');
+  const range = page.locator('main input[type="range"]').first();
+  const lens = page.locator('.lens');
+  const max = Number(await range.getAttribute('max'));
+  let seen = false;
+  for (let i = 0; i <= max && !seen; i++) {
+    await range.fill(String(i));
+    seen = (await lens.count()) > 0;
+  }
+  expect(seen).toBe(true);
+  await range.fill(String(max));
+  await expect(page.getByRole('img', { name: 'آرایه: 2, 3, 4, 5, 6, 7, 8, 9' })).toBeVisible();
+  await expect(page.getByText('درخت بازگشت (هر ردیف')).toBeVisible();
+  await page.getByRole('tab', { name: 'تحلیل' }).click();
+  await page.getByRole('button', { name: 'همه برابر' }).click();
+  await expect(page.getByRole('button', { name: 'همه برابر' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('آدرس ناشناخته صفحه‌ی ۴۰۴ و بازی را نشان می‌دهد', async ({ page }) => {
   await page.goto('/#/nothing-here');
   await expect(page.locator('main h1')).toContainText('۴۰۴');

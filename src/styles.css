@@ -14,6 +14,8 @@
   --color-compare: #ffc247;
   --color-swap: #ff6b81;
   --color-sorted: #35d6a4;
+  --color-pivot: #c58bff;
+  --color-small: #4fd1e8;
   /* رنگ‌های متنِ روی پس‌زمینه‌ی شبیه‌ساز و بلوک کد؛ در لایت و دارک فرق می‌کنند */
   --color-st1: var(--st-1);
   --color-st2: var(--st-2);

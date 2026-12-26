@@ -7,9 +7,16 @@ export const quickPresets = [
   { label: 'از قبل مرتب (بدترین حالت)', values: [1, 2, 3, 4, 5, 6, 7, 8] },
   { label: 'برعکس', values: [8, 7, 6, 5, 4, 3, 2, 1] },
   { label: 'عددهای تکراری', values: [4, 4, 4, 4, 4, 4, 4, 4] },
+  { label: 'آرایه‌ی بزرگ‌تر', values: [33, 12, 47, 5, 28, 41, 9, 36, 19, 50, 3, 24, 15, 44, 30] },
 ];
 
 // شماره‌ی خط‌ها در quickSteps (تابع quickLine) به همین کد وابسته است
+const choose: Record<Pivot, string> = {
+  last: '',
+  random: '    r = random.randint(lo, hi)      # محور تصادفی\n    A[r], A[hi] = A[hi], A[r]\n',
+  median: '    mid = (lo + hi) // 2             # میانه‌ی سه عدد\n    m = sorted([lo, mid, hi], key=lambda k: A[k])[1]\n    A[m], A[hi] = A[hi], A[m]\n',
+};
+
 export const quickCode = (pivot: Pivot) => `${pivot === 'random' ? 'import random\n\n' : ''}def quick_sort(A, lo, hi):
     if lo < hi:
         p = partition(A, lo, hi)
@@ -17,7 +24,7 @@ export const quickCode = (pivot: Pivot) => `${pivot === 'random' ? 'import rando
         quick_sort(A, p + 1, hi)
 
 def partition(A, lo, hi):
-${pivot === 'random' ? '    r = random.randint(lo, hi)      # محور تصادفی\n    A[r], A[hi] = A[hi], A[r]\n' : ''}    pivot = A[hi]
+${choose[pivot]}    pivot = A[hi]
     i = lo - 1
     for j in range(lo, hi):
         if A[j] <= pivot:
@@ -44,34 +51,39 @@ export function caseTable(sizes = [8, 16, 32, 64, 128], trials = 200) {
       for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; }
       total += countCompares(a, 'last');
     }
-    return { n, average: total / trials, worst: countCompares(sorted, 'last'), sortedRandomPivot: countCompares(sorted, 'random', 11), nlogn: n * Math.log2(n) };
+    return { n, average: total / trials, worst: countCompares(sorted, 'last'), sortedRandomPivot: countCompares(sorted, 'random', 11), sortedMedianPivot: countCompares(sorted, 'median'), nlogn: n * Math.log2(n) };
   });
 }
 
-export const quickLesson = {
-  idea: [
-    'مرتب‌سازی سریع هم مثل مرتب‌سازی ادغامی از روش تقسیم و حل استفاده می‌کند، ولی کار اصلی را در مرحله‌ی تقسیم انجام می‌دهد.',
-    'تقسیم: یک عدد را به‌عنوان محور (pivot) برمی‌داریم و آرایه را طوری جابه‌جا می‌کنیم که عددهای کوچک‌تر یا مساوی محور سمت چپ و بزرگ‌ترها سمت راست آن بروند. محور دقیقاً سر جای نهایی‌اش قرار می‌گیرد.',
-    'حل: همین کار را بازگشتی روی قسمت چپ و قسمت راست محور انجام می‌دهیم.',
-    'ترکیب: کاری لازم نیست، چون وقتی دو طرف مرتب شدند کل آرایه مرتب است.',
-  ],
-  partition: [
-    'محور آخرین عدد بازه است (در نسخه‌ی تصادفی، اول یک عدد تصادفی را با آخر جابه‌جا می‌کنیم).',
-    'i مرز کوچک‌ترهاست: هر چه تا خانه‌ی i قرار دارد کوچک‌تر یا مساوی محور است. اول کار i یکی قبل از شروع بازه است.',
-    'j از اول بازه تا قبل از محور جلو می‌رود. اگر A[j] ≤ pivot بود، i را یکی زیاد می‌کنیم و A[i] را با A[j] جابه‌جا می‌کنیم.',
-    'آخر کار محور را با A[i+1] جابه‌جا می‌کنیم. حالا محور بین دو گروه است.',
-  ],
-  analysis: [
-    'هزینه‌ی partition روی بازه‌ای به طول n از مرتبه‌ی Θ(n) است (n−1 مقایسه).',
-    'بهترین حالت: محور هر بار آرایه را تقریباً نصف می‌کند: T(n) = 2T(n/2) + Θ(n)، پس T(n) = Θ(n log n).',
-    'بدترین حالت: محور هر بار کوچک‌ترین یا بزرگ‌ترین عدد باشد: T(n) = T(n−1) + Θ(n)، پس T(n) = Θ(n²) و تعداد مقایسه‌ها n(n−1)/2 می‌شود. با محور «آخرین عنصر»، آرایه‌ی از قبل مرتب همین حالت است.',
-    'حالت میانگین: Θ(n log n). با محور تصادفی، امید تعداد مقایسه‌ها 2(n+1)Hₙ − 4n است که حدود 1.39 n log₂n می‌شود. محور تصادفی بدترین حالت را از «ورودی خاص» به «بدشانسی خیلی کم‌احتمال» تبدیل می‌کند.',
-    'اگر همه‌ی عددها برابر باشند، این شیوه‌ی partition حتی با محور تصادفی هم Θ(n²) است، چون همه‌ی عددها به یک طرف می‌روند.',
-    'حافظه: مرتب‌سازی درجا انجام می‌شود و فقط پشته‌ی بازگشت لازم است: به‌طور میانگین O(log n) و در بدترین حالت O(n). این مرتب‌سازی پایدار (stable) نیست.',
-  ],
-  quiz: [
-    ['بعد از اولین partition چه چیزی قطعی است؟', 'محور سر جای نهایی خودش است؛ همه‌ی عددهای چپش کوچک‌تر یا مساوی و همه‌ی عددهای راستش بزرگ‌ترند.'],
-    ['چرا آرایه‌ی از قبل مرتب برای محورِ «آخرین عنصر» بدترین حالت است؟', 'چون آخرین عدد همیشه بزرگ‌ترین است؛ یک طرف n−1 عدد می‌گیرد و طرف دیگر هیچ.'],
-    ['فرق اصلی با مرتب‌سازی ادغامی چیست؟', 'در ادغامی کار اصلی در ترکیب است و تقسیم ساده است؛ در سریع کار اصلی در تقسیم است و ترکیبی لازم نیست. ادغامی حافظه‌ی کمکی می‌خواهد و سریع درجاست.'],
-  ] as [string, string][],
-};
+export type InputKind = 'random' | 'sorted' | 'reversed' | 'equal';
+export const MAX_EXPERIMENT = 3000;
+
+/** ورودی آزمایشِ تعداد مقایسه‌ها؛ نسخه‌ی تصادفی همیشه همان آرایه را می‌سازد */
+export function experimentInput(kind: InputKind, n: number) {
+  const a = Array.from({ length: n }, (_, i) => (kind === 'equal' ? 1 : kind === 'reversed' ? n - i : i));
+  if (kind === 'random') {
+    const rand = rng(n + 1);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j]!, a[i]!]; }
+  }
+  return a;
+}
+
+export const threeWayCode = `import random
+
+def quick_sort3(A, lo, hi):
+    if lo >= hi:
+        return
+    p = A[random.randint(lo, hi)]
+    lt, k, gt = lo, lo, hi        # مرز کوچک‌ترها، اشاره‌گر، مرز بزرگ‌ترها
+    while k <= gt:
+        if A[k] < p:
+            A[lt], A[k] = A[k], A[lt]
+            lt += 1
+            k += 1
+        elif A[k] > p:
+            A[k], A[gt] = A[gt], A[k]
+            gt -= 1
+        else:
+            k += 1
+    quick_sort3(A, lo, lt - 1)    # برابرها دیگر لازم نیست مرتب شوند
+    quick_sort3(A, gt + 1, hi)`;

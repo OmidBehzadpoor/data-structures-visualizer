@@ -1,32 +1,63 @@
 import { slot, type QuickState } from '../algorithms/quickSort';
-import type { Step } from '../algorithms/types';
+import type { Item, Step } from '../algorithms/types';
+import ArrayBars from './ArrayBars';
 
-const W = 640, BASE = 210, TOP = 36;
+const fa = (n: number) => n.toLocaleString('fa-IR');
+
+/** نقش هر خانه در این لحظه؛ صحنه و GIF هر دو از همین استفاده می‌کنند. */
+export function quickRoles({ state, highlight }: Step<QuickState>) {
+  const { lo, hi, i, j, pivotAt, placed, status, swapping } = state;
+  return (_: Item, k: number) => {
+    const done = status === 'ok' || placed.includes(k), active = highlight.includes(slot(k));
+    const pointers = [i !== null && i >= lo && i === k ? 'i' : '', j === k ? 'j' : ''].filter(Boolean).join(' ');
+    const role = active && swapping ? 'swap' : k === pivotAt ? 'pivot' : done ? 'sorted' : active ? 'compare' : i !== null && k >= lo && k <= i ? 'small' : 'bar';
+    return {
+      role,
+      mark: pointers || (k === pivotAt ? 'محور' : done ? '✓' : String(k)),
+      faded: !done && (k < lo || k > hi),
+    };
+  };
+}
+
+const classes = { swap: 'bg-swap', pivot: 'bg-pivot', sorted: 'bg-sorted sorted-stripes', compare: 'bg-compare', small: 'bg-small', bar: 'bg-bar' };
+export const quickColors = { swap: '#ff6b81', pivot: '#c58bff', sorted: '#35d6a4', compare: '#ffc247', small: '#4fd1e8', bar: '#6f86ff' };
+export const quickHighlightIds = (step: Step<QuickState>) => step.state.items.filter((_, k) => step.highlight.includes(slot(k))).map((x) => x.id);
 
 export default function QuickView({ step }: { step: Step<QuickState> }) {
-  const { a, lo, hi, i, j, pivotAt, placed, compares, swaps, depth, status } = step.state;
-  const n = a.length, cw = Math.min(56, (W - 40) / n), x0 = (W - cw * n) / 2;
-  const min = Math.min(0, ...a), max = Math.max(1, ...a);
-  const h = (v: number) => 16 + ((v - min) / (max - min || 1)) * (BASE - TOP - 16);
-  const fill = (k: number) => (k === pivotAt ? '#ff6b81' : status === 'ok' || placed.includes(k) ? '#35d6a4' : step.highlight.includes(slot(k)) ? '#ffc247' : k >= lo && k <= hi && i !== null && k <= i && k >= lo ? '#c4a5ff' : '#6f86ff');
-  const mid = (k: number) => x0 + k * cw + cw / 2;
+  const { items, lo, hi, compares, swaps, depth, status, calls } = step.state;
+  const roles = quickRoles(step);
+  const levels = [...new Set(calls.map((c) => c.depth))].sort((a, b) => a - b);
   return (
-    <div dir="ltr">
-      <svg viewBox={`0 0 ${W} 290`} className="mx-auto block w-full max-w-[680px]" role="img"
-        aria-label={`آرایه ${a.join('، ')}؛ بازه‌ی ${lo} تا ${hi}؛ ${compares} مقایسه`}>
-        {hi > lo && status !== 'ok' && <rect x={x0 + lo * cw} y={TOP - 14} width={(hi - lo + 1) * cw} height={BASE - TOP + 40} rx="10" fill="none" className="stroke-st-dash" strokeWidth="1.5" strokeDasharray="5 4" />}
-        {a.map((v, k) => (
-          <g key={k} opacity={status === 'ok' || placed.includes(k) || (k >= lo && k <= hi) ? 1 : 0.35}>
-            <rect x={x0 + k * cw + 2} y={BASE - h(v)} width={cw - 4} height={h(v)} rx="5" fill={fill(k)} />
-            <text x={mid(k)} y={BASE - h(v) - 5} textAnchor="middle" className="fill-st1" fontSize={cw < 26 ? 10 : 13} fontWeight="bold">{v}</text>
-            <text x={mid(k)} y={BASE + 16} textAnchor="middle" className="fill-st4" fontSize={cw < 26 ? 8 : 11}>{k}</text>
-          </g>
+    <div>
+      <dl className="mb-3 flex flex-wrap gap-x-6 text-sm text-st3">
+        {([['مقایسه', compares], ['جابه‌جایی', swaps], ['عمق بازگشت', depth]] as const).map(([label, v]) => (
+          <div key={label} className="flex items-baseline gap-2"><dt>{label}</dt><dd className="text-xl font-black text-st1">{fa(v)}</dd></div>
         ))}
-        {j !== null && <text x={mid(j)} y={BASE + 34} textAnchor="middle" className="fill-st1" fontSize="13" fontWeight="bold">▲j</text>}
-        {i !== null && i >= 0 && i >= lo && <text x={mid(i)} y={BASE + 50} textAnchor="middle" className="fill-st2" fontSize="13" fontWeight="bold">▲i</text>}
-        <text x="12" y="282" className="fill-st3" fontSize="13">{`comparisons = ${compares}   ·   swaps = ${swaps}   ·   depth = ${depth}`}</text>
-      </svg>
-      <p dir="rtl" className="stage-note text-center text-xs text-st3">صورتی: محور · زرد: در حال بررسی · بنفش: کوچک‌تر یا مساوی محور · سبز: سر جای نهایی · کادر خط‌چین: بازه‌ی فعلی</p>
+      </dl>
+      <ArrayBars items={items} highlight={quickHighlightIds(step)} swapping={step.state.swapping} sorted={0}
+        range={status !== 'ok' && hi > lo ? [lo, hi] : null}
+        tone={(item, k) => { const r = roles(item, k); return { color: classes[r.role as keyof typeof classes], mark: r.mark, faded: r.faded }; }} />
+      <ul className="mt-3 flex flex-wrap justify-center gap-x-4 text-xs text-st3">
+        {[['bg-pivot', 'محور'], ['bg-compare', 'در حال مقایسه (j)'], ['bg-small', 'کوچک‌تر یا مساوی محور (تا i)'], ['bg-swap', '⇄ جابه‌جایی'], ['bg-sorted sorted-stripes', '✓ سر جای نهایی']].map(([c, t]) => (
+          <li key={t} className="flex items-center gap-1.5"><span className={`size-3 rounded-full ${c}`} />{t}</li>
+        ))}
+      </ul>
+      {levels.length > 0 && (
+        <div className="mt-4 border-t border-st-dash pt-3">
+          <p className="mb-2 text-center text-xs font-bold text-st3">درخت بازگشت (هر ردیف یک عمق؛ عدد رنگی محورِ همان بازه است)</p>
+          <div dir="ltr" className="max-h-56 space-y-1.5 overflow-auto">
+            {levels.map((d) => (
+              <div key={d} className="flex w-max min-w-full justify-center gap-2">
+                {calls.filter((c) => c.depth === d).sort((a, b) => a.lo - b.lo).map((c) => (
+                  <span key={c.lo} className={`flex gap-1 rounded-full border px-2 py-0.5 font-mono text-xs ${status !== 'ok' && c.lo === lo && c.hi === hi ? 'border-compare' : 'border-st-dash'}`}>
+                    {c.values.map((v, k) => <span key={k} className={k === c.p ? 'rounded-full bg-pivot px-1.5 font-bold text-deep' : 'px-0.5 text-st2'}>{v}</span>)}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -26,19 +26,23 @@ function caption(g: CanvasRenderingContext2D, text: string, top: number) {
 export const CAPTION_H = 130;
 
 /** فریم نمودار میله‌ای مرتب‌سازی از روی داده‌ی مرحله (بدون وابستگی به DOM). */
-export function barsFrame(items: Item[], highlight: string[], swapping: boolean, sorted: number, message: string) {
+export function barsFrame(items: Item[], highlight: string[], swapping: boolean, sorted: number, message: string,
+  tone?: (item: Item, index: number) => { fill?: string; mark?: string; faded?: boolean }) {
   const H = 380 + CAPTION_H, { c, g } = frame(H);
   const n = items.length, vals = items.map((i) => i.value), min = Math.min(...vals), span = Math.max(...vals) - min || 1;
   const slot = (GIF_W - 40) / Math.max(n, 1), plot = 300;
   items.forEach((it, i) => {
     const active = highlight.includes(it.id), done = i < sorted;
     const h = (0.14 + (0.72 * (it.value - min)) / span) * plot, x = 20 + i * slot + 3, w = Math.max(slot - 6, 4), y = 340 - h;
-    g.fillStyle = active ? (swapping ? '#ff6b81' : '#ffc247') : done ? '#35d6a4' : '#6f86ff';
+    const custom = tone?.(it, i);
+    g.globalAlpha = custom?.faded ? 0.35 : 1;
+    g.fillStyle = custom?.fill ?? (active ? (swapping ? '#ff6b81' : '#ffc247') : done ? '#35d6a4' : '#6f86ff');
     g.beginPath(); g.roundRect(x, y, w, h, [w / 2, w / 2, 6, 6]); g.fill();
     g.direction = 'ltr'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `bold ${n > 20 ? 11 : 16}px ${FONT}`;
     g.fillText(String(it.value), x + w / 2, y - 6);
     g.fillStyle = '#cbd5f5'; g.font = `12px ${FONT}`;
-    g.fillText(active ? (swapping ? '⇄' : '?') : done ? '✓' : String(i), x + w / 2, 362);
+    g.fillText(custom?.mark ?? (active ? (swapping ? '⇄' : '?') : done ? '✓' : String(i)), x + w / 2, 362);
+    g.globalAlpha = 1;
   });
   caption(g, message, 380);
   return c;
