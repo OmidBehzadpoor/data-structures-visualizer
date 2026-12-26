@@ -47,6 +47,7 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'آسمان‌خراش‌ها', path: '/skyline' },
     { title: 'آدم مشهور', path: '/celebrity' },
     { title: 'زمان‌بندی تورنمنت', path: '/tournament' },
+    { title: 'ضرب چندجمله‌ای‌ها', path: '/polynomial' },
     { title: 'ارزیابی عبارت با پشته', path: '/expression' },
   ] },
 ];

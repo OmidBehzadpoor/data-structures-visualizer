@@ -27,6 +27,7 @@ const TilingPage = lazy(() => import('./pages/TilingPage'));
 const SkylinePage = lazy(() => import('./pages/SkylinePage'));
 const CelebrityPage = lazy(() => import('./pages/CelebrityPage'));
 const TournamentPage = lazy(() => import('./pages/TournamentPage'));
+const PolynomialPage = lazy(() => import('./pages/PolynomialPage'));
 const BracketPage = lazy(() => import('./pages/BracketPage'));
 const HashPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.HashPage })));
 const RedBlackPage = lazy(() => import('./pages/HashRbPages').then((m) => ({ default: m.RedBlackPage })));
@@ -152,6 +153,7 @@ export default function App() {
           <Route path="/skyline" element={<SkylinePage />} />
           <Route path="/celebrity" element={<CelebrityPage />} />
           <Route path="/tournament" element={<TournamentPage />} />
+          <Route path="/polynomial" element={<PolynomialPage />} />
           <Route path="/bracket-matching" element={<BracketPage />} />
           <Route path="/insertion-analysis" element={<InsertionAnalysisPage />} />
           <Route path="/sequential-analysis" element={<SequentialAnalysisPage />} />

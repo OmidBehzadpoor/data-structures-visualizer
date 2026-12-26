@@ -16,6 +16,7 @@ const terms: Record<string, string> = {
   '/merge-sort': 'مرتب‌سازی ادغامی merge sort ادغام تقسیم و حل درخت تقسیم',
   '/power': 'مسئله توان power x به توان n تقسیم و حل log n',
   '/strassen': 'ضرب ماتریس matrix multiplication استراسن strassen هفت ضرب',
+  '/polynomial': 'ضرب چندجمله‌ای کاراتسوبا karatsuba polynomial تقسیم و حل علاقه‌مندان',
   '/tournament': 'زمان‌بندی تورنمنت مسابقه tournament scheduling تقسیم و حل علاقه‌مندان',
   '/celebrity': 'آدم مشهور celebrity پشته حذف نامزد علاقه‌مندان',
   '/skyline': 'آسمان‌خراش خط آسمان skyline ادغام تقسیم و حل علاقه‌مندان',
