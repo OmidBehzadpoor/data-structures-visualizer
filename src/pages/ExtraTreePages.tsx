@@ -145,7 +145,7 @@ function BTreeView({ step }: { step: Step<BState> }) {
     return cx;
   };
   place(step.state.root, 0);
-  const total = cursor - GAP, width = Math.max(W, total + 20), shift = (width - total) / 2;
+  const total = cursor - GAP, width = Math.max(360, total + 24), shift = (width - total) / 2;
   const y = (d: number) => 20 + d * 78;
   return (
     <svg direction="ltr" viewBox={`0 0 ${width} ${y(depth) + 54}`} className="w-full" role="img"

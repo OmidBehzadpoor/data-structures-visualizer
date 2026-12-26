@@ -16,7 +16,7 @@ export function BPlusView({ step }: { step: Step<PState> }) {
     return cx;
   };
   place(step.state.root, 0);
-  const width = Math.max(640, cursor), shift = (width - cursor + G) / 2, y = (d: number) => 16 + d * 76;
+  const width = Math.max(360, cursor + 24), shift = (width - cursor + G) / 2, y = (d: number) => 16 + d * 76;
   const at = new Map(boxes.map((b) => [b.x.id, b]));
   const leafs = boxes.filter((b) => !b.x.kids.length);
   return (

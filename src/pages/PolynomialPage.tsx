@@ -16,24 +16,40 @@ const parse = (t: string) => {
   return v.length >= 1 && v.length <= 8 && v.every((c) => Number.isInteger(c) && Math.abs(c) <= 99) ? v : null;
 };
 
+const KIDS = [['z0', 'پایین'], ['z2', 'بالا'], ['zm', 'مجموع']] as const;
+
+/** هر فراخوانی یک کارت است با سه خانه برای سه ضرب زیرمسئله */
 function View({ step }: { step: Step<PolyState> }) {
   const { frames, mults } = step.state;
-  const rows = 70, width = 340;
-  // خط‌های بلند (۸ ضریب) فشرده می‌شوند تا از کادر بیرون نزنند
-  const fit = (text: string, d: number) => (text.length > 40 ? { textLength: width - d * 8 - 24, lengthAdjust: 'spacingAndGlyphs' as const } : {});
+  const width = 360, row = 104;
+  const levels = Math.log2(frames[0]?.a.length ?? 1) + 1; // ارتفاع ثابت برابر بیشترین عمق
+  const fit = (text: string, max: number, size: number) => (text.length * size * 0.6 > max ? { textLength: max, lengthAdjust: 'spacingAndGlyphs' as const } : {});
   return (
-    <svg direction="ltr" viewBox={`0 0 ${width} ${Math.max(frames.length, 4) * rows + 24}`} className="mx-auto w-full max-w-xl" role="img"
+    <svg direction="ltr" viewBox={`0 0 ${width} ${levels * row + 26}`} className="mx-auto w-full max-w-xl" role="img"
       aria-label={`پشته‌ی بازگشت با عمق ${frames.length.toLocaleString('fa-IR')}؛ ${mults.toLocaleString('fa-IR')} ضرب اسکالر`}>
-      <text x={width - 8} y="14" direction="rtl" textAnchor="start" fontSize="13" fontWeight="bold" className="fill-st1">ضرب‌ها: {mults.toLocaleString('fa-IR')}</text>
-      {frames.map((f, d) => {
-        const top = d === frames.length - 1;
-        const parts = (['z0', 'z2', 'zm'] as const).filter((k) => f[k]).map((k) => `${k}=[${f[k]!.join(',')}]`).join('  ');
+      <text x={width - 8} y="15" direction="rtl" textAnchor="start" fontSize="14" fontWeight="bold" className="fill-st1">ضرب‌ها: {mults.toLocaleString('fa-IR')}</text>
+      {Array.from({ length: levels }, (_, d) => {
+        const f = frames[d], x = d * 10, y = 24 + d * row, w = width - x - 4;
+        if (!f) return <rect key={d} x={x} y={y} width={w} height={row - 10} rx="14" fill="none" className="stroke-st-edge" strokeOpacity="0.4" strokeDasharray="5 6" />;
+        const top = d === frames.length - 1, leaf = f.a.length === 1;
+        const head = `[${f.a.join(',')}] × [${f.b.join(',')}]`, result = f.c ? `= [${f.c.join(',')}]` : '';
         return (
-          <g key={d} transform={`translate(${d * 8} ${20 + d * rows})`}>
-            <rect width={width - d * 8 - 4} height={rows - 6} rx="10" fill="#6f86ff" fillOpacity={top ? 0.3 : 0.12} stroke={top ? '#ffc247' : '#6f86ff'} strokeWidth={top ? 2.5 : 1} />
-            <text x="10" y="20" {...fit(`${f.role}: ${f.a.join()} x ${f.b.join()}`, d)} fontSize="15" fontWeight="bold" className="fill-st2">{f.role && `${f.role}: `}[{f.a.join(',')}] × [{f.b.join(',')}]</text>
-            <text x="10" y="40" {...fit(parts, d)} fontSize="13" className="fill-st2">{parts}</text>
-            {f.c && <text x="10" y="58" {...fit(`= [${f.c.join()}]`, d)} fontSize="15" fontWeight="bold" className="fill-st2">= [{f.c.join(',')}]</text>}
+          <g key={d}>
+            <rect x={x} y={y} width={w} height={row - 10} rx="14" fill="#6f86ff" fillOpacity={top ? 0.24 : 0.1} stroke={top ? '#ffc247' : '#6f86ff'} strokeWidth={top ? 3 : 1.5} />
+            <text x={x + 12} y={y + 21} fontSize="15" fontWeight="bold" className="fill-st1" {...fit(head, w - 70, 15)}>{head}</text>
+            {f.role && <text x={x + w - 12} y={y + 21} textAnchor="end" fontSize="13" fontWeight="bold" className="fill-st2">{f.role}</text>}
+            {!leaf && KIDS.map(([k, name], i) => {
+              const cw = (w - 32) / 3, cx = x + 8 + i * (cw + 8), v = f[k], now = frames[d + 1]?.role === k;
+              const value = v ? v.join(',') : now ? '…' : '؟';
+              return (
+                <g key={k}>
+                  <rect x={cx} y={y + 30} width={cw} height="38" rx="9" fill={v ? '#35d6a4' : now ? '#ffc247' : 'none'} className={v || now ? '' : 'stroke-st-edge'} strokeDasharray={v || now ? undefined : '4 4'} />
+                  <text x={cx + cw / 2} y={y + 43} textAnchor="middle" fontSize="11" fill={v || now ? '#0d1436' : undefined} className={v || now ? '' : 'fill-st2'}>{`${name} ${k}`}</text>
+                  <text x={cx + cw / 2} y={y + 61} textAnchor="middle" fontSize="14" fontWeight="bold" fill={v || now ? '#0d1436' : undefined} className={v || now ? '' : 'fill-st2'} {...fit(value, cw - 8, 14)}>{value}</text>
+                </g>
+              );
+            })}
+            {result && <text x={x + 12} y={y + (leaf ? 56 : 87)} fontSize={leaf ? 22 : 14} fontWeight="bold" className="fill-st1" {...fit(result, w - 24, leaf ? 22 : 14)}>{result}</text>}
           </g>
         );
       })}
