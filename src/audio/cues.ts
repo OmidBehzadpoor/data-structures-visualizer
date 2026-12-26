@@ -161,3 +161,12 @@ export const quickCue: CueFn<QuickSnd> = (cur, prev) => {
   if (cur.highlight.length) return tick(0.5);
   return null;
 };
+
+type TileSnd = { count: number; status: string };
+/** گذاشتن هر کاشی: pop؛ تقسیم بازه: تیک؛ پایان: success */
+export const tilingCue: CueFn<TileSnd> = (cur, prev) => {
+  if (cur.state.status === 'ok') return { sfx: 'success' };
+  if (!prev) return null;
+  if (cur.state.count > prev.state.count && cur.highlight.length > 1) return { sfx: 'pop' };
+  return tick(0.4);
+};
