@@ -45,6 +45,7 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'مرتب‌سازی مبنایی', path: '/radix-sort' },
     { title: 'کاشی‌کاری', path: '/tiling' },
     { title: 'آسمان‌خراش‌ها', path: '/skyline' },
+    { title: 'آدم مشهور', path: '/celebrity' },
     { title: 'ارزیابی عبارت با پشته', path: '/expression' },
   ] },
 ];
