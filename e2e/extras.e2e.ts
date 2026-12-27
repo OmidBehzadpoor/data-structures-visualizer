@@ -65,9 +65,12 @@ test('مرتب‌سازی سریع: ستون‌ها، حباب جابه‌جای
   }
   expect(seen).toBe(true);
   await range.fill(String(max));
-  await expect(page.getByRole('img', { name: 'آرایه: 2, 3, 4, 5, 6, 7, 8, 9' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'آرایه: 2, 3, 5, 6, 8, 10, 11, 13' })).toBeVisible();
   await expect(page.getByText('درخت بازگشت (هر ردیف')).toBeVisible();
   await page.getByRole('tab', { name: 'تحلیل' }).click();
+  // آزمایش جزو مطالب درس نیست و در بخش بسته‌ی «برای علاقه‌مندان» است
+  await expect(page.getByRole('button', { name: 'همه برابر' })).toBeHidden();
+  await page.getByText('آزمایش تعداد مقایسه‌ها').click();
   await page.getByRole('button', { name: 'همه برابر' }).click();
   await expect(page.getByRole('button', { name: 'همه برابر' })).toHaveAttribute('aria-pressed', 'true');
 });
@@ -82,4 +85,13 @@ test('آدرس ناشناخته صفحه‌ی ۴۰۴ و بازی را نشان �
   }).toPass();
   await page.getByRole('link', { name: 'بازگشت به صفحه‌ی اصلی' }).click();
   await expect(page.locator('main h1')).not.toContainText('۴۰۴');
+});
+
+test('مرتب‌سازی سریع: محور پیش‌فرض اولین عنصر است و میانه‌ی سه برچسب علاقه‌مندان دارد', async ({ page }) => {
+  await page.goto('/#/quick-sort');
+  await expect(page.getByRole('radio', { name: 'اولین عنصر (روش درس)' })).toBeChecked();
+  await expect(page.locator('label', { hasText: 'میانه‌ی سه' })).toContainText('برای علاقه‌مندان');
+  await expect(page.getByText('x ← A[p]', { exact: false }).first()).toBeVisible();
+  await page.getByRole('radio', { name: 'تصادفی' }).check();
+  await expect(page.getByText('k ← random-number(p..q)', { exact: false }).first()).toBeVisible();
 });

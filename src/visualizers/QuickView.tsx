@@ -13,7 +13,7 @@ export function quickRoles({ state, highlight }: Step<QuickState>) {
     const role = active && swapping ? 'swap' : k === pivotAt ? 'pivot' : done ? 'sorted' : active ? 'compare' : i !== null && k >= lo && k <= i ? 'small' : 'bar';
     return {
       role,
-      mark: pointers || (k === pivotAt ? 'محور' : done ? '✓' : String(k)),
+      mark: pointers || (k === pivotAt ? 'محور' : done ? '✓' : String(k + 1)), // اندیس‌ها مثل شبه‌کد درس از ۱
       faded: !done && (k < lo || k > hi),
     };
   };

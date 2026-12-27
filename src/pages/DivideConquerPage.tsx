@@ -9,10 +9,11 @@ const phases = [
 ];
 const here = [
   { to: '/merge-sort', title: 'مرتب‌سازی ادغامی' },
+  { to: '/quick-sort', title: 'مرتب‌سازی سریع' },
   { to: '/power', title: 'مسئله‌ی توان' },
   { to: '/strassen', title: 'ضرب ماتریس و استراسن' },
 ];
-const extras = [{ to: '/quick-sort', title: 'مرتب‌سازی سریع' }, { to: '/tiling', title: 'کاشی‌کاری' }];
+const extras = [{ to: '/tiling', title: 'کاشی‌کاری' }];
 const others = ['ضرب چندجمله‌ای‌ها', 'مسئله‌ی آسمان‌خراش‌ها', 'زمان‌بندی تورنمنت', 'مسئله‌ی آدم مشهور'];
 
 export default function DivideConquerPage() {

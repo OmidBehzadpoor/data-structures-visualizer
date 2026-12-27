@@ -33,11 +33,11 @@ export const chapterGroups: ChapterGroup[] = [
   { title: 'تقسیم و حل', chapters: [
     { title: 'مقدمه‌ی تقسیم و حل', path: '/divide-conquer' },
     { title: 'مرتب‌سازی ادغامی', path: '/merge-sort' },
+    { title: 'مرتب‌سازی سریع', path: '/quick-sort' },
     { title: 'مسئله‌ی توان', path: '/power' },
     { title: 'ضرب ماتریس و استراسن', path: '/strassen' },
   ] },
   { title: 'برای علاقه‌مندان', chapters: [
-    { title: 'مرتب‌سازی سریع', path: '/quick-sort' },
     { title: 'درخت AVL', path: '/avl' },
     { title: 'درخت B-tree', path: '/b-tree' },
     { title: 'درخت B+ tree', path: '/b-plus-tree' },

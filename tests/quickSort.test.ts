@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { countCompares, quickLine, quickSteps, type Pivot } from '../src/algorithms/quickSort';
+import { countCompares, quickLine, quickListing, quickSteps, type Pivot } from '../src/algorithms/quickSort';
 import { MAX_QUICK_ITEMS, caseTable, expectedCompares, quickCode, quickPresets } from '../src/content/quickSort';
 
-const modes: Pivot[] = ['last', 'random', 'median'];
+const modes: Pivot[] = ['first', 'random', 'last', 'median'];
 const rnd = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 41) - 20);
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-describe('مرتب‌سازی سریع', () => {
-  it('هر دو نوع محور، ورودی‌های گوناگون را درست مرتب می‌کنند', () => {
+describe('مرتب‌سازی سریع (جلسه‌ی ۱۶)', () => {
+  it('ردگیری مثال درس با محور اول: همان حالت‌های اسلاید', () => {
+    const steps = quickSteps([6, 10, 13, 5, 8, 3, 2, 11], 'first');
+    const firstPlace = steps.findIndex((s) => s.codeLine === quickLine('place', 'first'));
+    const states = steps.slice(0, firstPlace + 1)
+      .filter((s) => s.codeLine === quickLine('swap', 'first') || s.codeLine === quickLine('place', 'first'))
+      .map((s) => s.state.a.join(' '));
+    expect(states).toEqual(['6 5 13 10 8 3 2 11', '6 5 3 10 8 13 2 11', '6 5 3 2 8 13 10 11', '2 5 3 6 8 13 10 11']);
+    expect(steps[firstPlace]!.state.pivotAt).toBe(3); // خانه‌ی ۴ با شماره‌گذاری از ۱
+  });
+  it('همه‌ی روش‌های محور ورودی‌های گوناگون را درست مرتب می‌کنند', () => {
     const cases = [[5], [2, 1], [3, 3, 3], ...quickPresets.map((p) => p.values), ...Array.from({ length: 200 }, (_, t) => rnd(1 + (t % MAX_QUICK_ITEMS)))];
     for (const pivot of modes) for (const a of cases) {
       const s = quickSteps(a, pivot).at(-1)!.state;
@@ -16,9 +26,8 @@ describe('مرتب‌سازی سریع', () => {
     }
   });
   it('بعد از هر partition محور سر جای خودش است و دو طرف درست‌اند', () => {
-    for (const pivot of modes) {
-      const steps = quickSteps([7, 2, 9, 4, 3, 8, 6, 5], pivot);
-      for (const st of steps.filter((x) => x.codeLine === quickLine(14, pivot))) {
+    for (const pivot of modes) for (let t = 0; t < 20; t++) {
+      for (const st of quickSteps(rnd(12), pivot, t).filter((x) => x.codeLine === quickLine('place', pivot))) {
         const { a, lo, hi, pivotAt } = st.state, p = a[pivotAt!]!;
         expect(a.slice(lo, pivotAt!).every((v) => v <= p)).toBe(true);
         expect(a.slice(pivotAt! + 1, hi + 1).every((v) => v > p)).toBe(true);
@@ -31,38 +40,36 @@ describe('مرتب‌سازی سریع', () => {
       expect(quickSteps(a, pivot, 9).at(-1)!.state.compares).toBe(countCompares(a, pivot, 9));
     }
   });
-  it('ورودی مرتب با محور آخر: دقیقاً n(n−1)/2 مقایسه و عمق n', () => {
-    for (let n = 2; n <= 20; n++) {
-      const sorted = Array.from({ length: n }, (_, i) => i);
-      const s = quickSteps(sorted, 'last').at(-1)!.state;
-      expect(s.compares).toBe((n * (n - 1)) / 2);
-      expect(s.maxDepth).toBe(n);
+  it('آرایه‌ی مرتب (صعودی یا نزولی) با محور اول: دقیقاً n(n−1)/2 مقایسه', () => {
+    for (let n = 2; n <= 24; n++) {
+      expect(countCompares(range(n), 'first'), `asc ${n}`).toBe((n * (n - 1)) / 2);
+      expect(countCompares(range(n).reverse(), 'first'), `desc ${n}`).toBe((n * (n - 1)) / 2);
+      expect(countCompares(range(n), 'last')).toBe((n * (n - 1)) / 2);
     }
+    expect(quickSteps(range(10), 'first').at(-1)!.state.maxDepth).toBe(10);
   });
   it('میانگین ورودی‌های تصادفی نزدیک فرمول 2(n+1)Hn − 4n است', () => {
     for (const row of caseTable([16, 64, 128], 600)) expect(Math.abs(row.average / expectedCompares(row.n) - 1)).toBeLessThan(0.04);
   });
-  it('خط‌های روشن‌شده روی دستور درست‌اند', () => {
-    const expected: [number, string][] = [[1, 'def quick_sort'], [2, 'if lo < hi'], [3, 'p = partition'], [5, 'quick_sort(A, p + 1, hi)'], [8, 'pivot = A[hi]'], [11, 'if A[j] <= pivot'], [13, 'A[i], A[j] = A[j], A[i]'], [14, 'A[i + 1], A[hi]']];
+  it('شبه‌کد محور اول همان شبه‌کد درس است', () => {
+    const code = quickCode('first');
+    for (const line of ['QUICKSORT(A, p, r)', 'if p < r', 'then q ← PARTITION(A, p, r)', 'QUICKSORT(A, p, q−1)', 'QUICKSORT(A, q+1, r)', 'x ← A[p]', 'i ← p', 'for j ← p+1 to q', 'do if A[j] ≤ x', 'then i ← i + 1', 'swap A[i] ↔ A[j]', 'swap A[p] ↔ A[i]', 'return i']) expect(code).toContain(line);
+    expect(quickCode('random')).toContain('k ← random-number(p..q)');
+  });
+  it('هر مرحله روی یک خط واقعی از شبه‌کد همان روش است', () => {
     for (const pivot of modes) {
-      const lines = quickCode(pivot).split('\n');
-      for (const [base, text] of expected) expect(lines[quickLine(base, pivot) - 1], `${pivot} ${base}`).toContain(text);
-      expect(lines[quickLine(7, pivot) + 2 - 1]).toContain(pivot === 'random' ? 'A[r], A[hi]' : pivot === 'median' ? 'key=lambda' : 'i = lo - 1');
-      if (pivot === 'median') expect(lines[quickLine(7, pivot) + 3 - 1]).toContain('A[m], A[hi]');
+      const lines = quickListing(pivot);
+      for (const s of quickSteps([4, 1, 4, 3, 2], pivot)) expect(lines[s.codeLine - 1]?.[0], `${pivot} ${s.codeLine}`).toBeTruthy();
     }
   });
   it('شناسه‌ی ستون‌ها همراه عددشان حرکت می‌کند و جابه‌جایی‌ها علامت‌دارند', () => {
-    for (const pivot of modes) {
-      const steps = quickSteps([4, 1, 4, 3, 2], pivot);
-      for (const s of steps) {
-        expect(s.state.items.map((x) => x.value)).toEqual(s.state.a);
-        expect(new Set(s.state.items.map((x) => x.id)).size).toBe(5);
-        if (s.state.swapping) expect(s.highlight.length).toBeGreaterThan(0);
-      }
+    for (const pivot of modes) for (const s of quickSteps([4, 1, 4, 3, 2], pivot)) {
+      expect(s.state.items.map((x) => x.value)).toEqual(s.state.a);
+      expect(new Set(s.state.items.map((x) => x.id)).size).toBe(5);
+      if (s.state.swapping) expect(s.highlight.length).toBeGreaterThan(0);
     }
   });
   it('میانه‌ی سه روی ورودی مرتب بسیار کمتر از n(n−1)/2 مقایسه می‌کند', () => {
-    const sorted = Array.from({ length: 128 }, (_, i) => i);
-    expect(countCompares(sorted, 'median')).toBeLessThan((128 * 127) / 2 / 4);
+    expect(countCompares(range(128), 'median')).toBeLessThan((128 * 127) / 2 / 4);
   });
 });

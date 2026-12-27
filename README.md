@@ -30,7 +30,7 @@
 
 Reading pseudocode tells you *what* an algorithm does. Watching a pointer move, a subtree rotate or an array split in half shows you *how*.
 
-This site follows the **Data Structures course at Amirkabir University of Technology (Tehran Polytechnic)**, lecture sessions 2–15, and turns its topics into simulators you can drive with your own input.
+This site follows the **Data Structures course at Amirkabir University of Technology (Tehran Polytechnic)**, lecture sessions 2–16, and turns its topics into simulators you can drive with your own input.
 
 > The website is written in Persian. This README is in English for developers.
 
@@ -74,11 +74,11 @@ This site follows the **Data Structures course at Amirkabir University of Techno
 | **Linear structures** | Arrays and linked lists · Josephus problem · Stack · Queue · Bracket matching | 7–8 |
 | **Hashing** | Chaining and open addressing | 12 |
 | **Trees and graphs** | Tree · Binary search tree · Heap and priority queue · Graph · Red-black tree | 9–11, 13–14 |
-| **Divide and conquer** | Introduction · Merge sort · Power problem · Matrix multiplication and Strassen | 15 |
+| **Divide and conquer** | Introduction · Merge sort · Quick sort · Power problem · Matrix multiplication and Strassen | 15–16 |
 
 ## For the curious (outside the course)
 
-the L-tromino tiling problem (pick the empty cell by tapping the board), Quick Sort (last or random pivot, with a measured worst-versus-average comparison), AVL tree, B-tree (order 3, 4 or 5), B+ tree, Bucket Sort and Radix Sort, each with a step-by-step simulator, a full lesson and a complexity analysis. Radix Sort distributes numbers into ten queues digit by digit, shows the array after every pass, and its analysis tab has a live calculator that compares bases for your own n and maximum value. An unknown address shows a small snake game whose body is a FIFO queue.
+the L-tromino tiling problem (pick the empty cell by tapping the board), AVL tree, B-tree (order 3, 4 or 5), B+ tree, Bucket Sort and Radix Sort, each with a step-by-step simulator, a full lesson and a complexity analysis. Radix Sort distributes numbers into ten queues digit by digit, shows the array after every pass, and its analysis tab has a live calculator that compares bases for your own n and maximum value. An unknown address shows a small snake game whose body is a FIFO queue.
 
 ## Quick start
 

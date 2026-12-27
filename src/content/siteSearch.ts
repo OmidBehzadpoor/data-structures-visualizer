@@ -21,7 +21,7 @@ const terms: Record<string, string> = {
   '/celebrity': 'آدم مشهور celebrity پشته حذف نامزد علاقه‌مندان',
   '/skyline': 'آسمان‌خراش خط آسمان skyline ادغام تقسیم و حل علاقه‌مندان',
   '/tiling': 'کاشی‌کاری tiling tromino کاشی L شکل تقسیم و حل علاقه‌مندان',
-  '/quick-sort': 'مرتب‌سازی سریع quick sort محور pivot partition تقسیم‌بندی علاقه‌مندان',
+  '/quick-sort': 'مرتب‌سازی سریع quick sort محور pivot partition تقسیم‌بندی تقسیم و حل',
   '/josephus': 'josephus ژوزف مسئله ژوزف لیست حلقوی circular دایره حذف بازمانده',
   '/stack': 'stack پشته lifo push pop top',
   '/queue': 'queue صف fifo enqueue dequeue deque',
