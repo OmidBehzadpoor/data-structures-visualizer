@@ -71,15 +71,40 @@ function caption(g: CanvasRenderingContext2D, text: string, top: number) {
 }
 export const CAPTION_H = 130;
 
+export type BarsExtra = {
+  range?: [number, number] | null; // بازه‌ی فعال (از lo تا hi، شامل هر دو)
+  stats?: [label: string, value: string][];
+  legend?: [color: string, label: string][];
+};
+
 /** فریم نمودار میله‌ای مرتب‌سازی از روی داده‌ی مرحله (بدون وابستگی به DOM). */
 export function barsFrame(items: Item[], highlight: string[], swapping: boolean, sorted: number, message: string,
-  tone?: (item: Item, index: number) => { fill?: string; mark?: string; faded?: boolean }) {
-  const H = 380 + CAPTION_H, { c, g, t } = frame(H);
+  tone?: (item: Item, index: number) => { fill?: string; mark?: string; faded?: boolean }, extra: BarsExtra = {},) {
+  const top = extra.stats ? 46 : 0, legendH = extra.legend ? 34 : 0;
+  const H = top + 380 + legendH + CAPTION_H, { c, g, t } = frame(H);
+  if (extra.stats) {
+    // شمارنده‌ها مثل صفحه، از راست به چپ
+    g.direction = 'rtl'; g.textAlign = 'right';
+    let x = BASE_W - 24;
+    for (const [label, value] of extra.stats) {
+      g.font = `16px ${FONT}`; g.fillStyle = t.st3; g.fillText(label, x, 32); x -= g.measureText(label).width + 8;
+      g.font = `bold 24px ${FONT}`; g.fillStyle = t.st1; g.fillText(value, x, 33); x -= g.measureText(value).width + 34;
+    }
+  }
+  g.save();
+  g.translate(0, top);
   const n = items.length, vals = items.map((i) => i.value), min = Math.min(...vals), span = Math.max(...vals) - min || 1;
   // مثل سایت: ستون‌ها پهنای محدود دارند و وسط‌چین می‌شوند
   const slot = Math.min((BASE_W - 40) / Math.max(n, 1), 80), left = (BASE_W - slot * n) / 2, base = 334, plot = 310;
   const marks = items.flatMap((it, i) => (highlight.includes(it.id) ? [i] : []));
   const lenses = marks.length === 2 && marks[1]! - marks[0]! === 1 ? [[marks[0]!, 2]] : marks.slice(0, 2).map((i) => [i, 1]);
+  if (extra.range) {
+    const [lo, hi] = extra.range;
+    g.save();
+    g.setLineDash([9, 7]); g.strokeStyle = t.line; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(left + lo * slot, 4, (hi - lo + 1) * slot, 372, 18); g.stroke();
+    g.restore();
+  }
   for (const [at, w] of lenses) {
     g.save();
     g.shadowColor = t.glow; g.shadowBlur = 24; g.fillStyle = t.lens; g.strokeStyle = t.line; g.lineWidth = 2;
@@ -106,7 +131,18 @@ export function barsFrame(items: Item[], highlight: string[], swapping: boolean,
     g.fillText(custom?.mark ?? (active ? (swapping ? '⇄' : '?') : done ? '✓' : String(i)), x + w / 2, 362, slot - 1);
     g.globalAlpha = 1;
   });
-  caption(g, message, 380);
+  g.restore();
+  if (extra.legend) {
+    g.direction = 'rtl'; g.textAlign = 'right'; g.font = `14px ${FONT}`;
+    const width = extra.legend.reduce((w, [, label]) => w + g.measureText(label).width + 40, -18);
+    let x = (BASE_W + width) / 2;
+    for (const [color, label] of extra.legend) {
+      g.fillStyle = color; g.beginPath(); g.arc(x - 6, top + 394, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = t.st3; g.fillText(label, x - 18, top + 399);
+      x -= g.measureText(label).width + 40;
+    }
+  }
+  caption(g, message, top + 380 + legendH);
   return c;
 }
 

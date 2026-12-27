@@ -12,7 +12,7 @@ import { panel } from '../components/ui';
 import { MAX_EXPERIMENT, MAX_QUICK_ITEMS, caseTable, expectedCompares, experimentInput, quickCode, quickPresets, threeWayCode, type InputKind } from '../content/quickSort';
 import { barsFrame } from '../gif/frames';
 import { bidi } from '../text/bidi';
-import QuickView, { quickColors, quickHighlightIds, quickRoles } from '../visualizers/QuickView';
+import QuickView, { quickColors, quickHighlightIds, quickLegend, quickRange, quickRoles, quickStats } from '../visualizers/QuickView';
 
 const fa = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
 const pivots: { value: Pivot; label: string; extra?: boolean }[] = [
@@ -133,6 +133,10 @@ export default function QuickSortPage() {
     return barsFrame(step.state.items, quickHighlightIds(step), step.state.swapping, 0, step.message, (item, k) => {
       const r = roles(item, k);
       return { fill: quickColors[r.role as keyof typeof quickColors], mark: r.mark, faded: r.faded };
+    }, {
+      range: quickRange(step.state),
+      stats: quickStats(step.state),
+      legend: quickLegend.map(([role, label]) => [quickColors[role], label]),
     });
   }, []);
   return (

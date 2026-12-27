@@ -23,23 +23,29 @@ const classes = { swap: 'bg-swap', pivot: 'bg-pivot', sorted: 'bg-sorted sorted-
 export const quickColors = { swap: '#ff6b81', pivot: '#c58bff', sorted: '#35d6a4', compare: '#ffc247', small: '#4fd1e8', bar: '#6f86ff' };
 export const quickHighlightIds = (step: Step<QuickState>) => step.state.items.filter((_, k) => step.highlight.includes(slot(k))).map((x) => x.id);
 
+export const quickLegend: [keyof typeof classes, string][] = [['pivot', 'محور'], ['compare', 'در حال مقایسه (j)'], ['small', 'کوچک‌تر یا مساوی محور (تا i)'], ['swap', '⇄ جابه‌جایی'], ['sorted', '✓ سر جای نهایی']];
+
+/** شمارنده‌ها و بازه‌ی فعال؛ صحنه و GIF هر دو از همین استفاده می‌کنند */
+export const quickStats = ({ compares, swaps, depth }: QuickState): [string, string][] => [['مقایسه', fa(compares)], ['جابه‌جایی', fa(swaps)], ['عمق بازگشت', fa(depth)]];
+export const quickRange = ({ status, lo, hi }: QuickState): [number, number] | null => (status !== 'ok' && hi > lo ? [lo, hi] : null);
+
 export default function QuickView({ step }: { step: Step<QuickState> }) {
-  const { items, lo, hi, compares, swaps, depth, status, calls } = step.state;
+  const { items, lo, hi, status, calls } = step.state;
   const roles = quickRoles(step);
   const levels = [...new Set(calls.map((c) => c.depth))].sort((a, b) => a - b);
   return (
     <div>
       <dl className="mb-3 flex flex-wrap gap-x-6 text-sm text-st3">
-        {([['مقایسه', compares], ['جابه‌جایی', swaps], ['عمق بازگشت', depth]] as const).map(([label, v]) => (
-          <div key={label} className="flex items-baseline gap-2"><dt>{label}</dt><dd className="text-xl font-black text-st1">{fa(v)}</dd></div>
+        {quickStats(step.state).map(([label, v]) => (
+          <div key={label} className="flex items-baseline gap-2"><dt>{label}</dt><dd className="text-xl font-black text-st1">{v}</dd></div>
         ))}
       </dl>
       <ArrayBars items={items} highlight={quickHighlightIds(step)} swapping={step.state.swapping} sorted={0}
-        range={status !== 'ok' && hi > lo ? [lo, hi] : null}
+        range={quickRange(step.state)}
         tone={(item, k) => { const r = roles(item, k); return { color: classes[r.role as keyof typeof classes], mark: r.mark, faded: r.faded }; }} />
       <ul className="mt-3 flex flex-wrap justify-center gap-x-4 text-xs text-st3">
-        {[['bg-pivot', 'محور'], ['bg-compare', 'در حال مقایسه (j)'], ['bg-small', 'کوچک‌تر یا مساوی محور (تا i)'], ['bg-swap', '⇄ جابه‌جایی'], ['bg-sorted sorted-stripes', '✓ سر جای نهایی']].map(([c, t]) => (
-          <li key={t} className="flex items-center gap-1.5"><span className={`size-3 rounded-full ${c}`} />{t}</li>
+        {quickLegend.map(([role, t]) => (
+          <li key={t} className="flex items-center gap-1.5"><span className={`size-3 rounded-full ${classes[role]}`} />{t}</li>
         ))}
       </ul>
       {levels.length > 0 && (
