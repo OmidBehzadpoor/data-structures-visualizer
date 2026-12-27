@@ -173,7 +173,7 @@ export default function BstPage() {
             <h2 className="font-bold">زمان اجرا (Run Time)</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[36rem] border-collapse text-center">
-                <thead><tr>{bstAnalysis.table.head.map((h) => <th key={h} className="border border-line bg-soft p-2" scope="col">{h}</th>)}</tr></thead>
+                <thead><tr>{bstAnalysis.table.head.map((h) => <th key={h} className="border border-line bg-soft p-2" scope="col">{h || <span className="sr-only">عنوان سطر</span>}</th>)}</tr></thead>
                 <tbody>{bstAnalysis.table.rows.map(([name, ...cells]) => (
                   <tr key={name}><th scope="row" className="border border-line bg-soft p-2">{name}</th>{cells.map((c, i) => <td key={i} dir="ltr" className="border border-line p-2 font-mono">{c}</td>)}</tr>
                 ))}</tbody>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import Icon from '../components/Icons';
 import { play } from '../audio/sfx';
-import { createGifWriter, domFrame, nextPaint, pickFrames, svgFrame } from '../gif/frames';
+import { createGifWriter, domFrame, loadFonts, nextPaint, pickFrames, svgFrame } from '../gif/frames';
 import type { usePlayer } from './usePlayer';
 import { useStageControls } from './useStageControls';
 
@@ -28,6 +28,27 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
       const picks = pickFrames(length);
       setSampled(picks.length < length);
       const writer = await createGifWriter();
+      await loadFonts();
+      const scene = () => panel!.querySelector<HTMLElement>('.stage') ?? (panel as HTMLElement);
+      // اندازه‌ی صحنه بین مرحله‌ها عوض می‌شود؛ اول بلندترین حالت را پیدا می‌کنیم تا چیزی بریده نشود
+      let ratio = 0, height = 0;
+      if (!gif) {
+        for (const i of picks) {
+          if (cancel.current) break;
+          player.seek(i); await nextPaint();
+          if (useSvg) { const vb = panel!.querySelector<SVGSVGElement>('svg[role=img]')!.viewBox.baseVal; ratio = Math.max(ratio, vb.height / vb.width); }
+          else height = Math.max(height, scene().getBoundingClientRect().height);
+        }
+      }
+      // صبر تا انیمیشن‌های صحنه تمام شوند، وگرنه نوشته‌ها وسط حرکت روی هم ثبت می‌شوند
+      const settle = async () => {
+        for (let last = '', t = 0; t < 8; t++) {
+          const now = panel!.innerHTML;
+          if (now === last) return;
+          last = now;
+          await new Promise((r) => setTimeout(r, 80));
+        }
+      };
       // خط لوله: عکس‌گرفتن از DOM همزمان با صبر مرحله‌ی بعد انجام می‌شود؛ رسم و کدگذاری فریم قبلی در پس‌زمینه ادامه دارد
       let tail: Promise<void> = Promise.resolve();
       for (const [k, i] of picks.entries()) {
@@ -37,11 +58,12 @@ export default function Player({ player, gif }: { player: ReturnType<typeof useP
         else {
           player.seek(i); await nextPaint();
           if (useSvg) {
+            await settle();
             const now = panel!.querySelector<SVGSVGElement>('svg[role=img]')!;
-            made = svgFrame(now, panel!.querySelector('[aria-live]')?.textContent ?? '');
+            made = svgFrame(now, panel!.querySelector('[aria-live]')?.textContent ?? '', ratio);
           } else {
-            await new Promise((r) => setTimeout(r, 220)); // پایان انیمیشن‌های نرم
-            made = domFrame(panel as HTMLElement, root.current);
+            await settle();
+            made = domFrame(scene(), panel!.querySelector('[aria-live]')?.textContent ?? '', height);
           }
         }
         made.catch(() => undefined); // خطا در tail گرفته می‌شود

@@ -13,7 +13,8 @@ function View({ step }: { step: Step<TournamentState> }) {
   const { t, fresh } = step.state;
   const n = t.length, w = 36, h = 28;
   return (
-    <svg direction="ltr" viewBox={`0 0 ${50 + (n - 1) * w} ${30 + n * h}`} className="mx-auto w-full" style={{ maxWidth: 80 + n * 60 }} role="img"
+    <div dir="ltr" className="overflow-x-auto">
+    <svg direction="ltr" viewBox={`0 0 ${50 + (n - 1) * w} ${30 + n * h}`} className="mx-auto w-full" style={{ maxWidth: 80 + n * 60, minWidth: (n - 1) * 30 + 40 }} role="img"
       aria-label={`جدول مسابقه‌ی ${fa(n)} بازیکن در ${fa(n - 1)} روز`}>
       {t[0]!.map((_, d) => <text key={d} x={50 + d * w + w / 2} y="18" textAnchor="middle" fontSize="11" className="fill-st2">D{d + 1}</text>)}
       {t.map((row, i) => (
@@ -31,6 +32,7 @@ function View({ step }: { step: Step<TournamentState> }) {
         </g>
       ))}
     </svg>
+    </div>
   );
 }
 

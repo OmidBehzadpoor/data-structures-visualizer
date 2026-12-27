@@ -1,3 +1,4 @@
+import useScrollFocus from './a11y/useScrollFocus';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Icon from './components/Icons';
@@ -44,6 +45,7 @@ import HomePage from './pages/HomePage';
 const iconButton = 'grid size-11 place-items-center rounded-full border border-line hover:bg-soft';
 
 export default function App() {
+  useScrollFocus();
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
   const { pathname } = useLocation();
@@ -92,8 +94,8 @@ export default function App() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* با HashRouter نمی‌شود href="#main" گذاشت (آدرس را عوض می‌کند)، پس فوکوس را دستی می‌بریم */}
-      <a href={`#${pathname}`} data-sfx="none" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
-        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-bold focus:text-bg">پرش به محتوای اصلی</a>
+      <nav aria-label="پرش" className="absolute"><a href={`#${pathname}`} data-sfx="none" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-bold focus:text-bg">پرش به محتوای اصلی</a></nav>
       <header className="safe-top sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel px-4 py-2 lg:hidden">
         <Link to="/" className="font-black text-brand">آزمایشگاه الگوریتم</Link>
         <button ref={menuButton} className={iconButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="chapter-menu" aria-label="منوی فصل‌ها">

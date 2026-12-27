@@ -118,10 +118,10 @@ export default function NotFoundPage() {
           {front.map((c) => <span key={`r${cell(c)}`} className="rounded-md bg-soft px-1.5 py-0.5">{cell(c)}</span>)}
           <span className="text-muted">rear</span>
         </p>
-        <div dir="ltr" className="mx-auto grid w-fit grid-cols-3 gap-2">
+        <div dir="ltr" className="mx-auto grid w-fit grid-cols-3 place-items-center gap-2">
           <span /><button className={btn} aria-label="بالا" onClick={() => steer([0, -1])}>▲</button><span />
           <button className={btn} aria-label="چپ" onClick={() => steer([-1, 0])}>◀</button>
-          <button className={`${btn} !bg-brand text-bg`} aria-label={game.dead ? 'بازی دوباره' : running ? 'توقف' : 'شروع'} onClick={toggle}>{game.dead ? '↻' : running ? '❚❚' : '▶'}</button>
+          <button className="h-12 min-w-20 rounded-2xl bg-brand px-3 font-bold text-bg" aria-label={game.dead ? 'بازی دوباره' : running ? 'توقف' : 'شروع'} onClick={toggle}>{game.dead ? 'دوباره' : running ? 'توقف' : 'شروع'}</button>
           <button className={btn} aria-label="راست" onClick={() => steer([1, 0])}>▶</button>
           <span /><button className={btn} aria-label="پایین" onClick={() => steer([0, 1])}>▼</button><span />
         </div>

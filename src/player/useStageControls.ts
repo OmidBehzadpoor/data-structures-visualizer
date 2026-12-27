@@ -21,7 +21,7 @@ export function useStageControls(bar: RefObject<HTMLDivElement | null>, actions:
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || busy) return;
       if (!bar.current?.getClientRects().length) return; // تبِ پنهان
       const el = e.target as HTMLElement;
-      if (el.closest?.('input,textarea,select,[contenteditable],[role="tablist"],aside')) return;
+      if (el.closest?.('input,textarea,select,[contenteditable],[role="tablist"],[data-scroll],aside')) return;
       const inside = !!panel()?.contains(el);
       if (!inside && el !== document.body && el.id !== 'main') return;
       if (e.key === 'ArrowRight') seek(index + 1);

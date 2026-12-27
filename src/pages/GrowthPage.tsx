@@ -105,7 +105,7 @@ export default function GrowthPage() {
               <Chart chosen={chosen} N={N} log={log} logX={logX} />
               <div className="overflow-x-auto"><table dir="ltr" className="w-full border-collapse text-center font-mono text-sm">
                 <caption className="pb-1 text-right text-muted">مقدار توابع در n = {N.toLocaleString('en')}</caption>
-                <tbody><tr>{chosen.map((k) => <th key={k} scope="col" className="border border-line bg-soft p-1" style={{ color: fns[k].color }}><bdi dir="ltr">{fns[k].label}</bdi></th>)}</tr>
+                <tbody><tr>{chosen.map((k) => <th key={k} scope="col" className="border border-line bg-soft p-1" style={{ borderBottom: `4px solid ${fns[k].color}` }}><bdi dir="ltr">{fns[k].label}</bdi></th>)}</tr>
                   <tr>{chosen.map((k) => <td key={k} className="border border-line p-1">{sci(log10Fns[k](N))}</td>)}</tr></tbody>
               </table></div>
             </>}
@@ -124,7 +124,7 @@ export default function GrowthPage() {
               <label dir="ltr">n₀ <input className={field} inputMode="numeric" value={n0} onChange={(e) => setN0(e.target.value)} /></label>
             </div>
             {!result && <p role="alert" className="font-bold text-swap">⚠ c باید عددی مثبت و n₀ عددی صحیح بین ۱ و {CHECK_UP_TO.toLocaleString('fa-IR')} باشد.</p>}
-            {result?.ok && <p className="text-lg font-bold text-sorted">✓ برای همه‌ی nها از {n0} تا {CHECK_UP_TO.toLocaleString('fa-IR')} برقرار است.</p>}
+            {result?.ok && <p className="text-lg font-bold text-emerald-700 dark:text-sorted">✓ برای همه‌ی nها از {n0} تا {CHECK_UP_TO.toLocaleString('fa-IR')} برقرار است.</p>}
             {result && !result.ok && <p className="text-lg font-bold text-swap">✗ برای n = {result.n.toLocaleString('fa-IR')} برقرار نیست؛ c یا n₀ را عوض کنید.</p>}
           </Block>
         </>}
