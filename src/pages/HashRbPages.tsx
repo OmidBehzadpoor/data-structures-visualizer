@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
 import { hashChainCode, hashOpenCode, hashSteps, MAX_SLOTS, type HashMode, type HashOp } from '../algorithms/hash';
 import { parseInput } from '../algorithms/parseInput';
+import RBTreeView, { stageSize } from '../visualizers/RBTreeView';
 import { rbCode, rbRun, rbTree, MAX_RB, type RB, type RBOp } from '../algorithms/redBlack';
 import Block from '../components/Block';
 import Tabs from '../components/Tabs';
@@ -135,49 +136,25 @@ export function HashPage() {
 
 const count = (n?: RB): number => (n ? 1 + count(n.l) + count(n.r) : 0);
 const has = (n: RB | undefined, k: number): boolean => !!n && (n.k === k || has(k < n.k ? n.l : n.r, k));
-const place = (n: RB | undefined, d: number, c: { i: number }, o: { n: RB; x: number; y: number }[]) => {
-  if (!n) return;
-  place(n.l, d + 1, c, o); o.push({ n, x: c.i++, y: d }); place(n.r, d + 1, c, o);
-};
-function Tree({ root, hl }: { root?: RB; hl: string[] }) {
-  const pts: { n: RB; x: number; y: number }[] = [];
-  place(root, 0, { i: 0 }, pts);
-  const at = new Map(pts.map((q) => [q.n, [30 + q.x * 42, 30 + q.y * 58] as const]));
-  const desc = pts.map(({ n }) => `${n.k} ${n.red ? 'قرمز' : 'سیاه'}`).join('، ');
-  return (
-    <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${Math.max(480, pts.length * 42 + 40)} ${(Math.max(0, ...pts.map((q) => q.y)) + 1) * 58 + 20}`} className="stage mx-auto w-full max-w-3xl rounded-2xl" role="img" aria-label={root ? `درخت قرمز-سیاه: ${desc}` : 'درخت خالی'}>
-      {pts.flatMap(({ n }) => [n.l, n.r].filter(Boolean).map((c) => <line key={`${n.k}-${c!.k}`} x1={at.get(n)![0]} y1={at.get(n)![1]} x2={at.get(c!)![0]} y2={at.get(c!)![1]} strokeWidth="2" className="stroke-st-edge" />))}
-      {pts.map(({ n }) => {
-        const [x, y] = at.get(n)!, now = hl.includes(String(n.k));
-        return (
-          <g key={n.k}>
-            {now && <circle cx={x} cy={y} r="24" fill="none" stroke="#ffc247" strokeWidth="4" />}
-            <circle cx={x} cy={y} r="18" fill={n.red ? '#ff3b3b' : '#050505'} className="stroke-rb-ring" strokeWidth={n.red ? 1.5 : 4} />
-            <text x={x} y={y + 5} textAnchor="middle" fill="#fff" fontSize={String(n.k).length > 2 ? 12 : 15} fontWeight="bold">{n.k}</text>
-          </g>
-        );
-      })}
-      {!root && <text x="240" y="60" textAnchor="middle" className="fill-st3" fontSize="16">درخت خالی است</text>}
-    </svg>
-  );
-}
 const Legend = () => (
   <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
     <span><span className="inline-block size-3 rounded-full bg-[#ff3b3b] align-middle" /> گره‌ی قرمز (Red)</span>
     <span><span className="inline-block size-3 rounded-full border-2 border-rb-ring bg-black align-middle" /> گره‌ی سیاه (Black، با حلقه‌ی ضخیم)</span>
     <span>حلقه‌ی زرد: گره‌های درگیر در این مرحله</span>
+    <span>حلقه‌ی خاکستری: extra black (سیاهِ اضافه) در حذف</span>
   </p>
 );
-function RbSim({ before, op }: { before: RBOp[]; op: RBOp }) {
+function RbSim({ before, op, autoplay }: { before: RBOp[]; op: RBOp; autoplay: boolean }) {
   const steps = useMemo(() => rbRun([...before, op], before.length), [before, op]);
-  const player = usePlayer(steps.length);
+  const player = usePlayer(steps.length, 0, autoplay);
+  const size = useMemo(() => stageSize(steps.map((x) => x.state)), [steps]);
   useStepSound(player.index, steps, rbCue);
   const s = steps[player.index]!;
   return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="درخت قرمز-سیاه: رنگ هر گره و بازچرخش‌ها در هر مرحله نشان داده می‌شوند." />
-        <Tree root={s.state.root} hl={s.highlight} /><Legend />
+        <RBTreeView state={s.state} hl={s.highlight} size={size} duration={0.6 / player.speed} /><Legend />
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(s.message)}</p>
         <Player player={player} />
       </section>
@@ -197,7 +174,7 @@ export function RedBlackPage() {
   const [error, setError] = useState('');
   const lastOf = (list: RBOp[], id: number) => (list.length ? { before: list.slice(0, -1), op: list.at(-1)!, id } : null);
   // در شروع، آخرین عمل درخت نمایش داده می‌شود (در مثال درس: درج آخرین گره)
-  const [run, setRun] = useState<{ before: RBOp[]; op: RBOp; id: number } | null>(() => lastOf(ops, 1));
+  const [run, setRun] = useState<{ before: RBOp[]; op: RBOp; id: number } | null>(() => lastOf(ops, 0));
   const n = count(root);
   const exec = (name: 'insert' | 'delete') => {
     const t = value.trim().replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/−/g, '-');
@@ -259,8 +236,8 @@ export function RedBlackPage() {
             </details>
           </Block>
           {run
-            ? <RbSim key={run.id} before={run.before} op={run.op} />
-            : <section className={panel} aria-label="درخت فعلی"><Tree root={root} hl={[]} /><Legend /><p className="rounded-2xl bg-soft p-3 text-center">{n ? 'یک عدد بنویسید و درج یا حذف را بزنید تا مرحله‌به‌مرحله ببینید.' : 'درخت خالی است؛ چند عدد درج کنید یا یکی از نمونه‌ها را بسازید.'}</p></section>}
+            ? <RbSim key={run.id} before={run.before} op={run.op} autoplay={run.id > 0} />
+            : <section className={panel} aria-label="درخت فعلی"><RBTreeView state={{ root }} hl={[]} /><Legend /><p className="rounded-2xl bg-soft p-3 text-center">{n ? 'یک عدد بنویسید و درج یا حذف را بزنید تا مرحله‌به‌مرحله ببینید.' : 'درخت خالی است؛ چند عدد درج کنید یا یکی از نمونه‌ها را بسازید.'}</p></section>}
         </>}
       />
     </div>

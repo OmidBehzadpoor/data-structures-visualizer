@@ -87,3 +87,15 @@ describe('اجرای یک دستور روی درخت موجود', () => {
     expect(steps[0]!.state.root?.k).toBe(2);
   });
 });
+
+describe('مرحله‌های روانِ درخت قرمز-سیاه', () => {
+  it('مسیر جستجو، جدا بودن رنگ از چرخش و سیاهِ اضافه نشان داده می‌شوند', () => {
+    const ops: RBOp[] = [10, 20, 30, 15, 25, 5, 1].map((k) => ({ name: 'insert', k }));
+    const ins = rbRun([...ops, { name: 'insert', k: 27 }], ops.length);
+    expect(ins.filter((s) => s.state.incoming).length).toBeGreaterThan(1);
+    const del = rbRun([...ops, { name: 'delete', k: 30 }], ops.length);
+    expect(del.some((s) => s.state.doomed === 30)).toBe(true);
+    expect(rbRun([...ops, { name: 'delete', k: 15 }, { name: 'delete', k: 10 }], ops.length).some((s) => s.state.extra)).toBe(true);
+    expect(del.at(-1)!.state.extra).toBeUndefined();
+  });
+});

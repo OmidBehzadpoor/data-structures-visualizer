@@ -1,7 +1,15 @@
 import { recorder } from './recorder';
 import type { Step } from './types';
 export type RB = { k: number; red: boolean; l?: RB; r?: RB };
-export type RBState = { root?: RB };
+export type RBState = {
+  root?: RB;
+  /** کلیدی که هنوز در راه است و کنار گره‌ی at مقایسه می‌شود */
+  incoming?: { k: number; at: number };
+  /** گره‌ای که قرار است حذف شود */
+  doomed?: number;
+  /** «سیاهِ اضافه»ی حذف: روی گره‌ی key، یا روی جای خالی (NIL) زیر parent */
+  extra?: { key?: number; parent?: number; side?: 'l' | 'r' };
+};
 export type RBOp = { name: 'insert' | 'delete'; k: number };
 export const MAX_RB = 15;
 
@@ -114,7 +122,13 @@ export function rbRun(ops: RBOp[], from = 0): Step<RBState>[] {
   let root = NIL;
   const { steps, push } = recorder<RBState>();
   const out = (n: N): RB | undefined => (n.nil ? undefined : { k: n.k, red: n.red, l: out(n.l), r: out(n.r) });
-  const snap = (msg: string, ln: number, ...hl: N[]) => rec && push({ root: out(root) }, ln, msg, hl.filter((n) => !n.nil).map((n) => String(n.k)));
+  let mark: Omit<RBState, 'root'> = {};
+  let black: N | null = null; // گره‌ی x که سیاه اضافه دارد
+  const snap = (msg: string, ln: number, ...hl: N[]) => {
+    const extra = black && (black.nil ? (black.p.nil ? undefined : { parent: black.p.k, side: black === black.p.l ? 'l' as const : 'r' as const }) : { key: black.k });
+    if (rec) push({ root: out(root), ...mark, ...(extra ? { extra } : {}) }, ln, msg, hl.filter((n) => !n.nil).map((n) => String(n.k)));
+    mark = {};
+  };
   const other = (s: Side): Side => (s === 'l' ? 'r' : 'l');
 
   // چرخش چپ (left=true) یا راست حول x
@@ -136,7 +150,11 @@ export function rbRun(ops: RBOp[], from = 0): Step<RBState>[] {
     if (find(k) !== NIL) return snap(`${k} از قبل در درخت هست.`, 0, find(k));
     const z: N = { k, red: true, l: NIL, r: NIL, p: NIL };
     let y = NIL, t = root;
-    while (t !== NIL) { y = t; t = k < t.k ? t.l : t.r; }
+    while (t !== NIL) {
+      y = t; t = k < t.k ? t.l : t.r;
+      mark = { incoming: { k, at: y.k } };
+      snap(`${k} را با ${y.k} مقایسه می‌کنیم: ${k < y.k ? 'کوچک‌تر است، به چپ می‌رویم' : 'بزرگ‌تر است، به راست می‌رویم'}.`, line(k < y.k ? 'temp = temp.left' : 'temp = temp.right', 'INSERT(T, n)'), y);
+    }
     z.p = y;
     if (y === NIL) root = z; else if (k < y.k) y.l = z; else y.r = z;
     snap(`${k} مثل درخت جستجوی دودویی درج و قرمز شد.`, line('n.color = RED', 'INSERT(T, n)'), z);
@@ -149,8 +167,10 @@ export function rbRun(ops: RBOp[], from = 0): Step<RBState>[] {
       } else {
         if (n === p[other(s)]) { n = p; rotate(n, s === 'l'); snap(`حالت ۲: چرخش ${s === 'l' ? 'چپ' : 'راست'} حول ${n.k}.`, line('LEFT_ROTATE(T, z)', 'INSERT_FIXUP(T, z)'), n); }
         const q = n.p, gg = q.p;
-        q.red = false; gg.red = true; rotate(gg, s !== 'l');
-        snap(`حالت ۳: ${q.k} سیاه، ${gg.k} قرمز و چرخش ${s === 'l' ? 'راست' : 'چپ'} حول ${gg.k}.`, line('RIGHT_ROTATE(T, z.parent.parent)', 'INSERT_FIXUP(T, z)'), q, gg);
+        q.red = false; gg.red = true;
+        snap(`حالت ۳: اول رنگ‌ها: ${q.k} سیاه و ${gg.k} قرمز می‌شود.`, line('z.parent.parent.color = red', 'INSERT_FIXUP(T, z)'), q, gg);
+        rotate(gg, s !== 'l');
+        snap(`حالا چرخش ${s === 'l' ? 'راست' : 'چپ'} حول ${gg.k}: ${q.k} بالا می‌آید.`, line('RIGHT_ROTATE(T, z.parent.parent)', 'INSERT_FIXUP(T, z)'), q, gg);
       }
     }
     if (root.red) { root.red = false; snap('ریشه همیشه سیاه است.', line('T.root.color = black', 'INSERT_FIXUP(T, z)'), root); }
@@ -159,39 +179,55 @@ export function rbRun(ops: RBOp[], from = 0): Step<RBState>[] {
   const fixup = (start: N) => {
     let x = start;
     while (x !== root && !x.red) {
+      black = x;
       const s: Side = x === x.p.l ? 'l' : 'r', o = other(s);
       let w = x.p[o];
       if (w.red) {
-        w.red = false; x.p.red = true; rotate(x.p, s === 'l'); w = x.p[o];
-        snap('حالت ۱: برادر قرمز است؛ رنگ‌ها عوض و پدر چرخانده شد.', line('//case 1', 'RB-DELETE-FIXUP(T, x)'), w, x.p);
+        w.red = false; x.p.red = true;
+        snap(`حالت ۱: برادر ${w.k} قرمز است؛ برادر سیاه و پدر قرمز می‌شود.`, line('x.parent.color = red', 'RB-DELETE-FIXUP(T, x)'), w, x.p);
+        rotate(x.p, s === 'l'); w = x.p[o];
+        snap('پدر را می‌چرخانیم تا x برادر سیاه پیدا کند.', line('//case 1', 'RB-DELETE-FIXUP(T, x)'), w, x.p);
       }
       if (!w.l.red && !w.r.red) {
-        w.red = true; x = x.p;
+        w.red = true; x = x.p; black = x;
         snap('حالت ۲: برادر سیاه با دو فرزند سیاه؛ برادر قرمز شد و مشکل به پدر رفت.', line('x = x.parent', 'RB-DELETE-FIXUP(T, x)'), w, x);
       } else {
         if (!w[o].red) {
-          w[s].red = false; w.red = true; rotate(w, s !== 'l'); w = x.p[o];
-          snap('حالت ۳: برادر را چرخاندیم تا به حالت ۴ برسیم.', line('RIGHT-ROTATE(T, w)', 'RB-DELETE-FIXUP(T, x)'), w);
+          w[s].red = false; w.red = true;
+          snap(`حالت ۳: رنگ ${w.k} و فرزند نزدیکش ${w[s].k} عوض می‌شود.`, line('RIGHT-ROTATE(T, w)', 'RB-DELETE-FIXUP(T, x)') - 1, w, w[s]);
+          rotate(w, s !== 'l'); w = x.p[o];
+          snap('سپس برادر را می‌چرخانیم تا به حالت ۴ برسیم.', line('RIGHT-ROTATE(T, w)', 'RB-DELETE-FIXUP(T, x)'), w);
         }
-        w.red = x.p.red; x.p.red = false; w[o].red = false; rotate(x.p, s === 'l'); x = root;
-        snap('حالت ۴: رنگ‌ها اصلاح و پدر چرخانده شد؛ پایان.', line('x = T.root', 'RB-DELETE-FIXUP(T, x)'), w, x);
+        w.red = x.p.red; x.p.red = false; w[o].red = false;
+        snap(`حالت ۴: ${w.k} رنگ پدر را می‌گیرد و پدر و برادرزاده سیاه می‌شوند.`, line('w.color = x.parent.color', 'RB-DELETE-FIXUP(T, x)'), w, x.p, w[o]);
+        rotate(x.p, s === 'l'); x = root; black = null;
+        snap('با چرخش پدر، سیاهِ اضافه جذب شد.', line('x = T.root', 'RB-DELETE-FIXUP(T, x)'), w, x);
       }
     }
-    x.red = false;
+    x.red = false; black = null;
   };
 
   const del = (k: number) => {
+    for (let t = root; t !== NIL && t.k !== k; t = k < t.k ? t.l : t.r) snap(`دنبال ${k} می‌گردیم: ${k < t.k ? 'کوچک‌تر' : 'بزرگ‌تر'} از ${t.k} است، به ${k < t.k ? 'چپ' : 'راست'} می‌رویم.`, line('y = z', 'RB-DELETE(T, z)'), t);
     const z = find(k);
     if (z === NIL) return snap(`${k} در درخت نیست.`, 0);
+    mark = { doomed: k };
+    snap(`${k} پیدا شد و باید حذف شود.`, line('y = z', 'RB-DELETE(T, z)'), z);
     let y = z, yRed = y.red, x: N;
     if (z.l === NIL) { x = z.r; transplant(z, z.r); }
     else if (z.r === NIL) { x = z.l; transplant(z, z.l); }
     else {
-      y = z.r; while (y.l !== NIL) y = y.l;
+      y = z.r;
+      mark = { doomed: k };
+      snap(`${k} دو فرزند دارد؛ کوچک‌ترین کلید سمت راستش را می‌خواهیم. از ${y.k} شروع می‌کنیم.`, line('y = MINIMUM(z.right)', 'RB-DELETE(T, z)'), y);
+      while (y.l !== NIL) { y = y.l; mark = { doomed: k }; snap(`به چپ: ${y.k}.`, line('y = MINIMUM(z.right)', 'RB-DELETE(T, z)'), y); }
+      mark = { doomed: k };
+      snap(`${y.k} جانشین است و جای ${k} را با رنگ آن می‌گیرد.`, line('y.color = z.color', 'RB-DELETE(T, z)'), y, z);
       yRed = y.red; x = y.r;
       if (y.p === z) x.p = y; else { transplant(y, y.r); y.r = z.r; y.r.p = y; }
       transplant(z, y); y.l = z.l; y.l.p = y; y.red = z.red;
     }
+    black = yRed ? null : x;
     snap(`${k} مثل درخت جستجوی دودویی حذف شد${yRed ? '؛ گره‌ی برداشته‌شده قرمز بود پس قاعده‌ای نقض نشد' : '؛ گره‌ی برداشته‌شده سیاه بود و باید اصلاح کنیم'}.`, line('if y_orignal_color == black', 'RB-DELETE(T, z)'), y, x);
     if (!yRed) { fixup(x); snap('اصلاح پس از حذف تمام شد.', line('x.color = black', 'RB-DELETE-FIXUP(T, x)'), root); }
   };
