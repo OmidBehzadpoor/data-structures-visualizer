@@ -1,3 +1,5 @@
+import { motion } from 'motion/react';
+import { glide } from '../visualizers/smooth';
 import { bplusCode, bplusSteps, type PNode, type PState } from '../algorithms/bplus';
 import type { Step } from '../algorithms/types';
 import CodeBlock from '../components/CodeBlock';
@@ -22,7 +24,7 @@ export function BPlusView({ step }: { step: Step<PState> }) {
   return (
     <svg direction="ltr" viewBox={`0 0 ${width} ${y(depth) + 48}`} className="w-full" role="img" aria-label={`درخت B+ با ${step.state.n} کلید و ${depth + 1} سطح`}>
       {boxes.flatMap(({ x, cx, d }) => x.kids.map((c, i) => (
-        <line key={`e${c.id}`} x1={shift + cx + (i - x.keys.length / 2) * C} y1={y(d) + C} x2={shift + at.get(c.id)!.cx} y2={y(d + 1)} className="stroke-st-edge" strokeWidth="2" />
+        <motion.line key={`e${c.id}`} initial={{ opacity: 0, x1: shift + cx + (i - x.keys.length / 2) * C, y1: y(d) + C, x2: shift + at.get(c.id)!.cx, y2: y(d + 1) }} animate={{ opacity: 1, x1: shift + cx + (i - x.keys.length / 2) * C, y1: y(d) + C, x2: shift + at.get(c.id)!.cx, y2: y(d + 1) }} transition={glide} className="stroke-st-edge" strokeWidth="2" />
       )))}
       {leafs.slice(0, -1).map((b, i) => {
         const x1 = shift + b.cx + (Math.max(b.x.keys.length, 1) * C) / 2, yy = y(depth) + C / 2;

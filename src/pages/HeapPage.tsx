@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'motion/react';
+import { glide, trackIds } from '../visualizers/smooth';
 import { bidi } from '../text/bidi';
 import Heading from '../components/Help';
 import Block from '../components/Block';
@@ -26,9 +28,10 @@ const lesson = [
 ];
 const exercises = [['تمرین: آرایه را مرحله‌به‌مرحله به Max Heap تبدیل کنید.', '3 6 1 9 7 18 9 18 5 8', 'build'], ['تمرین: آرایه را با مرتب‌سازی هرمی صعودی مرتب کنید.', '18 9 18 6 7 1 9 3 5 7', 'sort']] as const;
 
-function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: number; at: number; kind: Kind }) {
+function Simulator({ values, op, k, at, kind, autoplay }: { values: number[]; op: Op; k: number; at: number; kind: Kind; autoplay: boolean }) {
   const steps = useMemo(() => heapSteps(values, op, k, at, kind), [values, op, k, at, kind]);
-  const player = usePlayer(steps.length);
+  const player = usePlayer(steps.length, 0, autoplay);
+  const ids = useMemo(() => trackIds(steps.map((s) => s.state.a)), [steps]);
   useStepSound(player.index, steps, heapCue);
   const step = steps[player.index]!;
   const { a, size } = step.state;
@@ -42,16 +45,23 @@ function Simulator({ values, op, k, at, kind }: { values: number[]; op: Op; k: n
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="هرم هم به شکل درخت و هم به شکل آرایه نشان داده می‌شود و هر گره با خانه‌ی متناظرش در آرایه یکی است. مراحل را پخش کنید تا جابه‌جایی‌ها را ببینید." />
         <svg style={{ direction: 'ltr' }} viewBox="0 0 640 330" className="stage w-full rounded-2xl" role="img" aria-label={`هرم: ${a.map(show).join('، ')}`}>
-          {a.map((v, n) => {
-            const i = n + 1, [x, y] = xy(i), up = i > 1 ? xy(i >> 1) : null;
-            return (
-              <g key={i}>
-                {up && <line x1={up[0]} y1={up[1] + 18} x2={x} y2={y - 18} stroke={i > size ? '#35d6a4' : 'var(--st-edge)'} strokeOpacity={i > size ? 0.5 : 1} strokeWidth="2" />}
-                <circle cx={x} cy={y} r="18" fill={fill(i)} />
-                <text x={x} y={y + 5} textAnchor="middle" fill="#0d1436" fontWeight="bold">{show(v)}</text>
-              </g>
-            );
+          {a.map((_, n) => {
+            const i = n + 1, up = i > 1 ? xy(i >> 1) : null;
+            const [x, y] = xy(i);
+            return up && <line key={`e${i}`} x1={up[0]} y1={up[1] + 18} x2={x} y2={y - 18} stroke={i > size ? '#35d6a4' : 'var(--st-edge)'} strokeOpacity={i > size ? 0.5 : 1} strokeWidth="2" />;
           })}
+          {/* کلید هر دایره شناسه‌ی عدد است، پس هنگام جابه‌جایی از خانه‌ای به خانه‌ی دیگر سُر می‌خورد */}
+          <AnimatePresence>
+            {a.map((v, n) => ({ v, i: n + 1, id: ids[player.index]![n]! })).sort((p, q) => p.id - q.id).map(({ v, i, id }) => {
+              const [x, y] = xy(i);
+              return (
+                <motion.g key={id} initial={{ x, y: y - 24, opacity: 0 }} animate={{ x, y, opacity: 1 }} exit={{ opacity: 0, scale: 0.3 }} transition={glide}>
+                  <circle r="18" fill={fill(i)} />
+                  <text y={5} textAnchor="middle" fill="#0d1436" fontWeight="bold">{show(v)}</text>
+                </motion.g>
+              );
+            })}
+          </AnimatePresence>
         </svg>
         <div dir="ltr" className="flex flex-wrap gap-1">
           {a.map((v, n) => (
@@ -139,7 +149,7 @@ export default function HeapPage() {
           </div>
         </details>
       </Block>
-      <Simulator key={run.id < 0 ? `undo-${heap.value}-${kind}` : run.id} values={run.id < 0 ? heap.value : run.values} op={run.id < 0 ? 'build' : run.op} k={run.k} at={run.at} kind={run.id < 0 ? kind : run.kind} />
+      <Simulator key={run.id < 0 ? `undo-${heap.value}-${kind}` : run.id} values={run.id < 0 ? heap.value : run.values} op={run.id < 0 ? 'build' : run.op} k={run.k} at={run.at} kind={run.id < 0 ? kind : run.kind} autoplay={run.id > 0} />
       <section className={panel}>
         {exercises.map(([q, v, o]) => <p key={q}>{q} <button className="rounded-full border border-line px-3 hover:bg-soft" onClick={() => load(v, o, 'max')}><span dir="ltr">{v}</span></button></p>)}
       </section>

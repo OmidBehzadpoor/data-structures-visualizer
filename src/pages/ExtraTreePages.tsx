@@ -1,3 +1,5 @@
+import { motion } from 'motion/react';
+import { glide } from '../visualizers/smooth';
 import { useCallback, useState, type ComponentType, type ReactNode } from 'react';
 import { avlCode, avlSteps, balance, height, type AvlNode, type AvlState, type TreeOp } from '../algorithms/avl';
 import { btreeCode, btreeSteps, minKeys, type BNode, type BState } from '../algorithms/btree';
@@ -105,7 +107,8 @@ function AvlView({ step }: { step: Step<AvlState> }) {
       {nodes.map((n) => {
         if (n.parent === undefined) return null;
         const [x1, y1] = pos.get(n.parent)!, [x2, y2] = pos.get(n.t.k)!;
-        return <line key={`e${n.t.k}`} x1={x1} y1={y1} x2={x2} y2={y2} className="stroke-st-edge" strokeWidth="2" />;
+        const v = { x1, y1, x2, y2 };
+        return <motion.line key={`e${n.t.k}`} initial={{ ...v, opacity: 0 }} animate={{ ...v, opacity: 1 }} transition={glide} className="stroke-st-edge" strokeWidth="2" />;
       })}
       {/* ترتیب ثابت بر اساس کلید، تا گره‌ها هنگام چرخش نرم جابه‌جا شوند */}
       {[...nodes].sort((a, b) => a.t.k - b.t.k).map(({ t }) => {
@@ -151,7 +154,7 @@ function BTreeView({ step }: { step: Step<BState> }) {
     <svg direction="ltr" viewBox={`0 0 ${width} ${y(depth) + 54}`} className="w-full" role="img"
       aria-label={`درخت B-tree با ${fa(step.state.n)} کلید و ${fa(depth + 1)} سطح`}>
       {boxes.map(({ x, cx, d, parent: p }) => p && (
-        <line key={`e${x.id}`} x1={shift + p.cx + (p.i - p.len / 2) * CELL} y1={y(p.d) + CELL} x2={shift + cx} y2={y(d)} className="stroke-st-edge" strokeWidth="2" />
+        <motion.line key={`e${x.id}`} initial={{ opacity: 0, x1: shift + p.cx + (p.i - p.len / 2) * CELL, y1: y(p.d) + CELL, x2: shift + cx, y2: y(d) }} animate={{ opacity: 1, x1: shift + p.cx + (p.i - p.len / 2) * CELL, y1: y(p.d) + CELL, x2: shift + cx, y2: y(d) }} transition={glide} className="stroke-st-edge" strokeWidth="2" />
       ))}
       {boxes.map(({ x, cx, d }) => {
         const hot = step.highlight.includes(`n${x.id}`), n = Math.max(x.keys.length, 1);

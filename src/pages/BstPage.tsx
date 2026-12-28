@@ -14,7 +14,7 @@ import { useHistory } from '../player/useHistory';
 import { usePlayer } from '../player/usePlayer';
 import { bstCue } from '../audio/cues';
 import { useStepSound } from '../audio/useStepSound';
-import BstView from '../visualizers/BstView';
+import BstView, { bstStage } from '../visualizers/BstView';
 
 const panel = 'min-w-0 space-y-3 rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const field = 'rounded-xl border border-line bg-bg px-3 py-2';
@@ -30,9 +30,10 @@ const nodeLabel = (t: STree, id: number): number | undefined => (t ? (t.id === i
 
 type Run = { tree: STree; op: Op; value: number; id: number };
 
-function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; value: number; atEnd?: boolean }) {
+function Simulator({ tree, op, value, atEnd = false, autoplay = false }: { tree: STree; op: Op; value: number; atEnd?: boolean; autoplay?: boolean }) {
   const steps = useMemo(() => bstSteps(tree, op, value), [tree, op, value]);
-  const player = usePlayer(steps.length, atEnd ? steps.length - 1 : 0);
+  const size = useMemo(() => bstStage(steps.map((s) => s.state.root)), [steps]);
+  const player = usePlayer(steps.length, atEnd ? steps.length - 1 : 0, autoplay);
   useStepSound(player.index, steps, bstCue);
   const step = steps[player.index]!;
   const last = player.index === steps.length - 1;
@@ -40,7 +41,7 @@ function Simulator({ tree, op, value, atEnd = false }: { tree: STree; op: Op; va
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <section className={panel} aria-label="شبیه‌ساز">
       <Heading title="شبیه‌ساز" help="درخت جستجوی دودویی: هر گره از گره‌های سمت چپش بزرگ‌تر و از گره‌های سمت راستش کوچک‌تر است. مرحله‌ها مسیر جستجو و تغییرهای درخت را نشان می‌دهند." />
-        <BstView root={step.state.root} path={step.state.path} highlight={step.highlight} calls={step.state.calls} done={last && step.state.result !== ''} />
+        <BstView size={size} root={step.state.root} path={step.state.path} highlight={step.highlight} calls={step.state.calls} done={last && step.state.result !== ''} />
         <p aria-live="polite" className="rounded-2xl bg-soft p-3 text-center">{bidi(step.message)}</p>
         {step.state.calls && step.state.calls.length > 0 && <Seq className="text-sm text-muted" label="پشته‌ی فراخوانی (از ریشه)" values={step.state.calls.map((id) => nodeLabel(step.state.root, id)).join(' → ')} />}
         {step.state.result && <Seq className="font-bold" label="خروجی" values={step.state.result.replace(/^خروجی:\s*/, '')} />}
@@ -145,7 +146,7 @@ export default function BstPage() {
             </details>
           </Block>
           {run
-            ? <Simulator key={run.id} tree={run.tree} op={run.op} value={run.value} />
+            ? <Simulator key={run.id} tree={run.tree} op={run.op} value={run.value} autoplay />
             : shownAdd
               ? <>
                 <p className="rounded-2xl bg-soft p-3 text-sm">
