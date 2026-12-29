@@ -26,7 +26,14 @@ function unmatched(t: string) {
 
 export function bidi(text: string): string {
   if (!new RegExp(`[${RTL}]`).test(text) && !/[^A-Za-z0-9]/.test(text)) return text;
-  return text.replace(RUN, (run) => {
+  // «۴: 30» دو تکه‌ی جداست؛ اگر یک‌جا جدا شود، عددها جای هم را می‌گیرند
+  return text.replace(RUN, (run) => run.split(BREAK).map((part, i) => (i % 2 ? part : isolate(part))).join(''));
+}
+
+/** دونقطه، نقطه، سه‌نقطه و خط تیره‌ی پیش از فاصله، جمله را می‌برند و جزو فرمول نیستند */
+const BREAK = /((?::|\.|…|—)\s+)/;
+
+function isolate(run: string): string {
     let from = 0, to = run.length;
     for (;;) {
       const lone = unmatched(run.slice(from, to));
@@ -38,5 +45,4 @@ export function bidi(text: string): string {
     // یک کلمه یا عدد تنها جابه‌جا نمی‌شود؛ عبارت (با فاصله یا نماد) می‌شود
     if (!/[A-Za-z0-9]/.test(core) || !/[^A-Za-z0-9]/.test(core)) return run;
     return run.slice(0, from) + LRI + core + PDI + run.slice(to);
-  });
 }
