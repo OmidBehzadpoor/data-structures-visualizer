@@ -20,7 +20,7 @@ function View({ step }: { step: Step<BstSortState> }) {
   return (
     <div className="space-y-2">
       {row('ورودی', input, (i) => i >= next - 1, '#6f86ff')}
-      <BstView root={root} path={path} highlight={step.highlight} />
+      <BstView root={root} path={path} highlight={step.highlight} showInorder={false} />
       {row('خروجی', out, () => true, '#35d6a4')}
     </div>
   );

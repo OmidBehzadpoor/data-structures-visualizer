@@ -27,17 +27,19 @@ export const bstStage = (roots: STree[]) => roots.reduce((s, r) => ({
   w: Math.max(s.w, place(r).length * STEP_X + PAD), h: Math.max(s.h, (heightOf(r) + 1) * STEP_Y + PAD),
 }), { w: 320, h: 150 });
 
-type Props = { root: STree; path?: number[]; highlight?: string[]; done?: boolean; calls?: number[]; size?: { w: number; h: number } };
+type Props = { root: STree; path?: number[]; highlight?: string[]; done?: boolean; calls?: number[]; size?: { w: number; h: number }; showInorder?: boolean };
 
-export default function BstView({ root, path = [], highlight = [], done = false, calls = [], size }: Props) {
+export default function BstView({ root, path = [], highlight = [], done = false, calls = [], size, showInorder = true }: Props) {
   const nodes = place(root);
   const at = new Map(nodes.map((n) => [n.id, n]));
   const { w: width, h: height } = size ?? bstStage([root]);
   const sorted = inorder(root).join('  ');
+  // در صفحه‌ی مرتب‌سازی، ترتیب میان‌ترتیب همان جواب است؛ آنجا گره‌ها به ترتیب درج نام برده می‌شوند
+  const spoken = showInorder ? sorted : [...nodes].sort((a, b) => a.id - b.id).map((n) => n.label).join('  ');
   return (
     <div className="space-y-2">
       <svg style={{ direction: 'ltr' }} viewBox={`0 0 ${width} ${height}`} className="stage mx-auto max-h-[70vh] w-full rounded-2xl"
-        role="img" aria-label={root ? `درخت جستجوی دودویی با گره‌های ${sorted}` : 'درخت خالی'}>
+        role="img" aria-label={root ? `درخت جستجوی دودویی با گره‌های ${spoken}` : 'درخت خالی'}>
         <AnimatePresence>
           {nodes.filter((n) => n.parent !== null).map((n) => {
             const p = at.get(n.parent!)!;
@@ -70,7 +72,7 @@ export default function BstView({ root, path = [], highlight = [], done = false,
         {!root && <text x={width / 2} y={height / 2} textAnchor="middle" className="fill-st3" fontSize="16">درخت خالی است</text>}
       </svg>
       <p className="text-center text-xs text-muted">عدد کنار گره: ترتیب بازدید یا چاپ · ؟ در حال بررسی · ✓ نتیجه · خط سفید ضخیم: مسیر طی‌شده · حلقه‌ی خط‌چین: فراخوانی در انتظار</p>
-      <Seq className="text-sm" label="میان‌ترتیب (Inorder) درخت فعلی" values={sorted || '—'} />
+      {showInorder && <Seq className="text-sm" label="میان‌ترتیب (Inorder) درخت فعلی" values={sorted || '—'} />}
     </div>
   );
 }
