@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { bstSortCodeFor, bstSortSteps, type BstSortState } from '../algorithms/bstSort';
 import { parseInput } from '../algorithms/parseInput';
 import type { Step } from '../algorithms/types';
@@ -7,9 +7,9 @@ import Formula from '../components/Formula';
 import StepLab from '../components/StepLab';
 import Tabs from '../components/Tabs';
 import { panel } from '../components/ui';
-import BstView from '../visualizers/BstView';
+import BstView, { bstStage } from '../visualizers/BstView';
 
-function View({ step }: { step: Step<BstSortState> }) {
+function View({ step, size }: { step: Step<BstSortState>; size: { w: number; h: number } }) {
   const { root, input, next, path, out } = step.state;
   const row = (title: string, list: number[], hot: (i: number) => boolean, color: string) => (
     <div className="flex flex-wrap items-center justify-center gap-1">
@@ -20,7 +20,7 @@ function View({ step }: { step: Step<BstSortState> }) {
   return (
     <div className="space-y-2">
       {row('ورودی', input, (i) => i >= next - 1, '#6f86ff')}
-      <BstView root={root} path={path} highlight={step.highlight} showInorder={false} />
+      <BstView size={size} root={root} path={path} highlight={step.highlight} showInorder={false} />
       {row('خروجی', out, () => true, '#35d6a4')}
     </div>
   );
@@ -41,7 +41,13 @@ export default function BstSortPage() {
     if (r.values.length > 12) return setError('حداکثر ۱۲ عدد وارد کنید تا درخت خوانا بماند.');
     setError(''); setValues(r.values);
   };
-  const build = useCallback(() => bstSortSteps(values, desc), [values, desc]);
+  const steps = useMemo(() => bstSortSteps(values, desc), [values, desc]);
+  const build = useCallback(() => steps, [steps]);
+  // قاب درخت از اول به اندازه‌ی درخت کامل است
+  const SizedView = useMemo(() => {
+    const size = bstStage(steps.map((s) => s.state.root));
+    return (p: { step: Step<BstSortState> }) => <View {...p} size={size} />;
+  }, [steps]);
   return (
     <div className="space-y-5">
       <header><h1 className="text-3xl font-black sm:text-5xl">مرتب‌سازی درختی</h1><p dir="ltr" className="text-right text-muted">(BST Sort)</p></header>
@@ -59,7 +65,7 @@ export default function BstSortPage() {
             </div>
             {error && <p role="alert" className="font-bold text-swap">⚠ {error}</p>}
           </form>
-          <StepLab key={`${values.join()}-${desc}`} build={build} View={View} code={bstSortCodeFor(desc)} />
+          <StepLab key={`${values.join()}-${desc}`} build={build} View={SizedView} code={bstSortCodeFor(desc)} />
         </>}
         lesson={<section className={panel}>
           <h2 className="text-xl font-bold">دو مرحله</h2>
