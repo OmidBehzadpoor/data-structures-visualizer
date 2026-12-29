@@ -8,6 +8,8 @@ export const chapterGroups: ChapterGroup[] = [
     { title: 'مرتب‌سازی درجی', path: '/insertion-sort' },
     { title: 'مرتب‌سازی انتخابی', path: '/selection-sort' },
     { title: 'مقایسه‌ی مرتب‌سازی‌ها', path: '/compare-sorts' },
+    { title: 'مرتب‌سازی درختی', path: '/bst-sort' },
+    { title: 'دسته‌بندی و کران پایین', path: '/sorting-theory' },
   ] },
   { title: 'تحلیل الگوریتم', chapters: [
     { title: 'تحلیل مرتب‌سازی درجی', path: '/insertion-analysis' },

@@ -33,6 +33,8 @@ const terms: Record<string, string> = {
   '/graph': 'graph گراف vertex edge bfs dfs رأس یال مجاورت',
   '/avl': 'avl درخت متوازن چرخش ضریب توازن علاقه مندان',
   '/expression': 'expression infix postfix prefix عبارت ریاضی میانوندی پسوندی پیشوندی پشته shunting yard ماشین حساب',
+  '/bst-sort': 'bst sort tree sort مرتب سازی درختی درخت جستجوی دودویی پیمایش میانوندی',
+  '/sorting-theory': 'دسته بندی مرتب سازی کران پایین lower bound پایدار stable درجا in place داخلی خارجی مقایسه ای',
   '/bucket-sort': 'bucket sort باکت سورت مرتب سازی سطلی سطل پخش یکنواخت',
   '/radix-sort': 'radix sort رادیکس سورت مرتب سازی مبنایی رقم یکان دهگان صف پایدار lsd مبنا',
   '/b-plus-tree': 'b+ tree bplus بی پلاس درخت ایندکس پایگاه داده برگ بازه range',
