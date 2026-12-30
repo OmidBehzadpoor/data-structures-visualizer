@@ -1,3 +1,4 @@
+import { polyCue } from '../audio/cues';
 import { useCallback, useState, type ReactNode } from 'react';
 import { polyCode, polySteps, type PolyState } from '../algorithms/polynomial';
 import type { Step } from '../algorithms/types';
@@ -95,7 +96,7 @@ export default function PolynomialPage() {
             {error && <p role="alert" className="font-bold text-swap">⚠ {bidi(error)}</p>}
             <div dir="ltr" className="overflow-x-auto font-mono text-sm"><p>A = {show(run[0])}</p><p>B = {show(run[1])}</p><p className="font-bold">A·B = {show(c)}</p></div>
           </form>
-          <StepLab key={JSON.stringify(run)} build={build} View={View} code={polyCode} codeHelp="خط روشن‌شده مرحله‌ی فعلی را نشان می‌دهد." />
+          <StepLab key={JSON.stringify(run)} build={build} View={View} code={polyCode} cue={polyCue} codeHelp="خط روشن‌شده مرحله‌ی فعلی را نشان می‌دهد." />
         </>}
         lesson={<>
           <H t="مسئله">

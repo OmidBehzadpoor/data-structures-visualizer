@@ -1,3 +1,4 @@
+import { skylineCue } from '../audio/cues';
 import { useCallback, useState, type ReactNode } from 'react';
 import { skylineCode, skylineSteps, type Building, type Point, type SkylineState } from '../algorithms/skyline';
 import type { Step } from '../algorithms/types';
@@ -87,7 +88,7 @@ export default function SkylinePage() {
             {error && <p role="alert" className="font-bold text-swap">⚠ {bidi(error)}</p>}
           </form>
           <p className="text-sm">آبی: خط آسمان نیمه‌ی چپ · قرمز خط‌چین: نیمه‌ی راست · سبز: حاصل ادغام · زرد: خط جاروب</p>
-          <StepLab key={toText(run)} build={build} View={View} code={skylineCode} codeHelp="خط روشن‌شده مرحله‌ی فعلی را نشان می‌دهد." />
+          <StepLab key={toText(run)} build={build} View={View} code={skylineCode} cue={skylineCue} codeHelp="خط روشن‌شده مرحله‌ی فعلی را نشان می‌دهد." />
         </>}
         lesson={<>
           <H t="مسئله">

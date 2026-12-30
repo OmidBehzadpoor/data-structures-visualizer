@@ -170,3 +170,32 @@ export const tilingCue: CueFn<TileSnd> = (cur, prev) => {
   if (cur.state.count > prev.state.count && cur.highlight.length > 1) return { sfx: 'pop' };
   return tick(0.4);
 };
+
+/** آسمان‌خراش‌ها: نقطه‌ی تازه با زیر و بمیِ ارتفاعش، دو نیم کردن، تک‌ساختمان، شروع ادغام و اضافه شدن باقی‌مانده هر کدام صدای خودشان را دارند */
+export const skylineCue: CueFn<{ buildings: [number, number, number][]; a: unknown[]; b: unknown[]; out: [number, number][]; x: number | null }> = (cur, prev) => {
+  const { a, out, x, buildings } = cur.state;
+  if (x !== null) {
+    if (out.length > (prev?.state.out.length ?? 0)) return tick((out.at(-1)?.[1] ?? 0) / Math.max(1, ...buildings.map((h) => h[1])));
+    return { sfx: 'back' }; // ارتفاع عوض نشد
+  }
+  if (a.length) return { sfx: out.length ? 'sorted' : 'swap' };
+  return { sfx: out.length ? 'push' : 'select' };
+};
+
+/** تورنمنت: کپی کردن برنامه‌ی نیمه‌ی دوم، پر شدن هر روز (بالاتر رفتن نت با پر شدن جدول) و دو نیم کردن */
+export const tournamentCue: CueFn<{ t: (number | null)[][]; fresh: string[] }> = (cur, prev) => {
+  const { t, fresh } = cur.state;
+  if (!fresh.length) return { sfx: 'select' };
+  if (!prev?.state.fresh.length && fresh.every((c) => Number(c.split(',')[1]) < t.length / 2 - 1)) return { sfx: 'push' };
+  const cells = t.flat();
+  return tick(cells.filter((v) => v !== null).length / Math.max(1, cells.length));
+};
+
+/** ضرب چندجمله‌ای: باز شدن فراخوانی تازه، ضرب پایه، آماده شدن z0 و z2 و zm و ترکیب آن‌ها */
+export const polyCue: CueFn<{ frames: unknown[]; mults: number }> = (cur, prev) => {
+  if (cur.state.mults > (prev?.state.mults ?? 0)) return tick(Math.min(1, cur.state.mults / 9));
+  const d = cur.state.frames.length - (prev?.state.frames.length ?? 0);
+  if (d > 0) return { sfx: 'push' };
+  if (d < 0) return { sfx: 'pop' };
+  return { sfx: cur.codeLine >= 14 ? 'sorted' : 'match' };
+};

@@ -1,3 +1,4 @@
+import { tournamentCue } from '../audio/cues';
 import { useCallback, useState, type ReactNode } from 'react';
 import { tournamentCode, tournamentSteps, type TournamentState } from '../algorithms/tournament';
 import type { Step } from '../algorithms/types';
@@ -56,7 +57,7 @@ export default function TournamentPage() {
             </div>
             <p className="text-sm">{bidi('سطر: بازیکن · ستون: روز · عدد هر خانه: شماره‌ی حریف · زرد: خانه‌های همین مرحله')}</p>
           </div>
-          <StepLab key={n} build={build} View={View} code={tournamentCode} codeHelp="خط روشن‌شده مرحله‌ی فعلی را نشان می‌دهد. در کد بازیکن‌ها از صفر شماره‌گذاری می‌شوند." />
+          <StepLab key={n} build={build} View={View} code={tournamentCode} cue={tournamentCue} codeHelp="خط روشن‌شده مرحله‌ی فعلی را نشان می‌دهد. در کد بازیکن‌ها از صفر شماره‌گذاری می‌شوند." />
         </>}
         lesson={<>
           <H t="مسئله">
