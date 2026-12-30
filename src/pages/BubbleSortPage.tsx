@@ -7,6 +7,7 @@ import CodeBlock from '../components/CodeBlock';
 import Formula from '../components/Formula';
 import { withInput } from '../content/sorts';
 import { analysisCode, costRows, derivation, exampleInput, improvedCode, lesson, simpleCode } from '../content/bubbleSort';
+import Tabs from '../components/Tabs';
 import Player from '../player/Player';
 import { usePlayer } from '../player/usePlayer';
 import { bubbleCue } from '../audio/cues';
@@ -17,7 +18,6 @@ import { barsFrame } from '../gif/frames';
 const fa = (n: number) => n.toLocaleString('fa-IR');
 const panel = 'rounded-3xl border border-line bg-panel p-4 sm:p-6';
 const chip = 'rounded-full border border-line px-3 py-1 text-sm hover:bg-soft';
-const tabs = { sim: 'شبیه‌ساز', lesson: 'توضیح', analysis: 'تحلیل' } as const;
 
 const presets = [
   { label: 'مثال درس', make: () => exampleInput },
@@ -79,7 +79,6 @@ function Simulator({ values, improved }: { values: number[]; improved: boolean }
 }
 
 export default function BubbleSortPage() {
-  const [tab, setTab] = useState<keyof typeof tabs>('sim');
   const [text, setText] = useState(exampleInput.join(' '));
   const [values, setValues] = useState(exampleInput);
   const [improved, setImproved] = useState(false);
@@ -97,21 +96,13 @@ export default function BubbleSortPage() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black sm:text-5xl">مرتب‌سازی حبابی</h1>
-          <p dir="ltr" className="text-right text-muted">(Bubble Sort)</p>
-        </div>
-        <div role="tablist" className="flex gap-1 rounded-full border border-line bg-panel p-1">
-          {(Object.keys(tabs) as (keyof typeof tabs)[]).map((key) => (
-            <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-              className={`rounded-full px-4 py-1.5 ${tab === key ? 'bg-brand font-bold text-bg' : 'hover:bg-soft'}`}>{tabs[key]}</button>
-          ))}
-        </div>
+      <header>
+        <h1 className="text-3xl font-black sm:text-5xl">مرتب‌سازی حبابی</h1>
+        <p dir="ltr" className="text-right text-muted">(Bubble Sort)</p>
       </header>
 
-      {tab === 'sim' && (
-        <>
+      <Tabs
+        sim={<>
           <section className={`${panel} space-y-3`}>
             <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
               <label className="sr-only" htmlFor="numbers">داده‌ی ورودی</label>
@@ -135,10 +126,8 @@ export default function BubbleSortPage() {
             </div>
           </section>
           <Simulator key={`${run}-${improved}`} values={values} improved={improved} />
-        </>
-      )}
-
-      {tab === 'lesson' && (
+        </>}
+        lesson={
         <article className="mx-auto max-w-3xl">
           {lesson.map((part, i) => (
             <section key={part.title} className="relative border-s-2 border-line pb-8 ps-8 last:border-transparent">
@@ -147,10 +136,8 @@ export default function BubbleSortPage() {
               <p className="mt-1 text-lg leading-9">{part.text}</p>
             </section>
           ))}
-        </article>
-      )}
-
-      {tab === 'analysis' && (
+        </article>}
+        analysis={
         <article className={`${panel} mx-auto max-w-3xl space-y-5`}>
           <h2 className="text-2xl font-black">تحلیل مرتب‌سازی حبابی</h2>
           <CodeBlock code={analysisCode} />
@@ -171,8 +158,8 @@ export default function BubbleSortPage() {
             </table>
           </div>
           <Formula tex={derivation} />
-        </article>
-      )}
+        </article>}
+      />
     </div>
   );
 }
